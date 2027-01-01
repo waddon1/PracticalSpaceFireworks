@@ -4,6 +4,7 @@ import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.block.controller.BlockController;
 import net.gegy1000.psf.server.block.control.BlockSpacecraftComputer;
 import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.BlockLargeSolarPanel;
 import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.block.module.BlockFuelTank;
 import net.gegy1000.psf.server.block.module.BlockFuelValve;
@@ -98,7 +99,10 @@ public final class PSFBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL).strength(2.0F, 6.0F),
                     BlockModule.AttachmentRule.SOLID_FACE));
-    public static final DeferredBlock<Block> SOLAR_PANEL_LARGE = registerModule("solar_panel_large");
+    public static final DeferredBlock<Block> SOLAR_PANEL_LARGE = BLOCKS.register(
+            "solar_panel_large", id -> new BlockLargeSolarPanel(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 6.0F)));
     public static final DeferredBlock<Block> LASER = BLOCKS.register(
             "laser", id -> new BlockLaser(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
