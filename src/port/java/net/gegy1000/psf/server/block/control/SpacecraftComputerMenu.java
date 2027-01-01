@@ -1,6 +1,11 @@
 package net.gegy1000.psf.server.block.control;
 
 import net.gegy1000.psf.server.init.PSFMenuTypes;
+import net.gegy1000.psf.server.network.TerrainScanPayload;
+import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -10,6 +15,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.gegy1000.psf.server.item.ItemSpacecraftRemote;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,9 +77,32 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
         if (buttonId < 0 || buttonId >= crafts.size()) return false;
         selectedIndex = buttonId;
         if (player instanceof ServerPlayer serverPlayer) {
+            CraftEntry selected = crafts.get(buttonId);
             serverPlayer.sendSystemMessage(Component.translatable(
-                    "message.practicalspacefireworks.spacecraft_selected",
-                    crafts.get(buttonId).name()));
+                    "message.practicalspacefireworks.spacecraft_selected", selected.name()));
+            ResourceKey<net.minecraft.world.level.Level> dimension =
+                    ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
+            var targetLevel = serverPlayer.level().getServer().getLevel(dimension);
+            if (targetLevel == null) {
+                PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
+                return true;
+            }
+            OrbitingSpacecraftData data = targetLevel.getDataStorage().get(OrbitingSpacecraftData.TYPE);
+            if (data == null) {
+                PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
+                return true;
+            }
+            List<OrbitingSpacecraftData.TerrainScanInfo> scans = data.terrainScans(targetLevel, selected.id());
+            try {
+                TerrainScanPayload payload = scans.isEmpty()
+                        ? TerrainScanPayload.empty(selected.id())
+                        : TerrainScanPayload.from(selected.id(), scans.getFirst());
+                PacketDistributor.sendToPlayer(serverPlayer, payload);
+            } catch (RuntimeException exception) {
+                net.gegy1000.psf.PracticalSpaceFireworks.LOGGER.error(
+                        "Could not transfer terrain survey for spacecraft {}", selected.id(), exception);
+                PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
+            }
         }
         return true;
     }
