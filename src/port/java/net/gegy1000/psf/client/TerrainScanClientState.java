@@ -2,6 +2,7 @@ package net.gegy1000.psf.client;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
+import net.gegy1000.psf.client.render.terrain.TerrainScanMeshBuilder;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -36,6 +37,7 @@ public final class TerrainScanClientState {
 
         Map<Long, ChunkSamples> chunks = new LinkedHashMap<>();
         int decodedTotal = 0;
+        TerrainScanMeshBuilder.Mesh mesh;
         try {
             for (TerrainScanPayload.ChunkData chunk : payload.chunks()) {
                 byte[] decoded = inflate(chunk.compressedColors(), 256 * height);
@@ -49,6 +51,7 @@ public final class TerrainScanClientState {
                     throw new IOException("Duplicate terrain chunk in survey");
                 }
             }
+            mesh = TerrainScanMeshBuilder.build(payload);
         } catch (IOException | ArithmeticException exception) {
             PracticalSpaceFireworks.LOGGER.warn("Ignoring invalid terrain survey for craft {}",
                     payload.craftId(), exception);
@@ -57,7 +60,7 @@ public final class TerrainScanClientState {
         }
 
         SCANS.put(payload.craftId(), new Survey(payload.originChunkX(), payload.originChunkZ(),
-                payload.minY(), payload.maxY(), payload.minHeight(), payload.maxHeight(), Map.copyOf(chunks)));
+                payload.minY(), payload.maxY(), payload.minHeight(), payload.maxHeight(), Map.copyOf(chunks), mesh));
         while (SCANS.size() > MAX_CACHED_CRAFTS) {
             UUID eldest = SCANS.keySet().iterator().next();
             SCANS.remove(eldest);
@@ -102,7 +105,8 @@ public final class TerrainScanClientState {
     }
 
     public record Survey(int originChunkX, int originChunkZ, int minY, int maxY,
-                         int minHeight, int maxHeight, Map<Long, ChunkSamples> chunks) {
+                         int minHeight, int maxHeight, Map<Long, ChunkSamples> chunks,
+                         TerrainScanMeshBuilder.Mesh mesh) {
         public Survey {
             chunks = Map.copyOf(chunks);
         }
