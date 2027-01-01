@@ -74,14 +74,14 @@ public final class LaserBeamRenderer {
         Vec3 rotatedSide = side.scale(Math.cos(angle)).subtract(basis.scale(Math.sin(angle)));
 
         if (beam.state() == net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime.BeamState.CHARGING) {
-            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.075D,
+            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.075D * beam.strength().multiplier(),
                     0.05F, 0.88F, 1.0F, 0.78F);
-            drawTube(buffer, pose, start, end, rotatedSide, rotatedBasis.scale(-1.0D), 0.025D,
+            drawTube(buffer, pose, start, end, rotatedSide, rotatedBasis.scale(-1.0D), 0.025D * beam.strength().multiplier(),
                     0.48F, 0.95F, 1.0F, 0.48F);
         } else {
-            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.19D,
+            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.19D * beam.strength().multiplier(),
                     0.0F, 0.78F, 1.0F, 0.70F);
-            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.062D,
+            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.062D * beam.strength().multiplier(),
                     0.86F, 0.98F, 1.0F, 1.0F);
         }
     }
