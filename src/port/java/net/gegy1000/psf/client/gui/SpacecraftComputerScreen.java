@@ -1,6 +1,7 @@
 package net.gegy1000.psf.client.gui;
 
 import net.gegy1000.psf.client.TerrainScanClientState;
+import net.gegy1000.psf.client.CraftPreviewClientState;
 import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,6 +18,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private static final int PREVIEW_WIDTH = 138;
     private static final int PREVIEW_HEIGHT = 142;
     private int page;
+    private boolean mapMode = true;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 300, 220);
@@ -61,6 +63,12 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 .bounds(leftPos + 104, topPos + 192, 92, 18).build();
         addRenderableWidget(bind);
 
+        Button previewMode = Button.builder(Component.literal(mapMode ? "M" : "C"), widget -> {
+            mapMode = !mapMode;
+            rebuildWidgets();
+        }).bounds(leftPos + PREVIEW_X + PREVIEW_WIDTH - 24, topPos + PREVIEW_Y + 3, 20, 16).build();
+        addRenderableWidget(previewMode);
+
         Button previous = Button.builder(Component.literal("< Previous"), widget -> {
             if (page > 0) {
                 page--;
@@ -104,28 +112,46 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         }
 
         SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(selected);
-        TerrainScanClientState.Survey survey = TerrainScanClientState.get(craft.id());
         graphics.text(font, Component.literal(craft.name()), PREVIEW_X + 6, PREVIEW_Y + 5,
                 0xFFFFFFFF, false);
-
-        if (survey == null) {
-            graphics.text(font, Component.literal("Receiving survey..."), PREVIEW_X + 6, PREVIEW_Y + 20,
-                    0xFFB8C7CE, false);
-            return;
-        }
-        if (!survey.hasData() || survey.mesh() == null || survey.mesh().vertexCount() == 0) {
-            graphics.text(font, Component.literal("No terrain survey available"), PREVIEW_X + 6, PREVIEW_Y + 20,
-                    0xFFB8C7CE, false);
-        } else {
-            graphics.text(font, Component.literal(survey.chunkCount() + " scanned chunks"),
-                    PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
-        }
 
         float ticks = minecraft.player == null ? 0.0F
                 : minecraft.player.tickCount + graphics.partialTicks();
         float rotation = ticks % 360.0F;
-        graphics.submitPictureInPictureRenderState(TerrainScanPreviewRenderState.create(
-                PREVIEW_X + 3, PREVIEW_Y + 18, PREVIEW_WIDTH - 6, PREVIEW_HEIGHT - 34,
-                survey.mesh(), rotation, graphics.peekScissorStack()));
+        if (mapMode) {
+            TerrainScanClientState.Survey survey = TerrainScanClientState.get(craft.id());
+            if (survey == null) {
+                graphics.text(font, Component.literal("Receiving survey..."), PREVIEW_X + 6, PREVIEW_Y + 20,
+                        0xFFB8C7CE, false);
+                return;
+            }
+            if (!survey.hasData() || survey.mesh() == null || survey.mesh().vertexCount() == 0) {
+                graphics.text(font, Component.literal("No terrain survey available"), PREVIEW_X + 6, PREVIEW_Y + 20,
+                        0xFFB8C7CE, false);
+            } else {
+                graphics.text(font, Component.literal(survey.chunkCount() + " scanned chunks"),
+                        PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
+            }
+            graphics.submitPictureInPictureRenderState(TerrainScanPreviewRenderState.create(
+                    PREVIEW_X + 3, PREVIEW_Y + 18, PREVIEW_WIDTH - 6, PREVIEW_HEIGHT - 34,
+                    survey.mesh(), rotation, graphics.peekScissorStack()));
+        } else {
+            var parts = CraftPreviewClientState.get(craft.id());
+            if (parts == null) {
+                graphics.text(font, Component.literal("Receiving craft model..."), PREVIEW_X + 6, PREVIEW_Y + 20,
+                        0xFFB8C7CE, false);
+                return;
+            }
+            if (parts.isEmpty()) {
+                graphics.text(font, Component.literal("Craft model unavailable"), PREVIEW_X + 6, PREVIEW_Y + 20,
+                        0xFFB8C7CE, false);
+                return;
+            }
+            graphics.text(font, Component.literal(parts.size() + " components"),
+                    PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
+            graphics.submitPictureInPictureRenderState(TerrainScanPreviewRenderState.createCraft(
+                    PREVIEW_X + 3, PREVIEW_Y + 18, PREVIEW_WIDTH - 6, PREVIEW_HEIGHT - 34,
+                    parts, rotation, graphics.peekScissorStack()));
+        }
     }
 }
