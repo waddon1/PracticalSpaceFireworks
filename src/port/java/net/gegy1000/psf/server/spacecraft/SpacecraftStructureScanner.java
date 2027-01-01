@@ -116,7 +116,10 @@ public final class SpacecraftStructureScanner {
         // decorative or future utility blocks). Only explicitly approved
         // spacecraft structure blocks participate in the assembly scan.
         return state.is(PSFBlocks.CONTROLLER_SIMPLE.get())
-                || state.is(PSFBlocks.STRUT_CUBE.get());
+                || state.is(PSFBlocks.STRUT_CUBE.get())
+                || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
+                || state.is(PSFBlocks.BATTERY_SIMPLE.get())
+                || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get());
     }
 
     private record Node(BlockPos position, int distance) {}
