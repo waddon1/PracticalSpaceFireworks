@@ -14,6 +14,7 @@ import net.gegy1000.psf.server.block.production.BlockAirIntake;
 import net.gegy1000.psf.server.block.production.BlockAirCompressor;
 import net.gegy1000.psf.server.block.production.BlockAirSeparator;
 import net.gegy1000.psf.server.block.structure.BlockStrutCube;
+import net.gegy1000.psf.server.block.structure.BlockStrutSlope;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
@@ -49,6 +50,11 @@ public final class PSFBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(2.0F, 6.0F))
     );
+
+    public static final DeferredBlock<Block> STRUT_SLOPE = BLOCKS.register(
+            "strut_slope", id -> new BlockStrutSlope(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 6.0F)));
 
     public static final DeferredBlock<Block> FUEL_VALVE = BLOCKS.register(
             "fuel_valve",
