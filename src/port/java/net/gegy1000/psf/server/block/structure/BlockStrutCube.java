@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,7 +65,7 @@ public final class BlockStrutCube extends Block {
     protected BlockState updateShape(
             BlockState state,
             LevelReader level,
-            net.minecraft.world.level.block.state.BlockBehaviour.ScheduledTickAccess ticks,
+            ScheduledTickAccess ticks,
             BlockPos position,
             Direction directionToNeighbour,
             BlockPos neighbourPosition,
