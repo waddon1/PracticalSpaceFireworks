@@ -26,6 +26,7 @@ public final class PracticalSpaceFireworks {
         PSFBlocks.register(modEventBus);
         PSFBlockEntities.register(modEventBus);
         PSFItems.register(modEventBus);
+        PSFCreativeTabs.register(modEventBus);
         PSFMenuTypes.register(modEventBus);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             PSFClientRegistries.register(modEventBus);
