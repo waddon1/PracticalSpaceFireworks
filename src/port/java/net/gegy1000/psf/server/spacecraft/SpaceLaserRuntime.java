@@ -45,6 +45,7 @@ public final class SpaceLaserRuntime {
     public enum BeamState {
         CHARGING,
         FIRING,
+        IMPACT,
         COMPLETE
     }
 
@@ -241,6 +242,7 @@ public final class SpaceLaserRuntime {
             events.add(new ExplosionEvent(landing.offset(-10, -3, 10), 15.0F));
             events.add(new ExplosionEvent(landing.offset(-10, -3, -10), 15.0F));
         }
+        events.add(new BeamEvent(target, BeamState.IMPACT));
         events.add(new BeamEvent(target, BeamState.COMPLETE));
         target = null;
         storedCharge = 0;
