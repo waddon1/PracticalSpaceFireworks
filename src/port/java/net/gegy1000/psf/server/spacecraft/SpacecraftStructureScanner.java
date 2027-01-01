@@ -170,6 +170,9 @@ public final class SpacecraftStructureScanner {
                 || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
                 || state.is(PSFBlocks.BATTERY_SIMPLE.get())
                 || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get())
+                || state.is(PSFBlocks.ENTITY_DETECTOR_SIMPLE.get())
+                || state.is(PSFBlocks.ENTITY_MARKER.get())
+                || state.is(PSFBlocks.TERRAIN_SCANNER.get())
                 || (state.is(PSFBlocks.SOLAR_PANEL_LARGE.get())
                     && !state.getValue(BlockLargeSolarPanel.DUMMY))
                 || (state.is(PSFBlocks.LASER.get()) && !state.getValue(BlockLaser.DUMMY));
