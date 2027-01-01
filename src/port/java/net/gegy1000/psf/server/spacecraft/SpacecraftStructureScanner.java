@@ -154,7 +154,8 @@ public final class SpacecraftStructureScanner {
                 || state.is(PSFBlocks.FUEL_TANK.get())
                 || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
                 || state.is(PSFBlocks.BATTERY_SIMPLE.get())
-                || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get());
+                || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get())
+                || state.is(PSFBlocks.SOLAR_PANEL_LARGE.get());
     }
 
     private record Node(BlockPos position, int distance) {}
