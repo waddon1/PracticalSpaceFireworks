@@ -49,5 +49,7 @@
   "block.practicalspacefireworks.payload_separator": "Payload Separator",
   "item.practicalspacefireworks.payload_separator": "Payload Separator",
   "subtitles.psf.payload_separator.connect": "Payload separator secured",
-  "subtitles.psf.payload_separator.disconnect": "Payload separator released"
+  "subtitles.psf.payload_separator.disconnect": "Payload separator released",
+  "block.practicalspacefireworks.strut_slope": "Orientable Strut",
+  "item.practicalspacefireworks.strut_slope": "Orientable Strut"
 }
