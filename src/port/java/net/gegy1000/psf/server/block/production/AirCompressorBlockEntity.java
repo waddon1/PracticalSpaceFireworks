@@ -116,8 +116,15 @@ public final class AirCompressorBlockEntity extends BlockEntity {
         }
     }
 
-    public ResourceHandler<FluidResource> inputHandler() { return input; }
-    public ResourceHandler<FluidResource> outputHandler() { return output; }
+    public ResourceHandler<FluidResource> fluidHandler(Direction side) {
+        if (side == null) return input;
+        Direction facing = getBlockState().getValue(BlockAirCompressor.FACING);
+        Direction inputSide = facing.getClockWise();
+        Direction outputSide = inputSide.getOpposite();
+        if (side == inputSide) return input;
+        if (side == outputSide) return output;
+        return null;
+    }
     public EnergyHandler energyHandler() { return energy; }
     public boolean isCompressing() { return mode == Mode.COMPRESSING; }
 
