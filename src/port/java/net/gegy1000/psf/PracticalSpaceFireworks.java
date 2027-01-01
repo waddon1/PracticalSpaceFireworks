@@ -2,6 +2,7 @@ package net.gegy1000.psf;
 
 import com.mojang.logging.LogUtils;
 import net.gegy1000.psf.server.init.PSFBlocks;
+import net.gegy1000.psf.server.init.PSFFluids;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.init.PSFItems;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +18,7 @@ public final class PracticalSpaceFireworks {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public PracticalSpaceFireworks(IEventBus modEventBus, ModContainer modContainer) {
+        PSFFluids.register(modEventBus);
         PSFBlocks.register(modEventBus);
         PSFBlockEntities.register(modEventBus);
         PSFItems.register(modEventBus);
@@ -29,6 +31,11 @@ public final class PracticalSpaceFireworks {
                 Capabilities.Energy.BLOCK,
                 PSFBlockEntities.MODULE.get(),
                 (module, side) -> module.energyHandler()
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                PSFBlockEntities.MODULE.get(),
+                (module, side) -> module.fluidHandler()
         );
     }
 }
