@@ -54,8 +54,8 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         }
     };
 
-    private final EnergyHandler energy = new SimpleEnergyHandler(
-            ENERGY_CAPACITY, ENERGY_CAPACITY, ENERGY_CAPACITY) {
+    private final SimpleEnergyHandler energy = new SimpleEnergyHandler(
+            ENERGY_CAPACITY, ENERGY_CAPACITY, ENERGY_CAPACITY, ENERGY_CAPACITY) {
         @Override
         protected void onEnergyChanged(int previousAmount) {
             setChanged();
@@ -133,7 +133,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         items.serialize(output.child("items"));
         kerosene.serialize(output.child("kerosene"));
-        energy.serialize(output.child("energy"));
+        energy.serialize(output);
         output.putInt("remaining_output", remainingOutput);
     }
 
@@ -142,7 +142,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         items.deserialize(input.childOrEmpty("items"));
         kerosene.deserialize(input.childOrEmpty("kerosene"));
-        energy.deserialize(input.childOrEmpty("energy"));
+        energy.deserialize(input);
         remainingOutput = input.getIntOr("remaining_output", 0);
     }
 }
