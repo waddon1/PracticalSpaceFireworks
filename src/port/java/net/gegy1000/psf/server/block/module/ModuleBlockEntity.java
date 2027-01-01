@@ -1,9 +1,9 @@
 package net.gegy1000.psf.server.block.module;
 
+import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -15,8 +15,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class ModuleBlockEntity extends BlockEntity {
     private String moduleId;
 
-    public ModuleBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
-        super(type, position, state);
+    public ModuleBlockEntity(BlockPos position, BlockState state) {
+        super(PSFBlockEntities.MODULE.get(), position, state);
         this.moduleId = blockId(state);
     }
 
