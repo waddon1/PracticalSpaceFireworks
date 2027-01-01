@@ -1,39 +1,31 @@
 modLoader="javafml"
-loaderVersion="[47,)"
-license="All Rights Reserved"
+loaderVersion="[1,)"
+license="Apache-2.0"
 issueTrackerURL="https://github.com/waddon1/PracticalSpaceFireworks/issues"
 
 [[mods]]
 modId="practicalspacefireworks"
-version="${version}"
-displayName="Practical Space Fireworks"
-updateJSONURL="https://github.com/waddon1/PracticalSpaceFireworks/raw/master/update.json"
+version="${mod_version}"
+displayName="${mod_name}"
 displayURL="https://github.com/waddon1/PracticalSpaceFireworks"
 logoFile="logo.png"
-credits="Thanks to all contributors"
-authors="waddon1"
+credits="Original mod by Gegy; contributions by HeckinChloe, tterrag1098 and PricelessKoala. Continued port by waddon1."
+authors="Gegy, HeckinChloe, tterrag1098, PricelessKoala, waddon1"
 description='''
-A mod that adds practical space fireworks to Minecraft.
+A mod about constructing rockets, launching satellites and building practical spacecraft systems.
+This is an independently maintained continuation targeting Minecraft 26.4.1.
 '''
 
 [[dependencies.practicalspacefireworks]]
-    modId="neoforge"
-    mandatory=true
-    versionRange="[20.4.76-beta,)"
-    ordering="NONE"
-    side="BOTH"
+modId="neoforge"
+type="required"
+versionRange="[26.4.1.9-beta,)"
+ordering="NONE"
+side="BOTH"
 
 [[dependencies.practicalspacefireworks]]
-    modId="minecraft"
-    mandatory=true
-    versionRange="[1.21.1,)"
-    ordering="NONE"
-    side="BOTH"
-
-# Optional dependencies
-[[dependencies.practicalspacefireworks]]
-    modId="jei"
-    mandatory=false
-    versionRange="[17.0.0.30,)"
-    ordering="AFTER"
-    side="BOTH"
+modId="minecraft"
+type="required"
+versionRange="[26.4.1]"
+ordering="NONE"
+side="BOTH"
