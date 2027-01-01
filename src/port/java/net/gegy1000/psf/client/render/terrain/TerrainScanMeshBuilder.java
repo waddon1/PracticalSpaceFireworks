@@ -172,9 +172,14 @@ public final class TerrainScanMeshBuilder {
     private static final class FloatArray {
         private float[] values = new float[4096];
         private int size;
-        void add(float... valuesToAdd) {
-            ensure(valuesToAdd.length);
-            for (float value : valuesToAdd) values[size++] = value;
+        void add(float x, float y, float z, float nx, float ny, float nz) {
+            ensure(6);
+            values[size++] = x;
+            values[size++] = y;
+            values[size++] = z;
+            values[size++] = nx;
+            values[size++] = ny;
+            values[size++] = nz;
         }
         private void ensure(int count) {
             if (size + count > values.length) values = java.util.Arrays.copyOf(values,
