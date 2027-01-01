@@ -16,6 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.Level;
 import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.init.PSFBlocks;
@@ -150,6 +151,63 @@ public final class OrbitingSpacecraftData extends SavedData {
 
     public int size() {
         return crafts.size();
+    }
+
+    /**
+     * Returns saved terrain surveys for all scanner modules on a spacecraft.
+     * The returned views are detached from the mutable save record.
+     */
+    public List<TerrainScanInfo> terrainScans(ServerLevel level, UUID craftId) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(craftId, "craftId");
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return List.of();
+
+        final SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error(
+                    "Cannot inspect terrain scans on malformed spacecraft {}", record.id(), exception);
+            return List.of();
+        }
+
+        List<TerrainScanInfo> result = new ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.TERRAIN_SCANNER.get())
+                    || part.blockEntityData() == null) continue;
+            CompoundTag moduleData = part.blockEntityData();
+            if (!TerrainScanData.hasScan(moduleData)) continue;
+            CompoundTag scan = TerrainScanData.readFromBlockEntity(moduleData);
+            result.add(new TerrainScanInfo(part.relativePosition(),
+                    TerrainScanData.getMinHeight(scan),
+                    TerrainScanData.getMaxHeight(scan),
+                    scan));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Read-only view of a terrain scanner's latest saved survey. */
+    public record TerrainScanInfo(BlockPos relativePosition, int minHeight, int maxHeight,
+                                  CompoundTag scanData) {
+        public TerrainScanInfo {
+            relativePosition = Objects.requireNonNull(relativePosition).immutable();
+            scanData = Objects.requireNonNull(scanData).copy();
+        }
+
+        @Override
+        public CompoundTag scanData() {
+            return scanData.copy();
+        }
+
+        public MapColor getMapColor(int worldX, int y, int worldZ) {
+            return TerrainScanData.getMapColor(scanData, worldX, y, worldZ);
+        }
+
+        public List<TerrainScanData.ScannedChunk> chunks() {
+            return TerrainScanData.getChunks(scanData);
+        }
     }
 
     /**
@@ -424,7 +482,7 @@ public final class OrbitingSpacecraftData extends SavedData {
 
             int satelliteChunkX = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getX() >> 4;
             int satelliteChunkZ = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getZ() >> 4;
-            int range = 1; // Original simple detector tier.
+            int range = 1;
             int minX = (satelliteChunkX - range) * 16;
             int maxX = (satelliteChunkX + range + 1) * 16;
             int minZ = (satelliteChunkZ - range) * 16;
@@ -454,9 +512,42 @@ public final class OrbitingSpacecraftData extends SavedData {
 
                     updated = energy.snapshot();
                     living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false));
-                    break; // Original marker marks one entity per module tick.
+                    break;
                 }
             }
+        }
+
+        // The original terrain scanner performs an immediate first survey and
+        // then repeats every 1,200 ticks (60 seconds). A failed energy check
+        // leaves both the previous scan and all batteries untouched.
+        for (SpacecraftSnapshot.Part part : updated.parts()) {
+            if (!part.state().is(PSFBlocks.TERRAIN_SCANNER.get()) || part.blockEntityData() == null) continue;
+            CompoundTag blockEntityData = part.blockEntityData();
+            boolean firstScan = !TerrainScanData.hasScan(blockEntityData);
+            long lastScanTick = blockEntityData.getLongOr("psf_terrain_scan_last_tick", Long.MIN_VALUE);
+            if (!firstScan && gameTime - lastScanTick < 1_200L) continue;
+
+            BlockPos orbitPosition = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
+            int originChunkX = orbitPosition.getX() >> 4;
+            int originChunkZ = orbitPosition.getZ() >> 4;
+            SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
+                    updated, level.registryAccess(), 100_000);
+            if (energy.energyExtracted() != 100_000) continue;
+
+            CompoundTag scanData;
+            try {
+                scanData = TerrainScanData.scan(level, originChunkX, originChunkZ);
+            } catch (RuntimeException exception) {
+                PracticalSpaceFireworks.LOGGER.error(
+                        "Terrain scan failed for spacecraft {} at module {}",
+                        record.id(), part.relativePosition(), exception);
+                continue;
+            }
+
+            TerrainScanData.writeToBlockEntity(blockEntityData, scanData);
+            blockEntityData.putLong("psf_terrain_scan_last_tick", gameTime);
+            updated = energy.snapshot().withBlockEntityData(
+                    Map.of(part.relativePosition(), blockEntityData));
         }
 
         return updated;
