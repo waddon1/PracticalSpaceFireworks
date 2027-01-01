@@ -2,7 +2,6 @@ package net.gegy1000.psf.server.item;
 
 import net.gegy1000.psf.server.init.PSFBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
@@ -38,8 +37,6 @@ public final class ItemFuelValve extends Item {
             if (player == null || !player.getAbilities().instabuild) {
                 context.getItemInHand().shrink(1);
             }
-            level.playSound(null, position, state.getSoundType().getPlaceSound(),
-                    SoundSource.BLOCKS, 1.0F, 0.8F);
         }
 
         return InteractionResult.SUCCESS;
