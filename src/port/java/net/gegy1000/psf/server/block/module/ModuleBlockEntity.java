@@ -1,6 +1,7 @@
 package net.gegy1000.psf.server.block.module;
 
 import net.minecraft.core.BlockPos;
+import net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,6 +35,7 @@ public final class ModuleBlockEntity extends BlockEntity {
     private static final int SIMPLE_THRUSTER_FUEL_DRAIN = 125;
     public static final String FUEL_TANK_MODULE_ID = "practicalspacefireworks:fuel_tank";
     public static final String FUEL_VALVE_MODULE_ID = "practicalspacefireworks:fuel_valve";
+    public static final String SPACE_LASER_MODULE_ID = "practicalspacefireworks:laser";
     private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
     private static final int FUEL_TANK_CAPACITY = 500;
     private static final double KEROSENE_DENSITY = 810.0D;
@@ -45,6 +47,7 @@ public final class ModuleBlockEntity extends BlockEntity {
     // Runtime-only ownership. Rebuilt from each controller's structure scan;
     // deliberately not persisted so a crash cannot leave modules orphaned.
     private BlockPos ownerController;
+    private SpaceLaserRuntime spaceLaserRuntime = new SpaceLaserRuntime();
 
     private final FluidStacksResourceHandler fuelStorage = new FluidStacksResourceHandler(2, FUEL_TANK_CAPACITY) {
         @Override
@@ -113,6 +116,17 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     public boolean isBattery() {
         return BATTERY_MODULE_ID.equals(moduleId);
+    }
+
+    public boolean isSpaceLaser() {
+        return SPACE_LASER_MODULE_ID.equals(moduleId);
+    }
+
+    public SpaceLaserRuntime spaceLaserRuntime() {
+        if (!isSpaceLaser()) {
+            throw new IllegalStateException("This module is not a space laser");
+        }
+        return spaceLaserRuntime;
     }
 
     public int batteryCapacity() {
@@ -227,6 +241,19 @@ public final class ModuleBlockEntity extends BlockEntity {
         if (FUEL_TANK_MODULE_ID.equals(moduleId)) {
             fuelStorage.serialize(output.child("fuel_storage"));
         }
+        if (SPACE_LASER_MODULE_ID.equals(moduleId)) {
+            SpaceLaserRuntime laser = spaceLaserRuntime;
+            output.putString("laser_strength", laser.strength().name());
+            output.putInt("laser_charge", laser.storedCharge());
+            output.putInt("laser_fire_ticks", laser.fireTicks());
+            BlockPos target = laser.target();
+            output.putBoolean("laser_active", target != null);
+            if (target != null) {
+                output.putInt("laser_target_x", target.getX());
+                output.putInt("laser_target_y", target.getY());
+                output.putInt("laser_target_z", target.getZ());
+            }
+        }
     }
 
     @Override
@@ -238,6 +265,28 @@ public final class ModuleBlockEntity extends BlockEntity {
         }
         if (FUEL_TANK_MODULE_ID.equals(moduleId)) {
             fuelStorage.deserialize(input.childOrEmpty("fuel_storage"));
+        }
+        if (SPACE_LASER_MODULE_ID.equals(moduleId)) {
+            SpaceLaserRuntime.Strength strength;
+            try {
+                strength = SpaceLaserRuntime.Strength.valueOf(
+                        input.getStringOr("laser_strength", "NORMAL"));
+            } catch (IllegalArgumentException exception) {
+                strength = SpaceLaserRuntime.Strength.NORMAL;
+            }
+            boolean active = input.getBooleanOr("laser_active", false);
+            BlockPos target = active
+                    ? new BlockPos(
+                            input.getIntOr("laser_target_x", 0),
+                            input.getIntOr("laser_target_y", 0),
+                            input.getIntOr("laser_target_z", 0))
+                    : null;
+            int charge = active ? Math.max(0, input.getIntOr("laser_charge", 0)) : 0;
+            int fireTicks = active
+                    ? Math.max(0, Math.min(SpaceLaserRuntime.FIRE_DELAY_TICKS,
+                            input.getIntOr("laser_fire_ticks", 0)))
+                    : 0;
+            spaceLaserRuntime = new SpaceLaserRuntime(strength, target, charge, fireTicks);
         }
     }
 
