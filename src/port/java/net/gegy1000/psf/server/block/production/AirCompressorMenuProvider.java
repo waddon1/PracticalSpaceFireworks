@@ -21,7 +21,7 @@ public final class AirCompressorMenuProvider implements MenuProvider, IMenuProvi
     }
 
     @Override public Component getDisplayName() {
-        return Component.translatable("gui.psf.aircompressormenu");
+        return Component.translatable("gui.psf.air_compressor");
     }
 
     @Override public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
