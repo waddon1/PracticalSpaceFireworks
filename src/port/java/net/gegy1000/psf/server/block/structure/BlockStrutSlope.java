@@ -1,5 +1,6 @@
 package net.gegy1000.psf.server.block.structure;
 
+import net.gegy1000.psf.server.block.module.BlockModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
