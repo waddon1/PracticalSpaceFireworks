@@ -6,11 +6,11 @@
     "PNP"
   ],
   "key": {
-    "D": { "item": "#DIAMOND" },
+    "D": { "item": "minecraft:diamond" },
     "A": { "item": "psf:entity_detector_advanced" },
-    "E": { "item": "#ENDER_EYE" },
-    "P": { "item": "#IRON_PLATE" },
-    "N": { "item": "#NETHER_STAR" }
+    "E": { "item": "minecraft:ender_eye" },
+    "P": { "item": "minecraft:heavy_weighted_pressure_plate" },
+    "N": { "item": "minecraft:nether_star" }
   },
   "result": {
     "item": "psf:entity_detector_custom"
