@@ -19,6 +19,10 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private static final int PREVIEW_HEIGHT = 142;
     private int page;
     private boolean mapMode = true;
+    private Button detectorEnabledButton;
+    private Button detectorRangeDownButton;
+    private Button detectorRangeValueButton;
+    private Button detectorRangeUpButton;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 300, 220);
@@ -63,32 +67,30 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 .bounds(leftPos + 104, topPos + 192, 92, 18).build();
         addRenderableWidget(bind);
 
-        Button detectorEnabled = Button.builder(
+        detectorEnabledButton = Button.builder(
                 Component.literal(menu.hasCustomDetector()
-                        ? (menu.detectorEnabled() ? "Detector: ON" : "Detector: OFF")
-                        : "No custom detector"),
+                        ? (menu.detectorEnabled() ? "Detector ON" : "Detector OFF")
+                        : "No detector"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1025))
-                .bounds(leftPos + PREVIEW_X, topPos + 180, 82, 18).build();
-        detectorEnabled.active = menu.hasCustomDetector();
-        addRenderableWidget(detectorEnabled);
+                .bounds(leftPos + PREVIEW_X, topPos + 180, 60, 18).build();
+        detectorEnabledButton.active = menu.hasCustomDetector();
+        addRenderableWidget(detectorEnabledButton);
 
-        Button rangeDown = Button.builder(Component.literal("-"),
+        detectorRangeDownButton = Button.builder(Component.literal("-"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1026))
-                .bounds(leftPos + PREVIEW_X + 86, topPos + 180, 20, 18).build();
-        rangeDown.active = menu.hasCustomDetector() && menu.detectorRange() > 1;
-        addRenderableWidget(rangeDown);
+                .bounds(leftPos + PREVIEW_X + 62, topPos + 180, 18, 18).build();
+        addRenderableWidget(detectorRangeDownButton);
 
-        Button rangeValue = Button.builder(Component.literal(menu.hasCustomDetector()
-                        ? menu.detectorRange() + " chunks" : "--"),
-                widget -> {}).bounds(leftPos + PREVIEW_X + 108, topPos + 180, 52, 18).build();
-        rangeValue.active = false;
-        addRenderableWidget(rangeValue);
+        detectorRangeValueButton = Button.builder(Component.literal(menu.hasCustomDetector()
+                        ? menu.detectorRange() + " ch" : "--"),
+                widget -> {}).bounds(leftPos + PREVIEW_X + 82, topPos + 180, 36, 18).build();
+        detectorRangeValueButton.active = false;
+        addRenderableWidget(detectorRangeValueButton);
 
-        Button rangeUp = Button.builder(Component.literal("+"),
+        detectorRangeUpButton = Button.builder(Component.literal("+"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1027))
-                .bounds(leftPos + PREVIEW_X + 162, topPos + 180, 20, 18).build();
-        rangeUp.active = menu.hasCustomDetector() && menu.detectorRange() < 16;
-        addRenderableWidget(rangeUp);
+                .bounds(leftPos + PREVIEW_X + 120, topPos + 180, 18, 18).build();
+        addRenderableWidget(detectorRangeUpButton);
 
         Button previewMode = Button.builder(Component.literal(mapMode ? "M" : "C"), widget -> {
             mapMode = !mapMode;
@@ -113,6 +115,19 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         }).bounds(leftPos + 204, topPos + 192, 88, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (detectorEnabledButton == null) return;
+        boolean present = menu.hasCustomDetector();
+        detectorEnabledButton.setMessage(Component.literal(present
+                ? (menu.detectorEnabled() ? "Detector ON" : "Detector OFF") : "No detector"));
+        detectorEnabledButton.active = present;
+        detectorRangeValueButton.setMessage(Component.literal(present ? menu.detectorRange() + " ch" : "--"));
+        detectorRangeDownButton.active = present && menu.detectorRange() > 1;
+        detectorRangeUpButton.active = present && menu.detectorRange() < 16;
     }
 
     @Override
