@@ -53,7 +53,6 @@ public final class LaserBeamClientState {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double scale = payload.strength().multiplier();
         level.addParticle(ParticleTypes.EXPLOSION_EMITTER, impact.x, impact.y, impact.z, 0.0D, 0.0D, 0.0D);
-        level.addParticle(ParticleTypes.FLASH, impact.x, impact.y, impact.z, 0.0D, 0.0D, 0.0D);
         int sparks = 18 + (int) (18 * scale);
         for (int i = 0; i < sparks; i++) {
             double angle = random.nextDouble(0.0D, Math.PI * 2.0D);
