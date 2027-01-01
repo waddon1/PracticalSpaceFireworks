@@ -80,7 +80,7 @@ public final class AirCompressorMenu extends AbstractContainerMenu {
         });
     }
 
-    addSyncedInt(() -> inputAmount, value -> inputAmount = value);
-        addSyncedInt(() -> outputAmount, value -> outputAmount = value);
-        addSyncedInt(() -> active, value -> active = value);
+    public int inputAmount() { return inputAmount; }
+    public int outputAmount() { return outputAmount; }
+    public boolean active() { return active != 0; }
 }
