@@ -52,7 +52,8 @@ public final class BlockFuelValve extends BlockFuelTank {
                 || !ModuleBlockEntity.FUEL_VALVE_MODULE_ID.equals(valve.moduleId())
                 || valve.ownerController() == null
                 || !level.hasChunkAt(valve.ownerController())
-                || !(level.getBlockEntity(valve.ownerController()) instanceof ControllerBlockEntity)) {
+                || !(level.getBlockEntity(valve.ownerController()) instanceof ControllerBlockEntity controller)
+                || !controller.connectedComponents().contains(position)) {
             player.sendOverlayMessage(Component.translatable("message.psf.fuel_valve.no_controller"));
             return InteractionResult.SUCCESS;
         }
