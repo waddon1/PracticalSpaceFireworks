@@ -1,6 +1,7 @@
 package net.gegy1000.psf.server.spacecraft;
 
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
+import net.gegy1000.psf.server.init.PSFBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -101,22 +102,25 @@ public final class SpacecraftPower {
         List<DetachedModule> modules = new java.util.ArrayList<>();
 
         for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (part.state().is(PSFBlocks.SOLAR_PANEL_SMALL.get())) {
+                smallPanels++;
+                continue;
+            }
+            if (part.state().is(PSFBlocks.SOLAR_PANEL_LARGE.get())) {
+                largePanels++;
+                continue;
+            }
+            if (!part.state().is(PSFBlocks.BATTERY_SIMPLE.get())) {
+                continue;
+            }
+
             CompoundTag blockEntityData = part.blockEntityData();
             if (blockEntityData == null) continue;
-
             BlockEntity blockEntity = BlockEntity.loadStatic(
                     part.relativePosition(), part.state(), blockEntityData, registries);
-            if (!(blockEntity instanceof ModuleBlockEntity module)) continue;
-
-            ModuleBlockEntity.SolarPanelStats solar = module.solarPanelStats();
-            if (solar != null) {
-                if (ModuleBlockEntity.SOLAR_PANEL_SMALL_MODULE_ID.equals(module.moduleId())) {
-                    smallPanels++;
-                } else if (ModuleBlockEntity.SOLAR_PANEL_LARGE_MODULE_ID.equals(module.moduleId())) {
-                    largePanels++;
-                }
+            if (blockEntity instanceof ModuleBlockEntity module && module.isBattery()) {
+                modules.add(new DetachedModule(part.relativePosition(), module));
             }
-            modules.add(new DetachedModule(part.relativePosition(), module));
         }
 
         int smallOutput = (int) Math.ceil(8.0D * multiplier);
