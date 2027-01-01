@@ -23,6 +23,7 @@ public final class ControllerBlockEntity extends BlockEntity {
     private static final long RESCAN_INTERVAL_TICKS = 20L;
 
     private List<BlockPos> connectedComponents = List.of();
+    private CraftGraph craftGraph = CraftGraph.empty();
     private long nextStructureScan = Long.MIN_VALUE;
 
     public ControllerBlockEntity(BlockPos position, BlockState state) {
@@ -57,6 +58,11 @@ public final class ControllerBlockEntity extends BlockEntity {
         return connectedComponents;
     }
 
+    /** Returns the current face-to-face connectivity graph for this assembly. */
+    public CraftGraph craftGraph() {
+        return craftGraph;
+    }
+
     private void refreshStructure(Level level) {
         releaseConnectedModules(level);
 
@@ -64,6 +70,7 @@ public final class ControllerBlockEntity extends BlockEntity {
                 SpacecraftStructureScanner.scan(level, getBlockPos());
         if (!result.isValid()) {
             connectedComponents = List.of();
+            craftGraph = CraftGraph.empty();
             return;
         }
 
@@ -82,7 +89,8 @@ public final class ControllerBlockEntity extends BlockEntity {
             }
         }
 
-        connectedComponents = List.copyOf(claimedComponents);
+        craftGraph = CraftGraph.build(level, claimedComponents);
+        connectedComponents = craftGraph.positions();
     }
 
     private void releaseConnectedModules(Level level) {
@@ -99,6 +107,7 @@ public final class ControllerBlockEntity extends BlockEntity {
             }
         }
         connectedComponents = List.of();
+        craftGraph = CraftGraph.empty();
     }
 
     @Override
