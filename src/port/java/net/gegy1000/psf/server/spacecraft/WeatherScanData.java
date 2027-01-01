@@ -10,7 +10,7 @@ public final class WeatherScanData {
     private WeatherScanData() {}
 
     public static CompoundTag capture(ServerLevel level) {
-        var data = level.getLevelData();
+        var data = level.getWeatherData();
         CompoundTag result = new CompoundTag();
         result.putInt("clear_weather_time", data.getClearWeatherTime());
         result.putInt("rain_time", data.getRainTime());
