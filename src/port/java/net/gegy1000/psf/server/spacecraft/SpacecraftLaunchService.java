@@ -83,14 +83,23 @@ public final class SpacecraftLaunchService {
 
             for (SpacecraftSnapshot.Part part : snapshot.parts()) {
                 BlockPos worldPosition = snapshot.minimum().offset(part.relativePosition());
-                if (!level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), 3)) {
+                boolean changed = level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), 3);
+                boolean removed = level.getBlockState(worldPosition).isAir();
+
+                // Record every component that no longer matches its captured
+                // state, even if a block callback caused setBlock to report
+                // failure after partially applying the change.
+                if (removed || !part.state().equals(level.getBlockState(worldPosition))) {
+                    removedParts.add(part);
+                }
+
+                if (!changed || !removed) {
                     boolean restored = restore(level, snapshot, removedParts);
                     entity.discard();
                     return LaunchResult.failure(restored
                             ? "Launch was cancelled because a spacecraft block could not be removed."
                             : "Launch was cancelled, but the spacecraft structure could not be fully restored. Check the launch area.");
                 }
-                removedParts.add(part);
             }
 
             PracticalSpaceFireworks.LOGGER.info(
