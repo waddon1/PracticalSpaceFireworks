@@ -232,7 +232,7 @@ public final class OrbitingSpacecraftData extends SavedData {
                 if (event instanceof SpaceLaserRuntime.BeamEvent beam) {
                     PacketDistributor.sendToPlayersInDimension(level,
                             new LaserBeamPayload(UUID.fromString(record.id()),
-                                    part.relativePosition(), emitterPosition, beam.target(), beam.state()));
+                                    part.relativePosition(), emitterPosition, beam.target(), runtime.strength(), beam.state()));
                 }
             }
             data.put("psf_laser", runtime.save());
@@ -358,7 +358,7 @@ public final class OrbitingSpacecraftData extends SavedData {
                                 new LaserBeamPayload(UUID.fromString(record.id()),
                                         part.relativePosition(),
                                         laserEmitterPosition(record, updated, part),
-                                        beam.target(), beam.state()));
+                                        beam.target(), runtime.strength(), beam.state()));
                     } else if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
                         BlockPos position = explosion.position();
                         level.explode(null, position.getX() + 0.5D, position.getY(),
