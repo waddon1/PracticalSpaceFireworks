@@ -31,14 +31,19 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
     private int detectorRange;
     private int detectorEnabled;
     private int hasCustomDetector;
+    private int selectedDetectorIndex;
+    private int customDetectorCount;
 
     private void setDetectorState(OrbitingSpacecraftData data, ServerLevel level, CraftEntry craft) {
         detectorRange = 0;
         detectorEnabled = 0;
         hasCustomDetector = 0;
+        selectedDetectorIndex = 0;
         List<OrbitingSpacecraftData.EntityDetectorInfo> detectors = data.customEntityDetectors(level, craft.id());
+        customDetectorCount = detectors.size();
         if (detectors.isEmpty()) return;
-        OrbitingSpacecraftData.EntityDetectorInfo detector = detectors.getFirst();
+        selectedDetectorIndex = Math.clamp(selectedDetectorIndex, 0, detectors.size() - 1);
+        OrbitingSpacecraftData.EntityDetectorInfo detector = detectors.get(selectedDetectorIndex);
         detectorRange = detector.range();
         detectorEnabled = detector.enabled() ? 1 : 0;
         hasCustomDetector = 1;
@@ -57,11 +62,21 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             @Override public int get() { return hasCustomDetector; }
             @Override public void set(int value) { hasCustomDetector = value; }
         });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return selectedDetectorIndex; }
+            @Override public void set(int value) { selectedDetectorIndex = value; }
+        });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return customDetectorCount; }
+            @Override public void set(int value) { customDetectorCount = value; }
+        });
     }
 
     public int detectorRange() { return detectorRange; }
     public boolean detectorEnabled() { return detectorEnabled != 0; }
     public boolean hasCustomDetector() { return hasCustomDetector != 0; }
+    public int selectedDetectorIndex() { return selectedDetectorIndex; }
+    public int customDetectorCount() { return customDetectorCount; }
 
 
     public SpacecraftComputerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
@@ -95,7 +110,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        if (buttonId >= 1025 && buttonId <= 1027) {
+        if (buttonId >= 1025 && buttonId <= 1028) {
             if (!(player instanceof ServerPlayer serverPlayer)
                     || selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
             CraftEntry selected = crafts.get(selectedIndex);
@@ -110,7 +125,13 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
                 setDetectorState(data, targetLevel, selected);
                 return false;
             }
-            OrbitingSpacecraftData.EntityDetectorInfo detector = detectors.getFirst();
+            if (buttonId == 1028) {
+                selectedDetectorIndex = (selectedDetectorIndex + 1) % detectors.size();
+                setDetectorState(data, targetLevel, selected);
+                return true;
+            }
+            selectedDetectorIndex = Math.clamp(selectedDetectorIndex, 0, detectors.size() - 1);
+            OrbitingSpacecraftData.EntityDetectorInfo detector = detectors.get(selectedDetectorIndex);
             int range = detector.range();
             boolean enabled = detector.enabled();
             if (buttonId == 1025) enabled = !enabled;
@@ -150,7 +171,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             if (selectedLevel != null) {
                 setDetectorState(OrbitingSpacecraftData.get(selectedLevel), selectedLevel, selected);
             } else {
-                detectorRange = detectorEnabled = hasCustomDetector = 0;
+                detectorRange = detectorEnabled = hasCustomDetector = customDetectorCount = selectedDetectorIndex = 0;
             }
             serverPlayer.sendSystemMessage(Component.translatable(
                     "message.practicalspacefireworks.spacecraft_selected", selected.name()));
