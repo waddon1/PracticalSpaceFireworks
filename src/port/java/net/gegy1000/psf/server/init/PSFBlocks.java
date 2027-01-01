@@ -6,6 +6,9 @@ import net.gegy1000.psf.server.block.module.BlockModule;
 import net.gegy1000.psf.server.block.module.BlockFuelTank;
 import net.gegy1000.psf.server.block.module.BlockFuelValve;
 import net.gegy1000.psf.server.block.production.BlockKeroseneExtractor;
+import net.gegy1000.psf.server.block.production.BlockAirIntake;
+import net.gegy1000.psf.server.block.production.BlockAirCompressor;
+import net.gegy1000.psf.server.block.production.BlockAirSeparator;
 import net.gegy1000.psf.server.block.structure.BlockStrutCube;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -53,6 +56,21 @@ public final class PSFBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(3.0F, 6.0F))
     );
+
+    public static final DeferredBlock<Block> AIR_INTAKE = BLOCKS.register(
+            "air_intake", id -> new BlockAirIntake(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 3.0F)));
+
+    public static final DeferredBlock<Block> AIR_COMPRESSOR = BLOCKS.register(
+            "air_compressor", id -> new BlockAirCompressor(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 3.0F)));
+
+    public static final DeferredBlock<Block> AIR_SEPARATOR = BLOCKS.register(
+            "air_separator", id -> new BlockAirSeparator(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 3.0F)));
 
     public static final DeferredBlock<Block> KEROSENE_EXTRACTOR = BLOCKS.register(
             "kerosene_extractor",

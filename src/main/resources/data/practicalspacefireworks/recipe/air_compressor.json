@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "III",
+    "IBI"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "I": { "tag": "c:ingots/iron" },
+    "B": { "item": "minecraft:iron_bars" }
+  },
+  "result": {
+    "id": "practicalspacefireworks:air_compressor"
+  }
+}

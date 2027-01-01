@@ -17,5 +17,18 @@
   "item.practicalspacefireworks.kerosene_bucket": "Kerosene Bucket",
   "item.practicalspacefireworks.liquid_oxygen_bucket": "Liquid Oxygen Bucket",
   "block.practicalspacefireworks.kerosene_extractor": "Kerosene Extractor",
-  "message.psf.kerosene_extractor.insert_fuel": "Insert logs, charcoal or coal to produce kerosene."
+  "message.psf.kerosene_extractor.insert_fuel": "Insert logs, charcoal or coal to produce kerosene.",
+  "fluid.psf.liquid_nitrogen": "Liquid Nitrogen",
+  "fluid.psf.filtered_air": "Filtered Air",
+  "fluid.psf.compressed_air": "Compressed Air",
+  "block.practicalspacefireworks.air_intake": "Air Intake",
+  "block.practicalspacefireworks.liquid_nitrogen": "Liquid Nitrogen",
+  "item.practicalspacefireworks.air_intake": "Air Intake",
+  "item.practicalspacefireworks.liquid_nitrogen_bucket": "Liquid Nitrogen Bucket",
+  "block.practicalspacefireworks.air_compressor": "Air Compressor",
+  "item.practicalspacefireworks.air_compressor": "Air Compressor",
+  "block.practicalspacefireworks.air_separator": "Air Separator",
+  "item.practicalspacefireworks.air_separator": "Air Separator",
+  "gui.psf.air_compressor": "Air Compressor",
+  "gui.psf.air_separator": "Air Separator"
 }

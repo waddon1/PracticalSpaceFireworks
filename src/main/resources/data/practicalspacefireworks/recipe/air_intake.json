@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "RFR",
+    "PTP"
+  ],
+  "key": {
+    "I": { "tag": "c:ingots/iron" },
+    "R": { "item": "minecraft:redstone" },
+    "F": { "item": "minecraft:paper" },
+    "P": { "tag": "c:plates/iron" },
+    "T": { "item": "minecraft:redstone_torch" }
+  },
+  "result": {
+    "id": "practicalspacefireworks:air_intake"
+  }
+}

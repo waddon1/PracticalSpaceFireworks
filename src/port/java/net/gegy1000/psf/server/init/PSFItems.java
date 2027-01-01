@@ -33,6 +33,18 @@ public final class PSFItems {
                     .setId(ResourceKey.create(Registries.ITEM, id)))
     );
 
+    public static final DeferredItem<BlockItem> AIR_INTAKE = ITEMS.registerSimpleBlockItem(
+            "air_intake", PSFBlocks.AIR_INTAKE
+    );
+
+    public static final DeferredItem<BlockItem> AIR_COMPRESSOR = ITEMS.registerSimpleBlockItem(
+            "air_compressor", PSFBlocks.AIR_COMPRESSOR
+    );
+
+    public static final DeferredItem<BlockItem> AIR_SEPARATOR = ITEMS.registerSimpleBlockItem(
+            "air_separator", PSFBlocks.AIR_SEPARATOR
+    );
+
     public static final DeferredItem<BlockItem> KEROSENE_EXTRACTOR = ITEMS.registerSimpleBlockItem(
             "kerosene_extractor", PSFBlocks.KEROSENE_EXTRACTOR
     );

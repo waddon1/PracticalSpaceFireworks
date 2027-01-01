@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IBI",
+    "PRP",
+    "IBI"
+  ],
+  "key": {
+    "I": { "tag": "c:ingots/iron" },
+    "P": { "tag": "c:plates/iron" },
+    "R": { "item": "minecraft:redstone" },
+    "B": { "item": "minecraft:iron_bars" }
+  },
+  "result": {
+    "id": "practicalspacefireworks:air_separator"
+  }
+}
