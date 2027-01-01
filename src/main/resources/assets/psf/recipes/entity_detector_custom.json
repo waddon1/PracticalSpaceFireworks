@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " D ",
+    "AEA",
+    "PNP"
+  ],
+  "key": {
+    "D": { "item": "#DIAMOND" },
+    "A": { "item": "psf:entity_detector_advanced" },
+    "E": { "item": "#ENDER_EYE" },
+    "P": { "item": "#IRON_PLATE" },
+    "N": { "item": "#NETHER_STAR" }
+  },
+  "result": {
+    "id": "psf:entity_detector_custom"
+  }
+}
