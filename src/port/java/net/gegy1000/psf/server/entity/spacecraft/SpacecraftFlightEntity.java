@@ -215,7 +215,7 @@ public final class SpacecraftFlightEntity extends Entity {
         }
         try {
             OrbitingSpacecraftData.get(serverLevel).add(
-                    getUUID(), craftName, launchAnchor, snapshot);
+                    getUUID(), craftName, launchAnchor, position(), snapshot);
             discard();
             PracticalSpaceFireworks.LOGGER.info(
                     "Spacecraft {} entered orbit at {}", craftName, position());
