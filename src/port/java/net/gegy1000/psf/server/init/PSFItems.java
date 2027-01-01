@@ -24,6 +24,10 @@ public final class PSFItems {
             "fuel_tank", PSFBlocks.FUEL_TANK
     );
 
+    public static final DeferredItem<BlockItem> FUEL_VALVE = ITEMS.registerSimpleBlockItem(
+            "fuel_valve", PSFBlocks.FUEL_VALVE
+    );
+
     public static final DeferredItem<BlockItem> THRUSTER_SIMPLE = ITEMS.registerSimpleBlockItem(
             "thruster_simple", PSFBlocks.THRUSTER_SIMPLE
     );
