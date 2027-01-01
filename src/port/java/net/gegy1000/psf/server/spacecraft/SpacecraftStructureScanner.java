@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.gegy1000.psf.server.init.PSFBlocks;
 import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -82,7 +83,7 @@ public final class SpacecraftStructureScanner {
                     } else {
                         BlockState adjacentState = level.getBlockState(adjacent);
                         if (isComponent(adjacentState)
-                                && canConnect(adjacentState, direction.getOpposite())
+                                && canConnect(currentState, adjacentState, direction)
                                 && !adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                                 && !isOwnedByAnotherController(level, adjacent, controllerPosition)
                                 && !visited.contains(adjacent)) {
@@ -108,7 +109,7 @@ public final class SpacecraftStructureScanner {
                 }
                 BlockState adjacentState = level.getBlockState(adjacent);
                 if (!isComponent(adjacentState)
-                        || !canConnect(adjacentState, direction.getOpposite())
+                        || !canConnect(currentState, adjacentState, direction)
                         || adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                         || isOwnedByAnotherController(level, adjacent, controllerPosition)) {
                     continue;
@@ -146,7 +147,38 @@ public final class SpacecraftStructureScanner {
      * toward {@code direction}. A directional module's FACING property points
      * away from its support, so its valid connection face is the opposite face.
      */
-    private static boolean canConnect(BlockState state, Direction direction) {
+    private static boolean canConnect(BlockState state, BlockState adjacent, Direction direction) {
+        if (state.getBlock() instanceof BlockLaser) {
+            Direction facing = state.getValue(BlockModule.FACING);
+            boolean dummy = state.getValue(BlockLaser.DUMMY);
+            if (dummy) {
+                return direction == facing.getOpposite()
+                        && adjacent.getBlock() instanceof BlockLaser
+                        && !adjacent.getValue(BlockLaser.DUMMY)
+                        && adjacent.getValue(BlockModule.FACING) == facing;
+            }
+            if (direction == facing) {
+                return adjacent.getBlock() instanceof BlockLaser
+                        && adjacent.getValue(BlockLaser.DUMMY)
+                        && adjacent.getValue(BlockModule.FACING) == facing;
+            }
+            return direction == facing.getOpposite()
+                    && exposesGenericConnection(adjacent, direction.getOpposite());
+        }
+
+        if (adjacent.getBlock() instanceof BlockLaser) {
+            if (adjacent.getValue(BlockLaser.DUMMY)) {
+                return false;
+            }
+            return direction == adjacent.getValue(BlockModule.FACING)
+                    && exposesGenericConnection(state, direction);
+        }
+
+        return exposesGenericConnection(state, direction)
+                && exposesGenericConnection(adjacent, direction.getOpposite());
+    }
+
+    private static boolean exposesGenericConnection(BlockState state, Direction direction) {
         return !(state.getBlock() instanceof BlockModule module)
                 || !module.isDirectional()
                 || state.getValue(BlockModule.FACING) == direction.getOpposite();
@@ -163,7 +195,8 @@ public final class SpacecraftStructureScanner {
                 || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
                 || state.is(PSFBlocks.BATTERY_SIMPLE.get())
                 || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get())
-                || state.is(PSFBlocks.SOLAR_PANEL_LARGE.get());
+                || state.is(PSFBlocks.SOLAR_PANEL_LARGE.get())
+                || state.is(PSFBlocks.LASER.get());
     }
 
     private record Node(BlockPos position, int distance) {}
