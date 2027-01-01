@@ -38,12 +38,12 @@ public final class PSFFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid> KEROSENE =
             FLUIDS.register("kerosene", () -> new BaseFlowingFluid(
                     Fluid.Properties.of().bucketItem(bucketKey("kerosene")).explosionResistance(100.0F),
-                    () -> KEROSENE_BLOCK.get()));
+                    PSFFluids::keroseneBlock));
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid> LIQUID_OXYGEN =
             FLUIDS.register("liquid_oxygen", () -> new BaseFlowingFluid(
                     Fluid.Properties.of().bucketItem(bucketKey("liquid_oxygen")).explosionResistance(100.0F),
-                    () -> LIQUID_OXYGEN_BLOCK.get()));
+                    PSFFluids::liquidOxygenBlock));
 
     public static final DeferredBlock<LiquidBlock> KEROSENE_BLOCK = BLOCKS.register(
             "kerosene", id -> new LiquidBlock(KEROSENE.get(), BlockBehaviour.Properties.of()
@@ -64,6 +64,14 @@ public final class PSFFluids {
     public static final DeferredHolder<Item, BucketItem> LIQUID_OXYGEN_BUCKET = ITEMS.register(
             "liquid_oxygen_bucket", id -> new BucketItem(LIQUID_OXYGEN.get(),
                     new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+
+    private static LiquidBlock keroseneBlock() {
+        return KEROSENE_BLOCK.get();
+    }
+
+    private static LiquidBlock liquidOxygenBlock() {
+        return LIQUID_OXYGEN_BLOCK.get();
+    }
 
     public static void register(IEventBus modEventBus) {
         FLUIDS.register(modEventBus);
