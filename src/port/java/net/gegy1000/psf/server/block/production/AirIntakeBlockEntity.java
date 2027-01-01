@@ -73,8 +73,9 @@ public final class AirIntakeBlockEntity extends BlockEntity {
         }
     }
 
-    public EnergyHandler energyHandler() {
-        return energy;
+    public EnergyHandler energyHandler(Direction side) {
+        Direction intakeFace = getBlockState().getValue(BlockAirIntake.FACING);
+        return side == null || side != intakeFace ? energy : null;
     }
 
     @Override
