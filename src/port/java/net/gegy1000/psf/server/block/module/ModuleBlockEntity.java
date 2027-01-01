@@ -45,6 +45,7 @@ public final class ModuleBlockEntity extends BlockEntity {
     // Runtime-only ownership. Rebuilt from each controller's structure scan;
     // deliberately not persisted so a crash cannot leave modules orphaned.
     private BlockPos ownerController;
+    private BlockPos dummyMasterOffset;
 
     private final FluidStacksResourceHandler fuelStorage = new FluidStacksResourceHandler(2, FUEL_TANK_CAPACITY) {
         @Override
@@ -105,6 +106,18 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     public BlockPos ownerController() {
         return ownerController;
+    }
+
+    public void setDummyMaster(BlockPos masterPosition) {
+        if (!SOLAR_PANEL_LARGE_MODULE_ID.equals(moduleId)) {
+            throw new IllegalStateException("Only large solar panel blocks can be dummy parts");
+        }
+        this.dummyMasterOffset = masterPosition.subtract(getBlockPos());
+        setChanged();
+    }
+
+    public BlockPos dummyMasterPosition() {
+        return dummyMasterOffset == null ? null : getBlockPos().offset(dummyMasterOffset);
     }
 
     public EnergyHandler energyHandler() {
@@ -221,6 +234,9 @@ public final class ModuleBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putString("module_id", moduleId);
+        if (dummyMasterOffset != null) {
+            output.putLong("dummy_master_offset", dummyMasterOffset.asLong());
+        }
         if (BATTERY_MODULE_ID.equals(moduleId)) {
             batteryStorage.serialize(output);
         }
@@ -233,6 +249,8 @@ public final class ModuleBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.moduleId = input.getStringOr("module_id", blockId(getBlockState()));
+        this.dummyMasterOffset = input.getLong("dummy_master_offset")
+                .map(BlockPos::of).orElse(null);
         if (BATTERY_MODULE_ID.equals(moduleId)) {
             batteryStorage.deserialize(input);
         }
