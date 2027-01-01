@@ -1,0 +1,9 @@
+{
+  "loader": "neoforge:obj",
+  "model": "practicalspacefireworks:models/block/terrain_scanner.obj",
+  "textures": {
+    "texture0": "practicalspacefireworks:block/terrain_scanner",
+    "particle": "practicalspacefireworks:block/terrain_scanner"
+  },
+  "automatic_culling": false
+}
