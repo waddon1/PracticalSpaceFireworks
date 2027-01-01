@@ -54,9 +54,9 @@ public final class LaserBeamRenderer {
         }
     }
 
-    private static void renderBeam(BeamVisual beam, PoseStack.Pose pose, VertexConsumer buffer) {
-        Vec3 start = beam.emitterPosition();
-        Vec3 end = Vec3.atCenterOf(beam.target());
+    private static void renderBeam(BeamVisual beam, Vec3 cameraPosition, PoseStack.Pose pose, VertexConsumer buffer) {
+        Vec3 start = beam.emitterPosition().subtract(cameraPosition);
+        Vec3 end = Vec3.atCenterOf(beam.target()).subtract(cameraPosition);
         Vec3 axis = end.subtract(start);
         double length = axis.length();
         if (length < 0.01D) {
