@@ -74,8 +74,9 @@ public final class SpacecraftFlightRuntime {
 
     public void stop() {
         if (stage == Stage.LAUNCH || stage == Stage.STATIC) {
+            // The original entity continues coasting and falling after thrust
+            // is cut; only the propulsion state changes to STATIC.
             stage = Stage.STATIC;
-            velocity = Vec3.ZERO;
             lastForce = 0.0D;
         }
     }
@@ -91,24 +92,33 @@ public final class SpacecraftFlightRuntime {
             throw new IllegalArgumentException("Launch force and acceleration must be finite and non-negative");
         }
 
-        if (stage == Stage.STATIC || stage == Stage.CRASHED || stage == Stage.ORBITING) {
+        if (stage == Stage.CRASHED || stage == Stage.ORBITING
+                || (stage == Stage.STATIC && velocity.lengthSqr() < 1.0E-12D)) {
             return snapshot(0.0D, 0.0D, false);
         }
 
+        boolean launching = stage == Stage.LAUNCH;
         double airResistance = BASE_AIR_RESISTANCE + airResistanceCurve(position.y);
         Vec3 nextVelocity = velocity.scale(airResistance);
         nextVelocity = nextVelocity.add(0.0D, -GRAVITY / 20.0D, 0.0D);
-        nextVelocity = nextVelocity.add(0.0D, launchAcceleration, 0.0D);
+        if (launching) {
+            nextVelocity = nextVelocity.add(0.0D, launchAcceleration, 0.0D);
+        }
         position = position.add(nextVelocity);
         velocity = nextVelocity;
-        launchTicks++;
-        lastForce = appliedForce;
+        if (launching) {
+            launchTicks++;
+            lastForce = appliedForce;
+        } else {
+            lastForce = 0.0D;
+        }
 
-        if (position.y >= ORBIT_ALTITUDE) {
+        if (launching && position.y >= ORBIT_ALTITUDE) {
             stage = Stage.ORBITING;
             return snapshot(appliedForce, launchAcceleration, true);
         }
-        return snapshot(appliedForce, launchAcceleration, false);
+        return snapshot(launching ? appliedForce : 0.0D,
+                launching ? launchAcceleration : 0.0D, false);
     }
 
     /** Marks a collision with the ground as a terminal crash. */
