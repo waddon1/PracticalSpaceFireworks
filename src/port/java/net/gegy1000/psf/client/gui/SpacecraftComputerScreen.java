@@ -63,6 +63,33 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 .bounds(leftPos + 104, topPos + 192, 92, 18).build();
         addRenderableWidget(bind);
 
+        Button detectorEnabled = Button.builder(
+                Component.literal(menu.hasCustomDetector()
+                        ? (menu.detectorEnabled() ? "Detector: ON" : "Detector: OFF")
+                        : "No custom detector"),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1025))
+                .bounds(leftPos + PREVIEW_X, topPos + 180, 82, 18).build();
+        detectorEnabled.active = menu.hasCustomDetector();
+        addRenderableWidget(detectorEnabled);
+
+        Button rangeDown = Button.builder(Component.literal("-"),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1026))
+                .bounds(leftPos + PREVIEW_X + 86, topPos + 180, 20, 18).build();
+        rangeDown.active = menu.hasCustomDetector() && menu.detectorRange() > 1;
+        addRenderableWidget(rangeDown);
+
+        Button rangeValue = Button.builder(Component.literal(menu.hasCustomDetector()
+                        ? menu.detectorRange() + " chunks" : "--"),
+                widget -> {}).bounds(leftPos + PREVIEW_X + 108, topPos + 180, 52, 18).build();
+        rangeValue.active = false;
+        addRenderableWidget(rangeValue);
+
+        Button rangeUp = Button.builder(Component.literal("+"),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1027))
+                .bounds(leftPos + PREVIEW_X + 162, topPos + 180, 20, 18).build();
+        rangeUp.active = menu.hasCustomDetector() && menu.detectorRange() < 16;
+        addRenderableWidget(rangeUp);
+
         Button previewMode = Button.builder(Component.literal(mapMode ? "M" : "C"), widget -> {
             mapMode = !mapMode;
             rebuildWidgets();
