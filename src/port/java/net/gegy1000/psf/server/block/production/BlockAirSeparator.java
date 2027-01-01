@@ -47,6 +47,15 @@ public final class BlockAirSeparator extends BaseEntityBlock {
     }
 
     @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos position,
+                                               Player player, BlockHitResult hit) {
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(new AirSeparatorMenuProvider(level, position));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
