@@ -3,6 +3,8 @@ package net.gegy1000.psf.server.spacecraft;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.gegy1000.psf.api.module.IScannedChunk;
+import net.gegy1000.psf.api.module.ITerrainScan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -190,7 +192,7 @@ public final class OrbitingSpacecraftData extends SavedData {
 
     /** Read-only view of a terrain scanner's latest saved survey. */
     public record TerrainScanInfo(BlockPos relativePosition, int minHeight, int maxHeight,
-                                  CompoundTag scanData) {
+                                  CompoundTag scanData) implements ITerrainScan {
         public TerrainScanInfo {
             relativePosition = Objects.requireNonNull(relativePosition).immutable();
             scanData = Objects.requireNonNull(scanData).copy();
@@ -201,12 +203,29 @@ public final class OrbitingSpacecraftData extends SavedData {
             return scanData.copy();
         }
 
-        public MapColor getMapColor(int worldX, int y, int worldZ) {
+        @Override
+        public MapColor getMapColor(int x, int y, int z) {
+            return TerrainScanData.getMapColorRelative(scanData, x, y, z);
+        }
+
+        /** Looks up a sample using absolute world coordinates. */
+        public MapColor getMapColorAtWorld(int worldX, int y, int worldZ) {
             return TerrainScanData.getMapColor(scanData, worldX, y, worldZ);
         }
 
-        public List<TerrainScanData.ScannedChunk> chunks() {
+        @Override
+        public List<IScannedChunk> getChunks() {
             return TerrainScanData.getChunks(scanData);
+        }
+
+        @Override
+        public int getMinHeight() {
+            return minHeight;
+        }
+
+        @Override
+        public int getMaxHeight() {
+            return maxHeight;
         }
     }
 

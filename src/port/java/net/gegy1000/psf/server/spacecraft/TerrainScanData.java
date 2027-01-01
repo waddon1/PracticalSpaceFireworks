@@ -1,6 +1,8 @@
 package net.gegy1000.psf.server.spacecraft;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+import net.gegy1000.psf.api.module.IScannedChunk;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -114,6 +116,32 @@ public final class TerrainScanData {
         return null;
     }
 
+    /** Returns a map colour using scan-relative world coordinates, matching the legacy ITerrainScan API. */
+    public static MapColor getMapColorRelative(CompoundTag data, int x, int y, int z) {
+        int minY = data.getIntOr("min_y", 0);
+        int maxY = data.getIntOr("max_y", 0);
+        if (y < minY || y >= maxY) return null;
+
+        int relativeChunkX = x >> 4;
+        int relativeChunkZ = z >> 4;
+        if (Math.abs(relativeChunkX) > SCAN_RANGE || Math.abs(relativeChunkZ) > SCAN_RANGE) return null;
+
+        ListTag chunks = data.getListOrEmpty("chunks");
+        for (int i = 0; i < chunks.size(); i++) {
+            CompoundTag chunk = chunks.getCompoundOrEmpty(i);
+            if (chunk.getIntOr("chunk_x", Integer.MIN_VALUE) != relativeChunkX
+                    || chunk.getIntOr("chunk_z", Integer.MIN_VALUE) != relativeChunkZ) continue;
+
+            byte[] colors = chunk.getByteArray("block_data").orElse(new byte[0]);
+            int height = maxY - minY;
+            if (colors.length != 256 * height) return null;
+            int index = ((x & 15) * 16 + (z & 15)) * height + (y - minY);
+            int packedColor = colors[index] & 0xFF;
+            return packedColor == 0 ? null : MapColor.byId(packedColor >> 2);
+        }
+        return null;
+    }
+
     public static int getMinHeight(CompoundTag data) {
         return data.getIntOr("min_height", 0);
     }
@@ -122,9 +150,11 @@ public final class TerrainScanData {
         return data.getIntOr("max_height", 0);
     }
 
-    /** Returns immutable metadata for each surveyed chunk, relative to the scan origin. */
-    public static java.util.List<ScannedChunk> getChunks(CompoundTag data) {
-        java.util.List<ScannedChunk> result = new java.util.ArrayList<>();
+    /** Returns immutable chunk views, positioned relative to the scan origin. */
+    public static java.util.List<IScannedChunk> getChunks(CompoundTag data) {
+        java.util.List<IScannedChunk> result = new java.util.ArrayList<>();
+        int minY = data.getIntOr("min_y", 0);
+        int maxY = data.getIntOr("max_y", 0);
         ListTag chunks = data.getListOrEmpty("chunks");
         for (int i = 0; i < chunks.size(); i++) {
             CompoundTag chunk = chunks.getCompoundOrEmpty(i);
@@ -132,12 +162,13 @@ public final class TerrainScanData {
             result.add(new ScannedChunk(
                     chunk.getIntOr("chunk_x", 0),
                     chunk.getIntOr("chunk_z", 0),
-                    colors));
+                    colors, minY, maxY));
         }
         return java.util.List.copyOf(result);
     }
 
-    public record ScannedChunk(int offsetX, int offsetZ, byte[] blockColors) {
+    public record ScannedChunk(int offsetX, int offsetZ, byte[] blockColors,
+                               int minY, int maxY) implements IScannedChunk {
         public ScannedChunk {
             blockColors = blockColors.clone();
         }
@@ -147,7 +178,13 @@ public final class TerrainScanData {
             return blockColors.clone();
         }
 
-        public MapColor getMapColor(int localX, int y, int localZ, int minY, int maxY) {
+        @Override
+        public ChunkPos getChunkPos() {
+            return new ChunkPos(offsetX, offsetZ);
+        }
+
+        @Override
+        public MapColor getMapColor(int localX, int y, int localZ) {
             if (localX < 0 || localX >= 16 || localZ < 0 || localZ >= 16
                     || y < minY || y >= maxY) return null;
             int height = maxY - minY;
