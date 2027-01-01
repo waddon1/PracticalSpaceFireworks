@@ -5,9 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.client.render.laser.LaserBeamClientState.BeamVisual;
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.phys.Vec3;
@@ -48,9 +46,8 @@ public final class LaserBeamRenderer {
             }
             poseStack.pushPose();
             try {
-                RenderType renderType = RenderTypes.lightning();
                 event.getSubmitNodeCollector().submitCustomGeometry(
-                        poseStack, renderType, (pose, buffer) -> renderBeam(beam, pose, buffer));
+                        poseStack, RenderTypes.lightning(), (pose, buffer) -> renderBeam(beam, pose, buffer));
             } finally {
                 poseStack.popPose();
             }
