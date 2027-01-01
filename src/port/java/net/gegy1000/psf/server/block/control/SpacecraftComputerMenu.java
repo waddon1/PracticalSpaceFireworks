@@ -2,7 +2,9 @@ package net.gegy1000.psf.server.block.control;
 
 import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
+import net.gegy1000.psf.server.network.CraftPreviewPayload;
 import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
+import net.gegy1000.psf.server.spacecraft.SpacecraftSnapshot;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -85,11 +87,13 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             var targetLevel = serverPlayer.level().getServer().getLevel(dimension);
             if (targetLevel == null) {
                 PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
+                PacketDistributor.sendToPlayer(serverPlayer, CraftPreviewPayload.empty(selected.id()));
                 return true;
             }
             OrbitingSpacecraftData data = targetLevel.getDataStorage().get(OrbitingSpacecraftData.TYPE);
             if (data == null) {
                 PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
+                PacketDistributor.sendToPlayer(serverPlayer, CraftPreviewPayload.empty(selected.id()));
                 return true;
             }
             List<OrbitingSpacecraftData.TerrainScanInfo> scans = data.terrainScans(targetLevel, selected.id());
@@ -102,6 +106,21 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
                 net.gegy1000.psf.PracticalSpaceFireworks.LOGGER.error(
                         "Could not transfer terrain survey for spacecraft {}", selected.id(), exception);
                 PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
+            }
+            try {
+                var craftInfo = data.find(selected.id());
+                if (craftInfo.isEmpty()) {
+                    PacketDistributor.sendToPlayer(serverPlayer, CraftPreviewPayload.empty(selected.id()));
+                } else {
+                    SpacecraftSnapshot snapshot = SpacecraftSnapshot.load(
+                            craftInfo.get().snapshot(), targetLevel.registryAccess());
+                    PacketDistributor.sendToPlayer(serverPlayer,
+                            CraftPreviewPayload.from(selected.id(), snapshot.parts()));
+                }
+            } catch (RuntimeException exception) {
+                net.gegy1000.psf.PracticalSpaceFireworks.LOGGER.error(
+                        "Could not transfer visual spacecraft model {}", selected.id(), exception);
+                PacketDistributor.sendToPlayer(serverPlayer, CraftPreviewPayload.empty(selected.id()));
             }
         }
         return true;
