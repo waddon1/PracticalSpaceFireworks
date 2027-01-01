@@ -54,6 +54,7 @@ public final class SpacecraftStructureScanner {
         int maxZ = minZ;
 
         boolean incomplete = false;
+        boolean limitReached = false;
         while (!pending.isEmpty() && positions.size() < MAX_BLOCKS) {
             Node node = pending.remove();
             positions.add(node.position());
@@ -66,6 +67,14 @@ public final class SpacecraftStructureScanner {
             maxZ = Math.max(maxZ, node.position().getZ());
 
             if (node.distance() >= MAX_DISTANCE) {
+                for (Direction direction : Direction.values()) {
+                    BlockPos adjacent = node.position().relative(direction);
+                    if (!level.hasChunkAt(adjacent)) {
+                        incomplete = true;
+                    } else if (isComponent(level.getBlockState(adjacent)) && !visited.contains(adjacent)) {
+                        limitReached = true;
+                    }
+                }
                 continue;
             }
 
@@ -81,12 +90,13 @@ public final class SpacecraftStructureScanner {
                 if (!isComponent(level.getBlockState(adjacent))) {
                     continue;
                 }
+                if (visited.size() >= MAX_BLOCKS) {
+                    limitReached = true;
+                    continue;
+                }
 
                 visited.add(adjacent);
                 pending.add(new Node(adjacent, node.distance() + 1));
-                if (visited.size() >= MAX_BLOCKS) {
-                    break;
-                }
             }
         }
 
@@ -98,7 +108,7 @@ public final class SpacecraftStructureScanner {
         });
 
         return new Result(positions, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ),
-                incomplete || !pending.isEmpty());
+                incomplete || limitReached || !pending.isEmpty());
     }
 
     private static boolean isComponent(BlockState state) {
