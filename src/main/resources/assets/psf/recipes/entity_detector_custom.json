@@ -13,6 +13,6 @@
     "N": { "item": "#NETHER_STAR" }
   },
   "result": {
-    "id": "psf:entity_detector_custom"
+    "item": "psf:entity_detector_custom"
   }
 }
