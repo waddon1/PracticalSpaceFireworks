@@ -60,7 +60,7 @@ public final class TerrainScanMeshBuilder {
                         int packed = sample(samples, x, y, z, payload.minY(), height);
                         if (packed == 0) continue;
                         int rgb = MapColor.byId(packed >> 2)
-                                .calculateRGBColor(MapColor.Brightness.NORMAL);
+                                .col;
                         int worldX = baseX + x;
                         int worldZ = baseZ + z;
 
