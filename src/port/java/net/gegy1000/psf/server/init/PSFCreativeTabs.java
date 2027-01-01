@@ -29,6 +29,7 @@ public final class PSFCreativeTabs {
                         output.accept(PSFItems.FUEL_VALVE.get());
                         output.accept(PSFItems.KEROSENE_EXTRACTOR.get());
                         output.accept(PSFItems.AIR_INTAKE.get());
+                        output.accept(PSFItems.AIR_COMPRESSOR.get());
                         output.accept(PSFFluids.KEROSENE_BUCKET.get());
                         output.accept(PSFFluids.LIQUID_OXYGEN_BUCKET.get());
                         output.accept(PSFFluids.LIQUID_NITROGEN_BUCKET.get());
