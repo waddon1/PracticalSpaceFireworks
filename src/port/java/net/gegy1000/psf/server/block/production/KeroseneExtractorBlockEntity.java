@@ -140,13 +140,34 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         return remainingOutput;
     }
 
+    public int extractionTime() {
+        return totalOutput > 0 ? totalOutput - remainingOutput : 0;
+    }
+
+    public int totalExtractionAmount() {
+        return totalOutput > 0 ? totalOutput : -1;
+    }
+
+    public boolean isActive() {
+        return level != null && getBlockState().getValue(BlockKeroseneExtractor.ACTIVE);
+    }
+
+    private void setActive(boolean active) {
+        if (level == null || level.isClientSide()) return;
+        BlockState current = getBlockState();
+        if (current.getValue(BlockKeroseneExtractor.ACTIVE) != active) {
+            level.setBlockAndUpdate(worldPosition, current.setValue(BlockKeroseneExtractor.ACTIVE, active));
+        }
+    }
+
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         items.serialize(output.child("items"));
         kerosene.serialize(output.child("kerosene"));
         energy.serialize(output);
-        output.putInt("remaining_output", remainingOutput);\n        output.putInt("total_output", totalOutput);
+        output.putInt("remaining_output", remainingOutput);
+        output.putInt("total_output", totalOutput);
     }
 
     @Override
@@ -155,6 +176,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         items.deserialize(input.childOrEmpty("items"));
         kerosene.deserialize(input.childOrEmpty("kerosene"));
         energy.deserialize(input);
-        remainingOutput = input.getIntOr("remaining_output", 0);\n        totalOutput = input.getIntOr("total_output", remainingOutput);
+        remainingOutput = input.getIntOr("remaining_output", 0);
+        totalOutput = input.getIntOr("total_output", remainingOutput);
     }
 }
