@@ -75,14 +75,14 @@ public final class ItemSpacecraftRemote extends Item {
         if (targetLevel == null) {
             serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                     "message.practicalspacefireworks.remote_unavailable"));
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         OrbitingSpacecraftData data = targetLevel.getDataStorage().get(OrbitingSpacecraftData.TYPE);
         if (data == null || data.find(target.craftId()).isEmpty()) {
             serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                     "message.practicalspacefireworks.remote_unavailable"));
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         serverPlayer.openMenu(new SpacecraftComputerMenuProvider(targetLevel, target.craftId()));
