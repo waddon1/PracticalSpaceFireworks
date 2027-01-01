@@ -63,3 +63,14 @@ tasks.named('jar', Jar).configure {
         ])
     }
 }
+
+tasks.named('processResources', ProcessResources).configure {
+    def replaceProperties = [
+        mod_version: mod_version,
+        mod_name: mod_name
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/mods.toml') {
+        expand replaceProperties
+    }
+}
