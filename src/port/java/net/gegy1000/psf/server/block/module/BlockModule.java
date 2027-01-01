@@ -22,8 +22,24 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public class BlockModule extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
+    public enum AttachmentRule {
+        /** Attach only to PSF structural components (the default module rule). */
+        STRUCTURAL,
+        /** Attach to any sturdy block face, matching small solar panels. */
+        SOLID_FACE,
+        /** Attach to any sturdy block face except the upper face, matching thrusters. */
+        SOLID_FACE_EXCEPT_UP
+    }
+
+    private final AttachmentRule attachmentRule;
+
     public BlockModule(BlockBehaviour.Properties properties) {
+        this(properties, AttachmentRule.STRUCTURAL);
+    }
+
+    public BlockModule(BlockBehaviour.Properties properties, AttachmentRule attachmentRule) {
         super(properties);
+        this.attachmentRule = attachmentRule;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
@@ -62,8 +78,15 @@ public class BlockModule extends BaseEntityBlock {
     }
 
     private boolean canAttach(LevelReader level, BlockPos position, Direction facing) {
+        if (attachmentRule == AttachmentRule.SOLID_FACE_EXCEPT_UP && facing == Direction.UP) {
+            return false;
+        }
+
         BlockPos supportPosition = position.relative(facing.getOpposite());
         BlockState support = level.getBlockState(supportPosition);
+        if (attachmentRule != AttachmentRule.STRUCTURAL) {
+            return support.isFaceSturdy(level, supportPosition, facing);
+        }
         if (isStructuralModule()) {
             return isStructuralSupport(support)
                     || support.isFaceSturdy(level, supportPosition, facing);
@@ -86,7 +109,19 @@ public class BlockModule extends BaseEntityBlock {
         }
 
         Direction facing = state.getValue(FACING);
-        return isStructuralSupport(level.getBlockState(position.relative(facing.getOpposite())));
+        if (attachmentRule == AttachmentRule.SOLID_FACE_EXCEPT_UP && facing == Direction.UP) {
+            return false;
+        }
+        BlockPos supportPosition = position.relative(facing.getOpposite());
+        BlockState support = level.getBlockState(supportPosition);
+        if (attachmentRule != AttachmentRule.STRUCTURAL) {
+            return support.isFaceSturdy(level, supportPosition, facing);
+        }
+        if (isStructuralModule()) {
+            return isStructuralSupport(support)
+                    || support.isFaceSturdy(level, supportPosition, facing);
+        }
+        return isStructuralSupport(support);
     }
 
     public static boolean isStructuralSupport(BlockState state) {
