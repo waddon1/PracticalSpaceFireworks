@@ -38,8 +38,8 @@ public final class TerrainScanPreviewRenderer
             poseStack.scale(-MODEL_SCALE, -MODEL_SCALE, -MODEL_SCALE);
             poseStack.translate(0.0D, -mesh.maxHeight(), 0.0D);
 
-            float[] vertices = mesh.positionsAndNormals();
-            int[] colors = mesh.colors();
+            float[] vertices = mesh.rawPositionsAndNormals();
+            int[] colors = mesh.rawColors();
             collector.submitCustomGeometry(poseStack, RenderTypes.lightning(),
                     (pose, buffer) -> emitMesh(vertices, colors, pose, buffer));
         } finally {
