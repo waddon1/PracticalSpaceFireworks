@@ -35,6 +35,10 @@ public final class PSFClientRegistries {
                 translucentMaterial("block/liquid_oxygen_still"),
                 material("block/liquid_oxygen_flow"),
                 null, null));
+        event.register(PSFFluids.LIQUID_NITROGEN, new FluidModel.Unbaked(
+                translucentMaterial("block/liquid_nitrogen_still"),
+                material("block/liquid_nitrogen_flow"),
+                null, null));
     }
     private static Material material(String path) {
         return new Material(Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, path));
