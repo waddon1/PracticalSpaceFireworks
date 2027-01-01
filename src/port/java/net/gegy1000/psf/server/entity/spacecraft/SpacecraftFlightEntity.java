@@ -144,7 +144,7 @@ public final class SpacecraftFlightEntity extends Entity {
             return;
         }
         if (flight.stage() == SpacecraftFlightRuntime.Stage.STATIC
-                && flight.velocity().lengthSqr() < 1.0E-12D) {
+                && !flight.shouldAdvanceMotion()) {
             return;
         }
 
