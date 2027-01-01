@@ -18,6 +18,9 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  */
 public final class ModuleBlockEntity extends BlockEntity {
     public static final String SOLAR_PANEL_MODULE_ID = "practicalspacefireworks:solar_panel_small";
+    public static final String THRUSTER_MODULE_ID = "practicalspacefireworks:thruster_simple";
+    private static final double SIMPLE_THRUSTER_THRUST = 150_000.0D;
+    private static final int SIMPLE_THRUSTER_FUEL_DRAIN = 125;
     private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
     private static final int SIMPLE_BATTERY_CAPACITY = 125_000;
 
@@ -41,6 +44,15 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     public EnergyHandler energyHandler() {
         return BATTERY_MODULE_ID.equals(moduleId) ? batteryStorage : null;
+    }
+
+    public ThrusterStats thrusterStats() {
+        return THRUSTER_MODULE_ID.equals(moduleId)
+                ? new ThrusterStats(SIMPLE_THRUSTER_THRUST, SIMPLE_THRUSTER_FUEL_DRAIN)
+                : null;
+    }
+
+    public record ThrusterStats(double thrust, int fuelDrain) {
     }
 
     @Override
