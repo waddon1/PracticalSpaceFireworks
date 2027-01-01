@@ -1,7 +1,11 @@
 package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.gegy1000.psf.server.item.ItemFuelValve;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,6 +22,31 @@ public final class PSFItems {
 
     public static final DeferredItem<BlockItem> STRUT_CUBE = ITEMS.registerSimpleBlockItem(
             "strut_cube", PSFBlocks.STRUT_CUBE
+    );
+
+    public static final DeferredItem<BlockItem> FUEL_TANK = ITEMS.registerSimpleBlockItem(
+            "fuel_tank", PSFBlocks.FUEL_TANK
+    );
+
+    public static final DeferredItem<ItemFuelValve> FUEL_VALVE = ITEMS.register(
+            "fuel_valve", id -> new ItemFuelValve(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
+    );
+
+    public static final DeferredItem<BlockItem> THRUSTER_SIMPLE = ITEMS.registerSimpleBlockItem(
+            "thruster_simple", PSFBlocks.THRUSTER_SIMPLE
+    );
+
+    public static final DeferredItem<BlockItem> BATTERY_SIMPLE = ITEMS.registerSimpleBlockItem(
+            "battery_simple", PSFBlocks.BATTERY_SIMPLE
+    );
+
+    public static final DeferredItem<BlockItem> SOLAR_PANEL_SMALL = ITEMS.registerSimpleBlockItem(
+            "solar_panel_small", PSFBlocks.SOLAR_PANEL_SMALL
+    );
+
+    public static final DeferredItem<BlockItem> SOLAR_PANEL_LARGE = ITEMS.registerSimpleBlockItem(
+            "solar_panel_large", PSFBlocks.SOLAR_PANEL_LARGE
     );
 
     public static void register(IEventBus modEventBus) {

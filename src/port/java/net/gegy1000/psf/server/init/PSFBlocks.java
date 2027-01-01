@@ -1,6 +1,11 @@
 package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.gegy1000.psf.server.block.controller.BlockController;
+import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.BlockFuelTank;
+import net.gegy1000.psf.server.block.module.BlockFuelValve;
+import net.gegy1000.psf.server.block.structure.BlockStrutCube;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +23,7 @@ public final class PSFBlocks {
 
     public static final DeferredBlock<Block> CONTROLLER_SIMPLE = BLOCKS.register(
             "controller_simple",
-            id -> new Block(BlockBehaviour.Properties.of()
+            id -> new BlockController(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL)
                     .strength(3.0F, 6.0F))
@@ -26,11 +31,39 @@ public final class PSFBlocks {
 
     public static final DeferredBlock<Block> STRUT_CUBE = BLOCKS.register(
             "strut_cube",
-            id -> new Block(BlockBehaviour.Properties.of()
+            id -> new BlockStrutCube(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL)
                     .strength(2.0F, 6.0F))
     );
+
+    public static final DeferredBlock<Block> FUEL_VALVE = BLOCKS.register(
+            "fuel_valve",
+            id -> new BlockFuelValve(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F))
+    );
+
+    public static final DeferredBlock<Block> FUEL_TANK = BLOCKS.register(
+            "fuel_tank",
+            id -> new BlockFuelTank(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F))
+    );
+
+    public static final DeferredBlock<Block> THRUSTER_SIMPLE = registerModule("thruster_simple", false);
+    public static final DeferredBlock<Block> BATTERY_SIMPLE = registerModule("battery_simple", true);
+    public static final DeferredBlock<Block> SOLAR_PANEL_SMALL = registerModule("solar_panel_small", true);
+    public static final DeferredBlock<Block> SOLAR_PANEL_LARGE = registerModule("solar_panel_large", true);
+
+    private static DeferredBlock<Block> registerModule(String name, boolean allowUpwardMounting) {
+        return BLOCKS.register(name, id -> new BlockModule(BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, id))
+                .mapColor(MapColor.METAL)
+                .strength(2.0F, 6.0F), allowUpwardMounting));
+    }
 
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);

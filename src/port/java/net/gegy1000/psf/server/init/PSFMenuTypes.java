@@ -1,0 +1,24 @@
+package net.gegy1000.psf.server.init;
+
+import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.gegy1000.psf.server.block.valve.FuelValveMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class PSFMenuTypes {
+    private PSFMenuTypes() {}
+
+    private static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, PracticalSpaceFireworks.MOD_ID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FuelValveMenu>> FUEL_VALVE =
+            MENUS.register("fuel_valve", () -> IMenuTypeExtension.create(FuelValveMenu::new));
+
+    public static void register(IEventBus modEventBus) {
+        MENUS.register(modEventBus);
+    }
+}

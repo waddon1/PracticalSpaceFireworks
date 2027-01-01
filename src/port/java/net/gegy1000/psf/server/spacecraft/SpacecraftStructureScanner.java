@@ -2,9 +2,12 @@ package net.gegy1000.psf.server.spacecraft;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.gegy1000.psf.server.init.PSFBlocks;
+import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -66,19 +69,34 @@ public final class SpacecraftStructureScanner {
             maxY = Math.max(maxY, node.position().getY());
             maxZ = Math.max(maxZ, node.position().getZ());
 
+            BlockState currentState = level.getBlockState(node.position());
+
             if (node.distance() >= MAX_DISTANCE) {
                 for (Direction direction : Direction.values()) {
+                    if (!canConnect(currentState, direction)) {
+                        continue;
+                    }
                     BlockPos adjacent = node.position().relative(direction);
                     if (!level.hasChunkAt(adjacent)) {
                         incomplete = true;
-                    } else if (isComponent(level.getBlockState(adjacent)) && !visited.contains(adjacent)) {
-                        limitReached = true;
+                    } else {
+                        BlockState adjacentState = level.getBlockState(adjacent);
+                        if (isComponent(adjacentState)
+                                && !adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                                && !isOwnedByAnotherController(level, adjacent, controllerPosition)
+                                && !visited.contains(adjacent)) {
+                            limitReached = true;
+                        }
                     }
                 }
                 continue;
             }
 
             for (Direction direction : Direction.values()) {
+                if (!canConnect(currentState, direction)) {
+                    continue;
+                }
+
                 BlockPos adjacent = node.position().relative(direction);
                 if (visited.contains(adjacent)) {
                     continue;
@@ -87,7 +105,10 @@ public final class SpacecraftStructureScanner {
                     incomplete = true;
                     continue;
                 }
-                if (!isComponent(level.getBlockState(adjacent))) {
+                BlockState adjacentState = level.getBlockState(adjacent);
+                if (!isComponent(adjacentState)
+                        || adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                        || isOwnedByAnotherController(level, adjacent, controllerPosition)) {
                     continue;
                 }
                 if (visited.size() >= MAX_BLOCKS) {
@@ -111,10 +132,31 @@ public final class SpacecraftStructureScanner {
                 incomplete || limitReached || !pending.isEmpty());
     }
 
+    private static boolean isOwnedByAnotherController(Level level, BlockPos position,
+                                                        BlockPos controllerPosition) {
+        BlockEntity blockEntity = level.getBlockEntity(position);
+        return blockEntity instanceof ModuleBlockEntity module
+                && module.isOwnedByOtherController(controllerPosition);
+    }
+
+    private static boolean canConnect(BlockState state, Direction direction) {
+        return !(state.getBlock() instanceof BlockModule module)
+                || !module.isDirectional()
+                || state.getValue(BlockModule.FACING) == direction;
+    }
+
     private static boolean isComponent(BlockState state) {
-        if (state.isAir()) return false;
-        return "practicalspacefireworks".equals(
-                BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
+        // Do not absorb every block from this mod namespace (for example,
+        // decorative or future utility blocks). Only explicitly approved
+        // spacecraft structure blocks participate in the assembly scan.
+        return state.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                || state.is(PSFBlocks.STRUT_CUBE.get())
+                || state.is(PSFBlocks.FUEL_TANK.get())
+                || state.is(PSFBlocks.FUEL_VALVE.get())
+                || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
+                || state.is(PSFBlocks.BATTERY_SIMPLE.get())
+                || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get())
+                || state.is(PSFBlocks.SOLAR_PANEL_LARGE.get());
     }
 
     private record Node(BlockPos position, int distance) {}
