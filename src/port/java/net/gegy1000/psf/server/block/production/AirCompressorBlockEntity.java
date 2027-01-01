@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -94,14 +95,16 @@ public final class AirCompressorBlockEntity extends BlockEntity {
                 position.relative(outputSide), outputSide.getOpposite());
         if (target == null) return;
         try (Transaction transaction = Transaction.openRoot()) {
-            int available = output.getAmountAsInt(0);
-            if (available <= 0) return;
-            int extracted = output.extract(0, FluidResource.of(PSFFluids.COMPRESSED_AIR.get()),
-                    Math.min(OUTPUT_PER_TICK, available), transaction);
-            if (extracted <= 0) return;
-            int inserted = target.insert(0, FluidResource.of(PSFFluids.COMPRESSED_AIR.get()), extracted, transaction);
-            if (inserted == extracted) transaction.commit();
+            ResourceHandlerUtil.moveStacking(
+                    output,
+                    target,
+                    resource -> resource.getFluid() == PSFFluids.COMPRESSED_AIR.get(),
+                    OUTPUT_PER_TICK,
+                    transaction
+            );
+            transaction.commit();
         }
+    }
     }
 
     private void changeMode(Mode next, long now) {
