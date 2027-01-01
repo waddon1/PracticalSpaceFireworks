@@ -10,6 +10,8 @@
   "block.practicalspacefireworks.battery_simple": "Simple Battery",
   "block.practicalspacefireworks.solar_panel_small": "Small Solar Panel",
   "block.practicalspacefireworks.solar_panel_large": "Large Solar Panel",
+  "block.practicalspacefireworks.laser": "Space Laser",
+  "item.practicalspacefireworks.laser": "Space Laser",
   "block.practicalspacefireworks.fuel_tank": "Fuel Tank",
   "item.practicalspacefireworks.fuel_valve": "Fuel Valve",
   "block.practicalspacefireworks.kerosene": "Kerosene",
