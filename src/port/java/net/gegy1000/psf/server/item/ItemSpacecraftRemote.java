@@ -67,7 +67,7 @@ public final class ItemSpacecraftRemote extends Item {
         Binding target = binding.get();
         ServerLevel targetLevel = null;
         for (ServerLevel candidate : currentLevel.getServer().getAllLevels()) {
-            if (candidate.dimension().location().toString().equals(target.dimension())) {
+            if (candidate.dimension().identifier().toString().equals(target.dimension())) {
                 targetLevel = candidate;
                 break;
             }
