@@ -6,7 +6,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.Block;
+import net.gegy1000.psf.server.init.PSFBlockEntities;
+import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -20,7 +25,7 @@ import java.util.Map;
  * Fixed structural strut. Each face property controls whether the connected
  * side overlay is rendered, matching the original PSF multipart blockstate.
  */
-public final class BlockStrutCube extends Block {
+public final class BlockStrutCube extends BaseEntityBlock {
     private static final Map<Direction, BooleanProperty> SIDE_PROPERTIES;
 
     static {
@@ -42,7 +47,17 @@ public final class BlockStrutCube extends Block {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    public BlockEntity newBlockEntity(BlockPos position, BlockState state) {
+        return new ModuleBlockEntity(position, state);
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         for (BooleanProperty property : SIDE_PROPERTIES.values()) {
             builder.add(property);
         }
