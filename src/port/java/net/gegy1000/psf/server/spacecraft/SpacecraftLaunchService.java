@@ -141,7 +141,7 @@ public final class SpacecraftLaunchService {
                     if (blockEntity == null) {
                         restored = false;
                     } else {
-                        level.setBlockEntity(worldPosition, blockEntity);
+                        level.setBlockEntity(blockEntity);
                     }
                 }
             } catch (RuntimeException exception) {
