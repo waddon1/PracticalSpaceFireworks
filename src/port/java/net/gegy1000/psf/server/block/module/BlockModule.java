@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * to a structural strut, matching the original PSF attachment rule.
  */
 public final class BlockModule extends BaseEntityBlock {
+    private final boolean allowUpwardMounting;
+
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     public BlockModule(BlockBehaviour.Properties properties, boolean allowUpwardMounting) {
