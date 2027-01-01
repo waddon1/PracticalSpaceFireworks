@@ -114,6 +114,50 @@ public final class TerrainScanData {
         return null;
     }
 
+    public static int getMinHeight(CompoundTag data) {
+        return data.getIntOr("min_height", 0);
+    }
+
+    public static int getMaxHeight(CompoundTag data) {
+        return data.getIntOr("max_height", 0);
+    }
+
+    /** Returns immutable metadata for each surveyed chunk, relative to the scan origin. */
+    public static java.util.List<ScannedChunk> getChunks(CompoundTag data) {
+        java.util.List<ScannedChunk> result = new java.util.ArrayList<>();
+        ListTag chunks = data.getListOrEmpty("chunks");
+        for (int i = 0; i < chunks.size(); i++) {
+            CompoundTag chunk = chunks.getCompoundOrEmpty(i);
+            byte[] colors = chunk.getByteArray("block_data").orElse(new byte[0]);
+            result.add(new ScannedChunk(
+                    chunk.getIntOr("chunk_x", 0),
+                    chunk.getIntOr("chunk_z", 0),
+                    colors));
+        }
+        return java.util.List.copyOf(result);
+    }
+
+    public record ScannedChunk(int offsetX, int offsetZ, byte[] blockColors) {
+        public ScannedChunk {
+            blockColors = blockColors.clone();
+        }
+
+        @Override
+        public byte[] blockColors() {
+            return blockColors.clone();
+        }
+
+        public MapColor getMapColor(int localX, int y, int localZ, int minY, int maxY) {
+            if (localX < 0 || localX >= 16 || localZ < 0 || localZ >= 16
+                    || y < minY || y >= maxY) return null;
+            int height = maxY - minY;
+            if (blockColors.length != 256 * height) return null;
+            int index = (localX * 16 + localZ) * height + (y - minY);
+            int packedColor = blockColors[index] & 0xFF;
+            return packedColor == 0 ? null : MapColor.byId(packedColor >> 2);
+        }
+    }
+
     public static CompoundTag readFromBlockEntity(CompoundTag blockEntityData) {
         return blockEntityData.getCompound(ROOT_KEY).map(CompoundTag::copy).orElseGet(CompoundTag::new);
     }
