@@ -2,11 +2,15 @@ package net.gegy1000.psf.server.spacecraft;
 
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Read-only electrical inventory for a controller-owned spacecraft assembly.
@@ -77,6 +81,84 @@ public final class SpacecraftPower {
             transaction.commit();
         }
         return generated - remaining;
+    }
+
+    /**
+     * Generates solar energy for an orbiting, detached spacecraft snapshot.
+     * Module block entities are reconstructed from their saved metadata,
+     * charged transactionally, and written back into a new immutable snapshot.
+     * No construction-world blocks are read or modified.
+     */
+    public static SnapshotGeneration generateAndStore(SpacecraftSnapshot snapshot,
+                                                        HolderLookup.Provider registries,
+                                                        double celestialAngle) {
+        if (snapshot == null || registries == null) {
+            throw new IllegalArgumentException("Snapshot and registries are required");
+        }
+        double multiplier = solarMultiplier(celestialAngle);
+        int smallPanels = 0;
+        int largePanels = 0;
+        List<DetachedModule> modules = new java.util.ArrayList<>();
+
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            CompoundTag blockEntityData = part.blockEntityData();
+            if (blockEntityData == null) continue;
+
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), blockEntityData, registries);
+            if (!(blockEntity instanceof ModuleBlockEntity module)) continue;
+
+            ModuleBlockEntity.SolarPanelStats solar = module.solarPanelStats();
+            if (solar != null) {
+                if (ModuleBlockEntity.SOLAR_PANEL_SMALL_MODULE_ID.equals(module.moduleId())) {
+                    smallPanels++;
+                } else if (ModuleBlockEntity.SOLAR_PANEL_LARGE_MODULE_ID.equals(module.moduleId())) {
+                    largePanels++;
+                }
+            }
+            modules.add(new DetachedModule(part.relativePosition(), module));
+        }
+
+        int smallOutput = (int) Math.ceil(8.0D * multiplier);
+        int largeOutput = (int) Math.ceil(20.0D * multiplier);
+        int generated = Math.addExact(
+                Math.multiplyExact(smallPanels, smallOutput),
+                Math.multiplyExact(largePanels, largeOutput));
+        if (generated <= 0) return new SnapshotGeneration(snapshot, 0);
+
+        int remaining = generated;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (DetachedModule detached : modules) {
+                if (!detached.module().isBattery()) continue;
+                var battery = detached.module().energyHandler();
+                if (battery == null) continue;
+                remaining -= battery.insert(remaining, transaction);
+                if (remaining <= 0) break;
+            }
+            transaction.commit();
+        }
+
+        int accepted = generated - remaining;
+        if (accepted <= 0) return new SnapshotGeneration(snapshot, 0);
+
+        Map<BlockPos, CompoundTag> changedBlockEntities = new HashMap<>();
+        for (DetachedModule detached : modules) {
+            if (detached.module().isBattery()) {
+                changedBlockEntities.put(detached.relativePosition(),
+                        detached.module().saveWithFullMetadata(registries));
+            }
+        }
+        return new SnapshotGeneration(snapshot.withBlockEntityData(changedBlockEntities), accepted);
+    }
+
+    private record DetachedModule(BlockPos relativePosition, ModuleBlockEntity module) {}
+
+    public record SnapshotGeneration(SpacecraftSnapshot snapshot, int energyAccepted) {
+        public SnapshotGeneration {
+            if (snapshot == null || energyAccepted < 0) {
+                throw new IllegalArgumentException("Invalid snapshot solar generation result");
+            }
+        }
     }
 
     public static Result inspect(Level level, List<BlockPos> componentPositions) {
