@@ -77,6 +77,8 @@ tasks.named('processResources', ProcessResources).configure {
         into 'assets/practicalspacefireworks'
         exclude 'textures/blocks/**'
         exclude 'textures/items/**'
+        // The laser has a modern dummy-state blockstate authored separately.
+        exclude 'blockstates/laser.json'
         filesMatching('**/*.json') {
             filter { line ->
                 line.replace('psf:', 'practicalspacefireworks:')
