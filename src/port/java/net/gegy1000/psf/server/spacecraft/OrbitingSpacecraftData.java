@@ -466,7 +466,8 @@ public final class OrbitingSpacecraftData extends SavedData {
             if (!part.state().is(PSFBlocks.TERRAIN_SCANNER.get()) || part.blockEntityData() == null) continue;
             CompoundTag blockEntityData = part.blockEntityData();
             boolean firstScan = !TerrainScanData.hasScan(blockEntityData);
-            if (!firstScan && Math.floorMod(gameTime, 1_200L) != 0L) continue;
+            long lastScanTick = blockEntityData.getLongOr("psf_terrain_scan_last_tick", Long.MIN_VALUE);
+            if (!firstScan && gameTime - lastScanTick < 1_200L) continue;
 
             BlockPos orbitPosition = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
             int originChunkX = orbitPosition.getX() >> 4;
@@ -486,6 +487,7 @@ public final class OrbitingSpacecraftData extends SavedData {
             }
 
             TerrainScanData.writeToBlockEntity(blockEntityData, scanData);
+            blockEntityData.putLong("psf_terrain_scan_last_tick", gameTime);
             updated = energy.snapshot().withBlockEntityData(
                     Map.of(part.relativePosition(), blockEntityData));
         }
