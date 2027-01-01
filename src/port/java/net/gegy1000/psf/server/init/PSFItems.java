@@ -75,6 +75,10 @@ public final class PSFItems {
             "solar_panel_large", PSFBlocks.SOLAR_PANEL_LARGE
     );
 
+    public static final DeferredItem<BlockItem> PAYLOAD_SEPARATOR = ITEMS.registerSimpleBlockItem(
+            "payload_separator", PSFBlocks.PAYLOAD_SEPARATOR
+    );
+
     public static final DeferredItem<BlockItem> LASER = ITEMS.registerSimpleBlockItem(
             "laser", PSFBlocks.LASER
     );
