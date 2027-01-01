@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "SES",
+    "PPP"
+  ],
+  "key": {
+    "R": { "item": "#REDSTONE" },
+    "G": { "item": "#GOLD_INGOT" },
+    "S": { "item": "psf:entity_detector_simple" },
+    "E": { "item": "#ENDER_EYE" },
+    "P": { "item": "#IRON_PLATE" }
+  },
+  "result": {
+    "id": "psf:entity_detector_advanced"
+  }
+}
