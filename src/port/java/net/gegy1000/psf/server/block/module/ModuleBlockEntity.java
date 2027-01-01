@@ -27,6 +27,9 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * expose energy storage through this block entity.</p>
  */
 public final class ModuleBlockEntity extends BlockEntity {
+    public static final String ENTITY_DETECTOR_SIMPLE_MODULE_ID = "practicalspacefireworks:entity_detector_simple";
+    public static final String ENTITY_MARKER_MODULE_ID = "practicalspacefireworks:entity_marker";
+    public static final String TERRAIN_SCANNER_MODULE_ID = "practicalspacefireworks:terrain_scanner";
     public static final String SOLAR_PANEL_SMALL_MODULE_ID = "practicalspacefireworks:solar_panel_small";
     public static final String SOLAR_PANEL_LARGE_MODULE_ID = "practicalspacefireworks:solar_panel_large";
     public static final String THRUSTER_MODULE_ID = "practicalspacefireworks:thruster_simple";
@@ -203,6 +206,31 @@ public final class ModuleBlockEntity extends BlockEntity {
         }
         return (fuelAmount(0) / (double) FUEL_TANK_CAPACITY) * KEROSENE_DENSITY * 0.4D
                 + (fuelAmount(1) / (double) FUEL_TANK_CAPACITY) * LIQUID_OXYGEN_DENSITY * 0.4D;
+    }
+
+    /**
+     * Original module energy schedule. These are per-operation costs and
+     * intervals; the orbital module runtime consumes them when restored.
+     */
+    public ModuleEnergyStats moduleEnergyStats() {
+        if (ENTITY_DETECTOR_SIMPLE_MODULE_ID.equals(moduleId)) {
+            return new ModuleEnergyStats(6_000, 200);
+        }
+        if (ENTITY_MARKER_MODULE_ID.equals(moduleId)) {
+            return new ModuleEnergyStats(5_000, 40);
+        }
+        if (TERRAIN_SCANNER_MODULE_ID.equals(moduleId)) {
+            return new ModuleEnergyStats(100_000, 1_200);
+        }
+        return null;
+    }
+
+    public record ModuleEnergyStats(int energyPerOperation, int intervalTicks) {
+        public ModuleEnergyStats {
+            if (energyPerOperation <= 0 || intervalTicks <= 0) {
+                throw new IllegalArgumentException("Module energy schedule must be positive");
+            }
+        }
     }
 
     public SolarPanelStats solarPanelStats() {
