@@ -95,6 +95,10 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
     }
 
     private boolean beginBatch() {
+        if (energy.getAmount() < ENERGY_PER_TICK) {
+            totalOutput = -1;
+            return false;
+        }
         ItemResource resource = items.getResource(0);
         if (resource.isEmpty()) {
             totalOutput = -1;
@@ -113,6 +117,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         }
         remainingOutput = yield;
         totalOutput = yield;
+        setActive(true);
         setChanged();
         return true;
     }
