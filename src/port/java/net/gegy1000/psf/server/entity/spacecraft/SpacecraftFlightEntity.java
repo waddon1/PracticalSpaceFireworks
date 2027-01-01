@@ -15,6 +15,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueInput;
@@ -288,7 +289,7 @@ public final class SpacecraftFlightEntity extends Entity {
             return;
         }
         try {
-            CompoundTag root = TagParser.parseTag(encoded);
+            CompoundTag root = TagParser.parseCompoundFully(encoded);
             ListTag parts = root.getListOrEmpty("parts");
             List<VisualPart> decoded = new java.util.ArrayList<>(parts.size());
             for (int index = 0; index < parts.size(); index++) {
@@ -304,7 +305,7 @@ public final class SpacecraftFlightEntity extends Entity {
             }
             visualParts = List.copyOf(decoded);
             setCraftBoundingBox();
-        } catch (RuntimeException exception) {
+        } catch (Exception exception) {
             visualParts = List.of();
             PracticalSpaceFireworks.LOGGER.error(
                     "Could not decode client spacecraft render data for {}", getUUID(), exception);
@@ -361,6 +362,11 @@ public final class SpacecraftFlightEntity extends Entity {
             snapshot = null;
             configured = false;
         }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
     }
 
     @Override
