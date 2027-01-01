@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -206,14 +207,30 @@ public final class AirSeparatorBlockEntity extends BlockEntity {
     private enum Tank { INPUT, OXYGEN, NITROGEN }
 
     public ResourceHandler<FluidResource> fluidHandler(Direction side) {
-        if (side == null) return input;
-        BlockState state = getBlockState();
-        Direction facing = state.getValue(BlockAirSeparator.FACING);
-        AirSeparatorBlockEntity master = connectedStack().get(0);
-        if (master.mode == Mode.DISTILLING) return null;
-        if (side.getAxis().isVertical()) return input;
-        if (side == facing.getClockWise()) return nitrogen;
-        if (side == facing.getCounterClockWise()) return oxygen;
+        List<AirSeparatorBlockEntity> stack = connectedStack();
+        if (stack.isEmpty()) return null;
+        AirSeparatorBlockEntity master = stack.get(0);
+        if (side != null && master.mode == Mode.DISTILLING) return null;
+
+        if (side == null) {
+            List<ResourceHandler<FluidResource>> all = new ArrayList<>();
+            for (AirSeparatorBlockEntity part : stack) {
+                all.add(part.input);
+                all.add(part.oxygen);
+                all.add(part.nitrogen);
+            }
+            return new CombinedResourceHandler<>(all);
+        }
+        if (side.getAxis().isVertical()) {
+            return new CombinedResourceHandler<>(stack.stream().map(part -> (ResourceHandler<FluidResource>) part.input).toList());
+        }
+        Direction facing = getBlockState().getValue(BlockAirSeparator.FACING);
+        if (side == facing.getClockWise()) {
+            return new CombinedResourceHandler<>(stack.stream().map(part -> (ResourceHandler<FluidResource>) part.nitrogen).toList());
+        }
+        if (side == facing.getCounterClockWise()) {
+            return new CombinedResourceHandler<>(stack.stream().map(part -> (ResourceHandler<FluidResource>) part.oxygen).toList());
+        }
         return null;
     }
 
