@@ -27,11 +27,11 @@ public final class LaserBeamClientState {
         if (payload.state() == SpaceLaserRuntime.BeamState.COMPLETE) {
             BeamVisual previous = BEAMS.get(key);
             if (previous != null) {
-                BEAMS.put(key, new BeamVisual(previous.emitterPosition(), previous.target(), payload.state(), 0));
+                BEAMS.put(key, new BeamVisual(previous.emitterPosition(), previous.target(), previous.strength(), payload.state(), 0));
             }
             return;
         }
-        BEAMS.put(key, new BeamVisual(payload.emitterPosition(), payload.target(), payload.state(), 0));
+        BEAMS.put(key, new BeamVisual(payload.emitterPosition(), payload.target(), payload.strength(), payload.state(), 0));
         if (payload.state() == SpaceLaserRuntime.BeamState.FIRING) {
             var level = Minecraft.getInstance().level;
             if (level != null) {
@@ -66,7 +66,7 @@ public final class LaserBeamClientState {
             }
         }
         BEAMS.replaceAll((key, visual) -> new BeamVisual(
-                visual.emitterPosition(), visual.target(), visual.state(), visual.age() + 1));
+                visual.emitterPosition(), visual.target(), visual.strength(), visual.state(), visual.age() + 1));
         BEAMS.entrySet().removeIf(entry ->
                 entry.getValue().state() == SpaceLaserRuntime.BeamState.COMPLETE
                         && entry.getValue().age() > 20);
@@ -87,7 +87,7 @@ public final class LaserBeamClientState {
         }
     }
 
-    public record BeamVisual(Vec3 emitterPosition, BlockPos target, SpaceLaserRuntime.BeamState state, int age) {
+    public record BeamVisual(Vec3 emitterPosition, BlockPos target, SpaceLaserRuntime.Strength strength, SpaceLaserRuntime.BeamState state, int age) {
         public BeamVisual {
             target = target.immutable();
         }

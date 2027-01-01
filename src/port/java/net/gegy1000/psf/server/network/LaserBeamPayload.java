@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /** Server-authoritative laser beam state transition sent to clients in the spacecraft's dimension. */
 public record LaserBeamPayload(UUID craftId, BlockPos laserPosition, Vec3 emitterPosition,
-                               BlockPos target, SpaceLaserRuntime.BeamState state) implements CustomPacketPayload {
+                               BlockPos target, SpaceLaserRuntime.Strength strength, SpaceLaserRuntime.BeamState state) implements CustomPacketPayload {
     public static final Type<LaserBeamPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "laser_beam"));
 
@@ -31,6 +31,7 @@ public record LaserBeamPayload(UUID craftId, BlockPos laserPosition, Vec3 emitte
                         buffer.writeDouble(payload.emitterPosition.y);
                         buffer.writeDouble(payload.emitterPosition.z);
                         BlockPos.STREAM_CODEC.encode(buffer, payload.target);
+                        buffer.writeVarInt(payload.strength.ordinal());
                         buffer.writeVarInt(payload.state.ordinal());
                     },
                     buffer -> {
@@ -38,16 +39,21 @@ public record LaserBeamPayload(UUID craftId, BlockPos laserPosition, Vec3 emitte
                         BlockPos laserPosition = BlockPos.STREAM_CODEC.decode(buffer);
                         Vec3 emitterPosition = new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
                         BlockPos target = BlockPos.STREAM_CODEC.decode(buffer);
+                        int strengthId = buffer.readVarInt();
+                        SpaceLaserRuntime.Strength[] strengths = SpaceLaserRuntime.Strength.values();
+                        if (strengthId < 0 || strengthId >= strengths.length) {
+                            throw new IllegalArgumentException("Unknown laser strength: " + strengthId);
+                        }
                         int stateId = buffer.readVarInt();
                         SpaceLaserRuntime.BeamState[] states = SpaceLaserRuntime.BeamState.values();
                         if (stateId < 0 || stateId >= states.length) {
                             throw new IllegalArgumentException("Unknown laser beam state: " + stateId);
                         }
-                        return new LaserBeamPayload(craftId, laserPosition, emitterPosition, target, states[stateId]);
+                        return new LaserBeamPayload(craftId, laserPosition, emitterPosition, target, strengths[strengthId], states[stateId]);
                     });
 
     public LaserBeamPayload {
-        if (craftId == null || laserPosition == null || emitterPosition == null || target == null || state == null) {
+        if (craftId == null || laserPosition == null || emitterPosition == null || target == null || strength == null || state == null) {
             throw new NullPointerException("Laser beam payload fields cannot be null");
         }
         laserPosition = laserPosition.immutable();
