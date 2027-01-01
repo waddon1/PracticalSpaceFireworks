@@ -31,6 +31,17 @@ public final class SpacecraftSnapshot {
         this.parts = Collections.unmodifiableList(new ArrayList<>(parts));
     }
 
+    public static SpacecraftSnapshot capture(Level level, BlockPos controllerPosition,
+                                              SpacecraftStructureScanner.Result scan) {
+        SpacecraftAssemblyValidator.Validation validation =
+                SpacecraftAssemblyValidator.validate(level, controllerPosition, scan);
+        if (!validation.isValid()) {
+            throw new IllegalArgumentException("Invalid spacecraft assembly: "
+                    + String.join(" ", validation.errors()));
+        }
+        return capture(level, scan);
+    }
+
     public static SpacecraftSnapshot capture(Level level, SpacecraftStructureScanner.Result scan) {
         if (level.isClientSide()) {
             throw new IllegalArgumentException("Spacecraft snapshots must be captured on the logical server");
