@@ -87,8 +87,7 @@ public final class SpacecraftMass {
         if (color == MapColor.WATER) return 1_000.0D;
         if (color == MapColor.ICE || color == MapColor.SNOW) return 910.0D;
         if (color == MapColor.WOOL) return 100.0D;
-        if (color == MapColor.PLANT || color == MapColor.GLOW_LICHEN
-                || color == MapColor.GRASS) {
+        if (color == MapColor.PLANT || color == MapColor.GLOW_LICHEN) {
             return 150.0D;
         }
 
