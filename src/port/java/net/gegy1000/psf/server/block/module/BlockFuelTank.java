@@ -46,7 +46,7 @@ public class BlockFuelTank extends BlockModule {
     }
 
     public BlockFuelTank(BlockBehaviour.Properties properties) {
-        super(properties, true);
+        super(properties);
         BlockState state = defaultBlockState().setValue(PART, Part.BOTH);
         for (BooleanProperty property : BORDERS.values()) {
             state = state.setValue(property, true);
