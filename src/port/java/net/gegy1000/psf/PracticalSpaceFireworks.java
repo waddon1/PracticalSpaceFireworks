@@ -7,9 +7,13 @@ import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.init.PSFItems;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.init.PSFCreativeTabs;
+import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -33,7 +37,17 @@ public final class PracticalSpaceFireworks {
             PSFClientRegistries.register(modEventBus);
         }
         modEventBus.addListener(this::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         LOGGER.info("Practical Space Fireworks 26.4.1 port initialising");
+    }
+
+    private void onLevelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            OrbitingSpacecraftData data = level.getDataStorage().get(OrbitingSpacecraftData.TYPE);
+            if (data != null) {
+                data.tick(level);
+            }
+        }
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
