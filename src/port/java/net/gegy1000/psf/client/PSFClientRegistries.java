@@ -9,12 +9,15 @@ import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.init.PSFEntities;
 import net.gegy1000.psf.client.render.spacecraft.SpacecraftFlightRenderer;
 import net.gegy1000.psf.client.render.laser.LaserBeamClientState;
+import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -43,6 +46,8 @@ public final class PSFClientRegistries {
         modEventBus.addListener(PSFClientRegistries::registerFluidModels);
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LaserBeamClientState.tick());
+        NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::extract);
+        NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::submit);
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
