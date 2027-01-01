@@ -84,5 +84,23 @@ public final class SpacecraftPropulsion {
         public int thrusterCount() {
             return thrusters.size();
         }
+
+        /**
+         * Matches the legacy launch tick: the summed per-thruster drain is
+         * divided by 20 because propulsion updates once per game tick.
+         */
+        public int fuelRequiredPerTick() {
+            return totalFuelDrain / 20;
+        }
+
+        /**
+         * Consumes equal quantities of kerosene and liquid oxygen for one
+         * propulsion tick. The underlying transaction rolls back both
+         * propellants if either quantity is unavailable.
+         */
+        public boolean consumeFuelForTick(Level level, List<BlockPos> connectedComponents) {
+            int required = fuelRequiredPerTick();
+            return SpacecraftFuelMass.consume(level, connectedComponents, required, required);
+        }
     }
 }
