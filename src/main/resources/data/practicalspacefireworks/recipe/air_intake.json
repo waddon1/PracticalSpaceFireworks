@@ -6,11 +6,11 @@
     "PTP"
   ],
   "key": {
-    "I": { "tag": "c:ingots/iron" },
-    "R": { "item": "minecraft:redstone" },
-    "F": { "item": "minecraft:paper" },
-    "P": { "tag": "c:plates/iron" },
-    "T": { "item": "minecraft:redstone_torch" }
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone",
+    "F": "minecraft:paper",
+    "P": "#c:plates/iron",
+    "T": "minecraft:redstone_torch"
   },
   "result": {
     "id": "practicalspacefireworks:air_intake"
