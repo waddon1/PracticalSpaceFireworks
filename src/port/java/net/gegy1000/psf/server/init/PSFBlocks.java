@@ -6,6 +6,7 @@ import net.gegy1000.psf.server.block.module.BlockModule;
 import net.gegy1000.psf.server.block.module.BlockFuelTank;
 import net.gegy1000.psf.server.block.module.BlockFuelValve;
 import net.gegy1000.psf.server.block.production.BlockKeroseneExtractor;
+import net.gegy1000.psf.server.block.production.BlockAirIntake;
 import net.gegy1000.psf.server.block.structure.BlockStrutCube;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -54,7 +55,7 @@ public final class PSFBlocks {
                     .strength(3.0F, 6.0F))
     );
 
-    public static final DeferredBlock<Block> KEROSENE_EXTRACTOR = BLOCKS.register(
+    public static final DeferredBlock<Block> AIR_INTAKE = BLOCKS.register(\n            "air_intake", id -> new BlockAirIntake(BlockBehaviour.Properties.of()\n                    .setId(ResourceKey.create(Registries.BLOCK, id))\n                    .mapColor(MapColor.METAL).strength(2.0F, 3.0F)));\n\n    public static final DeferredBlock<Block> KEROSENE_EXTRACTOR = BLOCKS.register(
             "kerosene_extractor",
             id -> new BlockKeroseneExtractor(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
