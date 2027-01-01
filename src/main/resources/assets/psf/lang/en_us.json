@@ -51,5 +51,11 @@
   "subtitles.psf.payload_separator.connect": "Payload separator secured",
   "subtitles.psf.payload_separator.disconnect": "Payload separator released",
   "block.practicalspacefireworks.strut_slope": "Orientable Strut",
-  "item.practicalspacefireworks.strut_slope": "Orientable Strut"
+  "item.practicalspacefireworks.strut_slope": "Orientable Strut",
+  "block.practicalspacefireworks.entity_detector_simple": "Simple Entity Detector",
+  "item.practicalspacefireworks.entity_detector_simple": "Simple Entity Detector",
+  "block.practicalspacefireworks.entity_marker": "Entity Marker",
+  "item.practicalspacefireworks.entity_marker": "Entity Marker",
+  "block.practicalspacefireworks.terrain_scanner": "Terrain Scanner",
+  "item.practicalspacefireworks.terrain_scanner": "Terrain Scanner"
 }
