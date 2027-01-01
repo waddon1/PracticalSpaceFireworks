@@ -26,7 +26,8 @@ public final class PSFBlockEntities {
                             PSFBlocks.FUEL_TANK.get(),
                             PSFBlocks.THRUSTER_SIMPLE.get(),
                             PSFBlocks.BATTERY_SIMPLE.get(),
-                            PSFBlocks.SOLAR_PANEL_SMALL.get()));
+                            PSFBlocks.SOLAR_PANEL_SMALL.get(),
+                            PSFBlocks.SOLAR_PANEL_LARGE.get()));
 
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITY_TYPES.register(modEventBus);
