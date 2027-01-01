@@ -5,6 +5,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
@@ -49,9 +50,11 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int buttonId) {
         if (buttonId < 0 || buttonId >= crafts.size()) return false;
         selectedIndex = buttonId;
-        player.displayClientMessage(Component.translatable(
-                "message.practicalspacefireworks.spacecraft_selected",
-                crafts.get(buttonId).name()), true);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(Component.translatable(
+                    "message.practicalspacefireworks.spacecraft_selected",
+                    crafts.get(buttonId).name()));
+        }
         return true;
     }
 
