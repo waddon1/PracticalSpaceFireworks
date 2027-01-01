@@ -23,9 +23,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Portable remote bound to one persistent spacecraft. Right-click in the air
- * opens its dashboard; shift-right-clicking a block previews a laser target,
- * and an ordinary right-click confirms the shot.
+ * Portable remote bound to one persistent spacecraft. Right-click in air
+ * opens the dashboard; sneak-right-click previews a block target and a normal
+ * right-click confirms the laser activation.
  */
 public final class ItemSpacecraftRemote extends Item {
     private static final String CRAFT_ID = "psf_craft_id";
