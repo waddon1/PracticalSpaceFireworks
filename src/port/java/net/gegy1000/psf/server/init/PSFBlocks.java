@@ -51,7 +51,7 @@ public final class PSFBlocks {
                     .strength(2.0F, 6.0F))
     );
 
-    public static final DeferredBlock<Block> STRUT_SLOPE = BLOCKS.register(
+    public static final DeferredBlock<BlockStrutSlope> STRUT_SLOPE = BLOCKS.register(
             "strut_slope", id -> new BlockStrutSlope(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL).strength(2.0F, 6.0F)));
