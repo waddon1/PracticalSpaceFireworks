@@ -5,6 +5,7 @@ import net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.gegy1000.psf.server.init.PSFSounds;
@@ -17,6 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Client-only cache of server-authoritative beam transitions for rendering and audio. */
 public final class LaserBeamClientState {
     private static final Map<Key, BeamVisual> BEAMS = new HashMap<>();
+    private static ClientLevel trackedLevel;
 
     private LaserBeamClientState() {}
 
@@ -41,7 +43,11 @@ public final class LaserBeamClientState {
     }
 
     public static void tick() {
-        var level = Minecraft.getInstance().level;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != trackedLevel) {
+            BEAMS.clear();
+            trackedLevel = level;
+        }
         if (level != null) {
             for (BeamVisual visual : BEAMS.values()) {
                 if (visual.state() != SpaceLaserRuntime.BeamState.FIRING || visual.age() % 3 != 0) continue;
@@ -72,6 +78,7 @@ public final class LaserBeamClientState {
 
     public static void clear() {
         BEAMS.clear();
+        trackedLevel = Minecraft.getInstance().level;
     }
 
     public record Key(UUID craftId, BlockPos laserPosition) {
