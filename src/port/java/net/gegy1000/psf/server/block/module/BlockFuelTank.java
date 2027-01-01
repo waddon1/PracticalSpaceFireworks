@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Non-directional structural fuel tank. The part and border properties retain
- * the original tank's multipart blockstate contract.
+ * Non-directional structural fuel tank. Its multipart state mirrors the
+ * original mod: vertical part selection plus cardinal and diagonal top rims.
  */
 public final class BlockFuelTank extends BlockModule {
     public enum Part {
@@ -29,15 +29,13 @@ public final class BlockFuelTank extends BlockModule {
     }
 
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-    private static final Map<String, BooleanProperty> BORDERS;
+    private static final Map<String, BooleanProperty> BORDERS = new LinkedHashMap<>();
 
     static {
-        Map<String, BooleanProperty> properties = new java.util.LinkedHashMap<>();
         for (String name : new String[]{"south", "south_west", "west", "north_west",
                 "north", "north_east", "east", "south_east"}) {
-            properties.put(name, BooleanProperty.create(name));
+            BORDERS.put(name, BooleanProperty.create(name));
         }
-        BORDERS = Map.copyOf(properties);
     }
 
     public BlockFuelTank(BlockBehaviour.Properties properties) {
@@ -61,7 +59,7 @@ public final class BlockFuelTank extends BlockModule {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState();
+        return updateTankState(defaultBlockState(), context.getLevel(), context.getClickedPos());
     }
 
     @Override
@@ -84,21 +82,35 @@ public final class BlockFuelTank extends BlockModule {
             BlockState neighbourState,
             RandomSource random
     ) {
-        if (direction.getAxis() == Direction.Axis.Y) {
-            boolean matchingAbove = level.getBlockState(position.above()).is(this);
-            boolean matchingBelow = level.getBlockState(position.below()).is(this);
-            Part part = matchingAbove
-                    ? (matchingBelow ? Part.NONE : Part.BOTTOM)
-                    : (matchingBelow ? Part.TOP : Part.BOTH);
-            state = state.setValue(PART, part);
-        }
+        return updateTankState(state, level, position);
+    }
 
-        if (direction.getAxis().isHorizontal()) {
-            String name = direction.getName();
-            BooleanProperty property = BORDERS.get(name);
-            if (property != null) {
-                state = state.setValue(property, !neighbourState.is(this));
-            }
+    private BlockState updateTankState(BlockState state, LevelReader level, BlockPos position) {
+        boolean above = level.getBlockState(position.above()).is(this);
+        boolean below = level.getBlockState(position.below()).is(this);
+        Part part = above ? (below ? Part.NONE : Part.BOTTOM) : (below ? Part.TOP : Part.BOTH);
+        state = state.setValue(PART, part);
+
+        // The original tank only displays the eight rim segments on its top
+        // face. Diagonal segments are suppressed when either adjacent
+        // cardinal segment is already exposed.
+        if (part == Part.TOP || part == Part.BOTH) {
+            boolean south = !level.getBlockState(position.south()).is(this);
+            boolean west = !level.getBlockState(position.west()).is(this);
+            boolean north = !level.getBlockState(position.north()).is(this);
+            boolean east = !level.getBlockState(position.east()).is(this);
+            state = state.setValue(BORDERS.get("south"), south)
+                    .setValue(BORDERS.get("west"), west)
+                    .setValue(BORDERS.get("north"), north)
+                    .setValue(BORDERS.get("east"), east)
+                    .setValue(BORDERS.get("south_west"),
+                            south || west || !level.getBlockState(position.south().west()).is(this))
+                    .setValue(BORDERS.get("north_west"),
+                            north || west || !level.getBlockState(position.north().west()).is(this))
+                    .setValue(BORDERS.get("north_east"),
+                            north || east || !level.getBlockState(position.north().east()).is(this))
+                    .setValue(BORDERS.get("south_east"),
+                            south || east || !level.getBlockState(position.south().east()).is(this));
         }
         return state;
     }
