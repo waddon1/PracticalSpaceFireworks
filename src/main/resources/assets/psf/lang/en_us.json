@@ -61,5 +61,7 @@
   "block.practicalspacefireworks.entity_marker": "Entity Marker",
   "item.practicalspacefireworks.entity_marker": "Entity Marker",
   "block.practicalspacefireworks.terrain_scanner": "Terrain Scanner",
-  "item.practicalspacefireworks.terrain_scanner": "Terrain Scanner"
+  "item.practicalspacefireworks.terrain_scanner": "Terrain Scanner",
+  "block.practicalspacefireworks.weather_scanner": "Weather Scanner",
+  "item.practicalspacefireworks.weather_scanner": "Weather Scanner"
 }
