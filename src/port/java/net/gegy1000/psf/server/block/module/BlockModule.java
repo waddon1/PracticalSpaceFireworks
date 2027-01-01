@@ -21,8 +21,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public final class BlockModule extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    public BlockModule(BlockBehaviour.Properties properties) {
+    public BlockModule(BlockBehaviour.Properties properties, boolean allowUpwardMounting) {
         super(properties);
+        this.allowUpwardMounting = allowUpwardMounting;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
@@ -38,7 +39,12 @@ public final class BlockModule extends Block {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
-        BlockPos supportPosition = position.relative(state.getValue(FACING).getOpposite());
+        Direction facing = state.getValue(FACING);
+        if (facing == Direction.UP && !allowUpwardMounting) {
+            return false;
+        }
+
+        BlockPos supportPosition = position.relative(facing.getOpposite());
         BlockState support = level.getBlockState(supportPosition);
         return support.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                 || support.is(PSFBlocks.STRUT_CUBE.get());
