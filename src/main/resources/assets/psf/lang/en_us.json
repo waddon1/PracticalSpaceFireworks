@@ -28,5 +28,7 @@
   "block.practicalspacefireworks.air_compressor": "Air Compressor",
   "item.practicalspacefireworks.air_compressor": "Air Compressor",
   "block.practicalspacefireworks.air_separator": "Air Separator",
-  "item.practicalspacefireworks.air_separator": "Air Separator"
+  "item.practicalspacefireworks.air_separator": "Air Separator",
+  "gui.psf.air_compressor": "Air Compressor",
+  "gui.psf.air_separator": "Air Separator"
 }
