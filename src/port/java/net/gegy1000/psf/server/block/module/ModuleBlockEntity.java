@@ -6,6 +6,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
@@ -21,7 +25,11 @@ public final class ModuleBlockEntity extends BlockEntity {
     public static final String THRUSTER_MODULE_ID = "practicalspacefireworks:thruster_simple";
     private static final double SIMPLE_THRUSTER_THRUST = 150_000.0D;
     private static final int SIMPLE_THRUSTER_FUEL_DRAIN = 125;
+    public static final String FUEL_TANK_MODULE_ID = "practicalspacefireworks:fuel_tank";
     private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
+    private static final int FUEL_TANK_CAPACITY = 500;
+    private static final double KEROSENE_DENSITY = 810.0D;
+    private static final double LIQUID_OXYGEN_DENSITY = 1141.0D;
     private static final int SIMPLE_BATTERY_CAPACITY = 100_000;
 
     private String moduleId;
@@ -29,6 +37,24 @@ public final class ModuleBlockEntity extends BlockEntity {
     // Runtime-only ownership. Rebuilt from each controller's structure scan;
     // deliberately not persisted so a crash cannot leave modules orphaned.
     private BlockPos ownerController;
+
+    private final FluidStacksResourceHandler fuelStorage = new FluidStacksResourceHandler(2, FUEL_TANK_CAPACITY) {
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            if (index == 0) {
+                return resource.getFluid() == net.gegy1000.psf.server.init.PSFFluids.KEROSENE.get();
+            }
+            if (index == 1) {
+                return resource.getFluid() == net.gegy1000.psf.server.init.PSFFluids.LIQUID_OXYGEN.get();
+            }
+            return false;
+        }
+
+        @Override
+        protected void onContentsChanged(int index, FluidStack previousContents) {
+            setChanged();
+        }
+    };
 
     private final SimpleEnergyHandler batteryStorage = new SimpleEnergyHandler(SIMPLE_BATTERY_CAPACITY, SIMPLE_BATTERY_CAPACITY,
             SIMPLE_BATTERY_CAPACITY, SIMPLE_BATTERY_CAPACITY) {
@@ -77,6 +103,25 @@ public final class ModuleBlockEntity extends BlockEntity {
         return BATTERY_MODULE_ID.equals(moduleId) ? batteryStorage : null;
     }
 
+    public ResourceHandler<FluidResource> fluidHandler() {
+        return FUEL_TANK_MODULE_ID.equals(moduleId) ? fuelStorage : null;
+    }
+
+    public int fuelAmount(int index) {
+        if (!FUEL_TANK_MODULE_ID.equals(moduleId) || index < 0 || index >= fuelStorage.size()) {
+            return 0;
+        }
+        return fuelStorage.getAmountAsInt(index);
+    }
+
+    public double additionalFuelMass() {
+        if (!FUEL_TANK_MODULE_ID.equals(moduleId)) {
+            return 0.0D;
+        }
+        return (fuelAmount(0) / (double) FUEL_TANK_CAPACITY) * KEROSENE_DENSITY * 0.4D
+                + (fuelAmount(1) / (double) FUEL_TANK_CAPACITY) * LIQUID_OXYGEN_DENSITY * 0.4D;
+    }
+
     public ThrusterStats thrusterStats() {
         return THRUSTER_MODULE_ID.equals(moduleId)
                 ? new ThrusterStats(SIMPLE_THRUSTER_THRUST, SIMPLE_THRUSTER_FUEL_DRAIN)
@@ -93,6 +138,9 @@ public final class ModuleBlockEntity extends BlockEntity {
         if (BATTERY_MODULE_ID.equals(moduleId)) {
             batteryStorage.serialize(output);
         }
+        if (FUEL_TANK_MODULE_ID.equals(moduleId)) {
+            fuelStorage.serialize(output.child("fuel_storage"));
+        }
     }
 
     @Override
@@ -101,6 +149,9 @@ public final class ModuleBlockEntity extends BlockEntity {
         this.moduleId = input.getStringOr("module_id", blockId(getBlockState()));
         if (BATTERY_MODULE_ID.equals(moduleId)) {
             batteryStorage.deserialize(input);
+        }
+        if (FUEL_TANK_MODULE_ID.equals(moduleId)) {
+            fuelStorage.deserialize(input.childOrEmpty("fuel_storage"));
         }
     }
 
