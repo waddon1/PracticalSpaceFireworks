@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 /**
  * Server-side state machine for the original orbital space laser.
@@ -185,7 +185,7 @@ public final class SpaceLaserRuntime {
      * landingTarget is the resolved surface-height position for the selected
      * target. Returned events must be applied by the owning orbital runtime.
      */
-    public List<Event> tick(int energyExtracted, BlockPos landingTarget, Random random) {
+    public List<Event> tick(int energyExtracted, BlockPos landingTarget, RandomSource random) {
         if (energyExtracted < 0 || energyExtracted > ENERGY_PER_TICK) {
             throw new IllegalArgumentException("Extracted laser energy must be between 0 and 250");
         }
