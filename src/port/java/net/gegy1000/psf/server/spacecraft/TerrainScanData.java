@@ -57,16 +57,14 @@ public final class TerrainScanData {
                     }
                 }
 
-                int chunkSurfaceHeight = minY;
                 for (int localX = 0; localX < 16; localX++) {
                     for (int localZ = 0; localZ < 16; localZ++) {
                         int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE,
                                 (chunkX << 4) + localX, (chunkZ << 4) + localZ);
-                        chunkSurfaceHeight = Math.max(chunkSurfaceHeight, surfaceHeight);
+                        minHeight = Math.min(minHeight, surfaceHeight);
+                        maxHeight = Math.max(maxHeight, surfaceHeight);
                     }
                 }
-                minHeight = Math.min(minHeight, chunkSurfaceHeight);
-                maxHeight = Math.max(maxHeight, chunkSurfaceHeight);
 
                 CompoundTag chunkTag = new CompoundTag();
                 chunkTag.putInt("chunk_x", offsetX);
