@@ -5,6 +5,7 @@ import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.gegy1000.psf.server.block.production.KeroseneExtractorBlockEntity;
 import net.gegy1000.psf.server.block.production.AirIntakeBlockEntity;
+import net.gegy1000.psf.server.block.production.AirCompressorBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +25,10 @@ public final class PSFBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirIntakeBlockEntity>> AIR_INTAKE =
             BLOCK_ENTITY_TYPES.register("air_intake", () ->
                     new BlockEntityType<>(AirIntakeBlockEntity::new, PSFBlocks.AIR_INTAKE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirCompressorBlockEntity>> AIR_COMPRESSOR =
+            BLOCK_ENTITY_TYPES.register("air_compressor", () ->
+                    new BlockEntityType<>(AirCompressorBlockEntity::new, PSFBlocks.AIR_COMPRESSOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KeroseneExtractorBlockEntity>> KEROSENE_EXTRACTOR =
             BLOCK_ENTITY_TYPES.register("kerosene_extractor", () ->
