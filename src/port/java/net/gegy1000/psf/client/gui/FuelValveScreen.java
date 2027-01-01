@@ -10,7 +10,10 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.List;
 
 public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("psf", "textures/gui/fuel_valve.png");\n    private static final int TEXTURE_WIDTH = 256;\n    private static final int TEXTURE_HEIGHT = 256;\n    private static final int TANK_X = 61;
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("psf", "textures/gui/fuel_valve.png");
+    private static final int TEXTURE_WIDTH = 256;
+    private static final int TEXTURE_HEIGHT = 256;
+    private static final int TANK_X = 61;
     private static final int TANK_Y = 13;
     private static final int TANK_WIDTH = 20;
     private static final int TANK_HEIGHT = 63;
