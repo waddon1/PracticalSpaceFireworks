@@ -17,10 +17,10 @@ import java.util.List;
 
 /** Builds a server-authoritative snapshot of spacecraft across all dimensions. */
 public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenuProviderExtension {
-    private final ServerLevel openedFrom;
+    private final List<SpacecraftComputerMenu.CraftEntry> crafts;
 
     public SpacecraftComputerMenuProvider(ServerLevel openedFrom) {
-        this.openedFrom = openedFrom;
+        this.crafts = collectCrafts(openedFrom);
     }
 
     @Override
@@ -30,18 +30,21 @@ public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenu
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new SpacecraftComputerMenu(containerId, inventory, collectCrafts());
+        return new SpacecraftComputerMenu(containerId, inventory, crafts);
     }
 
-    private List<SpacecraftComputerMenu.CraftEntry> collectCrafts() {
+    private static List<SpacecraftComputerMenu.CraftEntry> collectCrafts(ServerLevel openedFrom) {
         List<SpacecraftComputerMenu.CraftEntry> result = new ArrayList<>();
         for (ServerLevel level : openedFrom.getServer().getAllLevels()) {
             OrbitingSpacecraftData data = level.getDataStorage().get(OrbitingSpacecraftData.TYPE);
             if (data == null) continue;
             String dimension = level.dimension().toString();
+            int separator = dimension.lastIndexOf('/');
+            String dimensionLabel = separator >= 0 ? dimension.substring(separator + 1).replace("]", "").trim() : dimension;
             for (OrbitingSpacecraftData.CraftInfo craft : data.crafts()) {
+                int componentCount = craft.snapshot().getListOrEmpty("parts").size();
                 result.add(new SpacecraftComputerMenu.CraftEntry(
-                        craft.id(), craft.name(), dimension, level.dimension().toString()));
+                        craft.id(), craft.name(), dimension, dimensionLabel, componentCount));
             }
         }
         result.sort(Comparator.comparing(SpacecraftComputerMenu.CraftEntry::name,
@@ -52,13 +55,13 @@ public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenu
     @Override
     public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu,
                                     RegistryFriendlyByteBuf buffer) {
-        List<SpacecraftComputerMenu.CraftEntry> crafts = collectCrafts();
         buffer.writeVarInt(crafts.size());
         for (SpacecraftComputerMenu.CraftEntry craft : crafts) {
             buffer.writeUUID(craft.id());
             buffer.writeUtf(craft.name(), 128);
             buffer.writeUtf(craft.dimension(), 256);
             buffer.writeUtf(craft.dimensionLabel(), 256);
+            buffer.writeVarInt(craft.componentCount());
         }
     }
 }
