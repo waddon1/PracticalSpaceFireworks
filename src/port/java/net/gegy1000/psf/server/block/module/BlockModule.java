@@ -28,7 +28,7 @@ public final class BlockModule extends Block {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos position, BlockState state) {
-        return new ModuleBlockEntity(PSFBlockEntities.MODULE.get(), position, state);
+        return new ModuleBlockEntity(position, state);
     }
 
     @Override
