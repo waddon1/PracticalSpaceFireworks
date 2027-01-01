@@ -84,9 +84,9 @@ public final class AirSeparatorMenu extends AbstractContainerMenu {
         });
     }
 
-    addSyncedInt(() -> inputAmount, value -> inputAmount = value);
-        addSyncedInt(() -> oxygenAmount, value -> oxygenAmount = value);
-        addSyncedInt(() -> nitrogenAmount, value -> nitrogenAmount = value);
-        addSyncedInt(() -> capacity, value -> capacity = value);
-        addSyncedInt(() -> active, value -> active = value);
+    public int inputAmount() { return inputAmount; }
+    public int oxygenAmount() { return oxygenAmount; }
+    public int nitrogenAmount() { return nitrogenAmount; }
+    public int capacity() { return capacity; }
+    public boolean active() { return active != 0; }
 }
