@@ -155,6 +155,70 @@ public final class SpacecraftPower {
         return new SnapshotGeneration(snapshot.withBlockEntityData(changedBlockEntities), accepted);
     }
 
+    /**
+     * Extracts a requested amount of energy from detached spacecraft batteries.
+     * Partial extraction is allowed because the laser state machine charges
+     * incrementally. All battery mutations are committed as one transaction
+     * and written back into the returned immutable snapshot.
+     */
+    public static SnapshotExtraction extractFromBatteries(SpacecraftSnapshot snapshot,
+                                                           HolderLookup.Provider registries,
+                                                           int requested) {
+        if (snapshot == null || registries == null) {
+            throw new IllegalArgumentException("Snapshot and registries are required");
+        }
+        if (requested < 0) {
+            throw new IllegalArgumentException("Requested energy cannot be negative");
+        }
+        if (requested == 0) {
+            return new SnapshotExtraction(snapshot, 0);
+        }
+
+        List<DetachedModule> batteries = new java.util.ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.BATTERY_SIMPLE.get())) continue;
+            CompoundTag data = part.blockEntityData();
+            if (data == null) continue;
+
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), data, registries);
+            if (blockEntity instanceof ModuleBlockEntity module && module.isBattery()) {
+                batteries.add(new DetachedModule(part.relativePosition(), module));
+            }
+        }
+
+        int remaining = requested;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (DetachedModule batteryModule : batteries) {
+                var battery = batteryModule.module().energyHandler();
+                if (battery == null) continue;
+                remaining -= battery.extract(remaining, transaction);
+                if (remaining <= 0) break;
+            }
+            transaction.commit();
+        }
+
+        int extracted = requested - remaining;
+        if (extracted <= 0) {
+            return new SnapshotExtraction(snapshot, 0);
+        }
+
+        Map<BlockPos, CompoundTag> changed = new HashMap<>();
+        for (DetachedModule battery : batteries) {
+            changed.put(battery.relativePosition(),
+                    battery.module().saveWithFullMetadata(registries));
+        }
+        return new SnapshotExtraction(snapshot.withBlockEntityData(changed), extracted);
+    }
+
+    public record SnapshotExtraction(SpacecraftSnapshot snapshot, int energyExtracted) {
+        public SnapshotExtraction {
+            if (snapshot == null || energyExtracted < 0) {
+                throw new IllegalArgumentException("Invalid snapshot battery extraction result");
+            }
+        }
+    }
+
     private record DetachedModule(BlockPos relativePosition, ModuleBlockEntity module) {}
 
     public record SnapshotGeneration(SpacecraftSnapshot snapshot, int energyAccepted) {
