@@ -84,6 +84,13 @@ tasks.named('processResources', ProcessResources).configure {
                     .replace(':items/', ':item/')
             }
         }
+        // Legacy blockstates refer to models as "psf:model". Modern block
+        // model resources live under models/block, so add the required path.
+        filesMatching('blockstates/**/*.json') {
+            filter { line ->
+                line.replace('"model": "practicalspacefireworks:', '"model": "practicalspacefireworks:block/')
+            }
+        }
     }
     // Minecraft 1.13+ uses singular texture directories. The inherited 1.12
     // assets use textures/blocks and textures/items, so relocate them in the
