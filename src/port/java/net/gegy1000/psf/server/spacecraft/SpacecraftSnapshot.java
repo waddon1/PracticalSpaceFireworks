@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Immutable, in-memory representation of a validated spacecraft structure.
@@ -75,6 +76,37 @@ public final class SpacecraftSnapshot {
 
     public int size() {
         return parts.size();
+    }
+
+    /**
+     * Checks that every captured component still has the same block state and
+     * block-entity data in the world. Intended as a final guard immediately
+     * before a future launch transaction mutates the world.
+     */
+    public boolean isUnchanged(Level level) {
+        if (level.isClientSide()) {
+            throw new IllegalArgumentException("Spacecraft snapshots must be validated on the logical server");
+        }
+
+        for (Part part : parts) {
+            BlockPos worldPosition = minimum.offset(part.relativePosition());
+            if (!level.hasChunkAt(worldPosition)) {
+                return false;
+            }
+
+            if (!part.state().equals(level.getBlockState(worldPosition))) {
+                return false;
+            }
+
+            BlockEntity blockEntity = level.getBlockEntity(worldPosition);
+            CompoundTag currentData = blockEntity == null
+                    ? null
+                    : blockEntity.saveWithFullMetadata(level.registryAccess());
+            if (!Objects.equals(part.blockEntityData(), currentData)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public record Part(BlockPos relativePosition, BlockState state, CompoundTag blockEntityData) {
