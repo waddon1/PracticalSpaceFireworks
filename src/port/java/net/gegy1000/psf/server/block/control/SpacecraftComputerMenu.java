@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +28,41 @@ import java.util.UUID;
 public final class SpacecraftComputerMenu extends AbstractContainerMenu {
     private final List<CraftEntry> crafts;
     private int selectedIndex = -1;
+    private int detectorRange;
+    private int detectorEnabled;
+    private int hasCustomDetector;
+
+    private void setDetectorState(OrbitingSpacecraftData data, ServerLevel level, CraftEntry craft) {
+        detectorRange = 0;
+        detectorEnabled = 0;
+        hasCustomDetector = 0;
+        List<OrbitingSpacecraftData.EntityDetectorInfo> detectors = data.customEntityDetectors(level, craft.id());
+        if (detectors.isEmpty()) return;
+        OrbitingSpacecraftData.EntityDetectorInfo detector = detectors.getFirst();
+        detectorRange = detector.range();
+        detectorEnabled = detector.enabled() ? 1 : 0;
+        hasCustomDetector = 1;
+    }
+
+    private void addDetectorDataSlots() {
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return detectorRange; }
+            @Override public void set(int value) { detectorRange = value; }
+        });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return detectorEnabled; }
+            @Override public void set(int value) { detectorEnabled = value; }
+        });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return hasCustomDetector; }
+            @Override public void set(int value) { hasCustomDetector = value; }
+        });
+    }
+
+    public int detectorRange() { return detectorRange; }
+    public boolean detectorEnabled() { return detectorEnabled != 0; }
+    public boolean hasCustomDetector() { return hasCustomDetector != 0; }
+
 
     public SpacecraftComputerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
         super(PSFMenuTypes.SPACECRAFT_COMPUTER.get(), containerId);
@@ -41,6 +77,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             @Override public int get() { return selectedIndex + 1; }
             @Override public void set(int value) { selectedIndex = value - 1; }
         });
+        addDetectorDataSlots();
     }
 
     public SpacecraftComputerMenu(int containerId, Inventory inventory, List<CraftEntry> crafts) {
@@ -50,6 +87,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             @Override public int get() { return selectedIndex + 1; }
             @Override public void set(int value) { selectedIndex = value - 1; }
         });
+        addDetectorDataSlots();
     }
 
     public List<CraftEntry> crafts() { return crafts; }
@@ -57,6 +95,32 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
+        if (buttonId >= 1025 && buttonId <= 1027) {
+            if (!(player instanceof ServerPlayer serverPlayer)
+                    || selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
+            CraftEntry selected = crafts.get(selectedIndex);
+            ResourceKey<net.minecraft.world.level.Level> dimension =
+                    ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
+            ServerLevel targetLevel = serverPlayer.level().getServer().getLevel(dimension);
+            if (targetLevel == null) return false;
+            OrbitingSpacecraftData data = OrbitingSpacecraftData.get(targetLevel);
+            List<OrbitingSpacecraftData.EntityDetectorInfo> detectors =
+                    data.customEntityDetectors(targetLevel, selected.id());
+            if (detectors.isEmpty()) {
+                setDetectorState(data, targetLevel, selected);
+                return false;
+            }
+            OrbitingSpacecraftData.EntityDetectorInfo detector = detectors.getFirst();
+            int range = detector.range();
+            boolean enabled = detector.enabled();
+            if (buttonId == 1025) enabled = !enabled;
+            if (buttonId == 1026) range = Math.max(1, range - 1);
+            if (buttonId == 1027) range = Math.min(16, range + 1);
+            boolean updated = data.setCustomEntityDetectorSettings(targetLevel, selected.id(),
+                    detector.relativePosition(), range, enabled);
+            setDetectorState(data, targetLevel, selected);
+            return updated;
+        }
         if (buttonId == 1024) {
             if (selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
             CraftEntry selected = crafts.get(selectedIndex);
@@ -80,6 +144,14 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
         selectedIndex = buttonId;
         if (player instanceof ServerPlayer serverPlayer) {
             CraftEntry selected = crafts.get(buttonId);
+            ResourceKey<net.minecraft.world.level.Level> selectedDimension =
+                    ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
+            ServerLevel selectedLevel = serverPlayer.level().getServer().getLevel(selectedDimension);
+            if (selectedLevel != null) {
+                setDetectorState(OrbitingSpacecraftData.get(selectedLevel), selectedLevel, selected);
+            } else {
+                detectorRange = detectorEnabled = hasCustomDetector = 0;
+            }
             serverPlayer.sendSystemMessage(Component.translatable(
                     "message.practicalspacefireworks.spacecraft_selected", selected.name()));
             ResourceKey<net.minecraft.world.level.Level> dimension =

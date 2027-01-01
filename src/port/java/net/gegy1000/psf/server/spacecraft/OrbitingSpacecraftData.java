@@ -155,6 +155,69 @@ public final class OrbitingSpacecraftData extends SavedData {
         return crafts.size();
     }
 
+    /** Returns the saved settings for custom entity detectors on a spacecraft. */
+    public List<EntityDetectorInfo> customEntityDetectors(ServerLevel level, UUID craftId) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(craftId, "craftId");
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return List.of();
+        final SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error("Cannot inspect custom entity detectors on spacecraft {}", record.id(), exception);
+            return List.of();
+        }
+        List<EntityDetectorInfo> result = new ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.ENTITY_DETECTOR_CUSTOM.get())) continue;
+            CompoundTag data = part.blockEntityData();
+            int range = data == null ? 5 : Math.clamp(data.getIntOr("psf_entity_detector_range", 5), 1, 16);
+            boolean enabled = data == null || data.getBooleanOr("psf_entity_detector_enabled", true);
+            result.add(new EntityDetectorInfo(part.relativePosition(), range, enabled));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Persists settings for one custom detector in the detached spacecraft snapshot. */
+    public boolean setCustomEntityDetectorSettings(ServerLevel level, UUID craftId,
+                                                    BlockPos relativePosition, int range, boolean enabled) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(craftId, "craftId");
+        Objects.requireNonNull(relativePosition, "relativePosition");
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return false;
+        final SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error("Cannot configure custom entity detector on spacecraft {}", record.id(), exception);
+            return false;
+        }
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.relativePosition().equals(relativePosition)
+                    || !part.state().is(PSFBlocks.ENTITY_DETECTOR_CUSTOM.get())) continue;
+            CompoundTag data = part.blockEntityData();
+            if (data == null) data = new CompoundTag();
+            data.putInt("psf_entity_detector_range", Math.clamp(range, 1, 16));
+            data.putBoolean("psf_entity_detector_enabled", enabled);
+            SpacecraftSnapshot updated = snapshot.withBlockEntityData(Map.of(relativePosition, data));
+            crafts.put(record.id(), record.withSnapshot(updated.save()));
+            setDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public record EntityDetectorInfo(BlockPos relativePosition, int range, boolean enabled) {
+        public EntityDetectorInfo {
+            relativePosition = Objects.requireNonNull(relativePosition).immutable();
+            range = Math.clamp(range, 1, 16);
+        }
+    }
+
     /**
      * Returns saved terrain surveys for all scanner modules on a spacecraft.
      * The returned views are detached from the mutable save record.
