@@ -101,9 +101,13 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
     }
 
     private boolean beginBatch() {
-        if (energy.getAmount() < ENERGY_PER_TICK) {
-            totalOutput = -1;
-            return false;
+        try (Transaction transaction = Transaction.openRoot()) {
+            if (energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) {
+                totalOutput = -1;
+                return false;
+            }
+            // Deliberately do not commit: starting a batch checks available
+            // energy without consuming it, matching the original machine.
         }
         ItemResource resource = items.getResource(0);
         if (resource.isEmpty()) {
