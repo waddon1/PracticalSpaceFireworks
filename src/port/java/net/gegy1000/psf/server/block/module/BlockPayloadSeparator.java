@@ -97,7 +97,7 @@ public final class BlockPayloadSeparator extends BlockModule {
         super.onPlace(state, level, position, oldState, movedByPiston);
         if (!level.isClientSide() && !oldState.is(this) && state.getValue(SECURE)) {
             level.playSound(null, position, PSFSounds.PAYLOAD_SEPARATOR_CONNECT.get(),
-                    SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.25F + 0.6F);
+                    SoundSource.BLOCKS, 0.5F, RandomSource.create().nextFloat() * 0.25F + 0.6F);
         }
     }
 }
