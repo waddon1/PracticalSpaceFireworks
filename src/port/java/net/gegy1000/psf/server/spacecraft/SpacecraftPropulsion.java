@@ -2,6 +2,8 @@ package net.gegy1000.psf.server.spacecraft;
 
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -64,6 +66,39 @@ public final class SpacecraftPropulsion {
             totalFuelDrain += thruster.fuelDrain();
         }
 
+        return new Result(thrusters, totalThrust, totalFuelDrain);
+    }
+
+    /**
+     * Inspects thrusters from a detached spacecraft snapshot. The stored
+     * block-entity metadata is authoritative; no blocks need to remain in the
+     * construction world after launch.
+     */
+    public static Result inspect(SpacecraftSnapshot snapshot, HolderLookup.Provider registries) {
+        if (snapshot == null || registries == null) {
+            throw new IllegalArgumentException("Snapshot and registries are required");
+        }
+
+        List<Thruster> thrusters = new ArrayList<>();
+        double totalThrust = 0.0D;
+        int totalFuelDrain = 0;
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            CompoundTag blockEntityData = part.blockEntityData();
+            if (blockEntityData == null) continue;
+
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), blockEntityData, registries);
+            if (!(blockEntity instanceof ModuleBlockEntity module)) continue;
+
+            ModuleBlockEntity.ThrusterStats stats = module.thrusterStats();
+            if (stats == null) continue;
+
+            Thruster thruster = new Thruster(
+                    part.relativePosition(), stats.thrust(), stats.fuelDrain());
+            thrusters.add(thruster);
+            totalThrust += thruster.thrust();
+            totalFuelDrain = Math.addExact(totalFuelDrain, thruster.fuelDrain());
+        }
         return new Result(thrusters, totalThrust, totalFuelDrain);
     }
 
@@ -134,8 +169,35 @@ public final class SpacecraftPropulsion {
                     step.fuelPerFluid(), step.fuelPerFluid());
         }
 
+        /**
+         * Performs one launch-tick propellant transaction against a detached
+         * snapshot. The returned snapshot contains updated fuel tank data only
+         * when both propellants were fully consumed.
+         */
+        public SnapshotLaunchTick consumeFuelForTick(SpacecraftSnapshot snapshot,
+                                                       HolderLookup.Provider registries,
+                                                       int stateTicks, double spacecraftMass) {
+            LaunchStep step = launchStep(stateTicks, spacecraftMass);
+            if (fuelRequiredPerTick() <= 0) {
+                return new SnapshotLaunchTick(snapshot, step, false);
+            }
+            SpacecraftFuelMass.SnapshotConsumption consumption =
+                    SpacecraftFuelMass.consume(snapshot, registries,
+                            step.fuelPerFluid(), step.fuelPerFluid());
+            return new SnapshotLaunchTick(consumption.snapshot(), step, consumption.consumed());
+        }
+
         public int fuelRequiredPerTick() {
             return totalFuelDrain / 20;
+        }
+    }
+
+    public record SnapshotLaunchTick(SpacecraftSnapshot snapshot,
+                                     LaunchStep launchStep, boolean fuelConsumed) {
+        public SnapshotLaunchTick {
+            if (snapshot == null || launchStep == null) {
+                throw new IllegalArgumentException("Launch tick snapshot and step are required");
+            }
         }
     }
 }
