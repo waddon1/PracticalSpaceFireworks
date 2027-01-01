@@ -2,6 +2,7 @@ package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.item.ItemFuelValve;
+import net.gegy1000.psf.server.item.ItemSpacecraftRemote;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
@@ -15,6 +16,11 @@ public final class PSFItems {
 
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(PracticalSpaceFireworks.MOD_ID);
+
+    public static final DeferredItem<ItemSpacecraftRemote> SPACECRAFT_REMOTE = ITEMS.register(
+            "spacecraft_remote", id -> new ItemSpacecraftRemote(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
+    );
 
     public static final DeferredItem<BlockItem> CONTROLLER_SIMPLE = ITEMS.registerSimpleBlockItem(
             "controller_simple", PSFBlocks.CONTROLLER_SIMPLE

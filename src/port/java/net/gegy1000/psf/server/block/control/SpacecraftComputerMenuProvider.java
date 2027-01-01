@@ -14,13 +14,18 @@ import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 /** Builds a server-authoritative snapshot of spacecraft across all dimensions. */
 public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenuProviderExtension {
     private final List<SpacecraftComputerMenu.CraftEntry> crafts;
 
     public SpacecraftComputerMenuProvider(ServerLevel openedFrom) {
-        this.crafts = collectCrafts(openedFrom);
+        this(openedFrom, null);
+    }
+
+    public SpacecraftComputerMenuProvider(ServerLevel openedFrom, UUID onlyCraft) {
+        this.crafts = collectCrafts(openedFrom, onlyCraft);
     }
 
     @Override
@@ -33,7 +38,7 @@ public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenu
         return new SpacecraftComputerMenu(containerId, inventory, crafts);
     }
 
-    private static List<SpacecraftComputerMenu.CraftEntry> collectCrafts(ServerLevel openedFrom) {
+    private static List<SpacecraftComputerMenu.CraftEntry> collectCrafts(ServerLevel openedFrom, UUID onlyCraft) {
         List<SpacecraftComputerMenu.CraftEntry> result = new ArrayList<>();
         for (ServerLevel level : openedFrom.getServer().getAllLevels()) {
             OrbitingSpacecraftData data = level.getDataStorage().get(OrbitingSpacecraftData.TYPE);
@@ -42,6 +47,7 @@ public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenu
             int separator = dimension.lastIndexOf('/');
             String dimensionLabel = separator >= 0 ? dimension.substring(separator + 1).replace("]", "").trim() : dimension;
             for (OrbitingSpacecraftData.CraftInfo craft : data.crafts()) {
+                if (onlyCraft != null && !onlyCraft.equals(craft.id())) continue;
                 int componentCount = craft.snapshot().getListOrEmpty("parts").size();
                 result.add(new SpacecraftComputerMenu.CraftEntry(
                         craft.id(), craft.name(), dimension, dimensionLabel, componentCount));
