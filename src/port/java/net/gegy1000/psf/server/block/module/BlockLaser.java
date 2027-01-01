@@ -110,8 +110,7 @@ public final class BlockLaser extends BlockModule {
         if (!state.getValue(DUMMY)) {
             for (int distance = 1; distance < HEIGHT; distance++) {
                 BlockState dummy = level.getBlockState(position.relative(facing, distance));
-                if (!dummy.is(PSFBlockEntities.MODULE.get().getBlock())
-                        || !dummy.is(state.getBlock())
+                if (!dummy.is(state.getBlock())
                         || !dummy.getValue(DUMMY)
                         || dummy.getValue(FACING) != facing) {
                     level.removeBlock(position, false);
