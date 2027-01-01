@@ -163,6 +163,7 @@ public final class SpacecraftStructureScanner {
         // spacecraft structure blocks participate in the assembly scan.
         return state.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                 || state.is(PSFBlocks.STRUT_CUBE.get())
+                || state.is(PSFBlocks.STRUT_SLOPE.get())
                 || state.is(PSFBlocks.FUEL_TANK.get())
                 || state.is(PSFBlocks.FUEL_VALVE.get())
                 || state.is(PSFBlocks.PAYLOAD_SEPARATOR.get())
