@@ -4,6 +4,7 @@ import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.List;
 
@@ -39,6 +40,43 @@ public final class SpacecraftPower {
         private double value(double x) {
             return capacity / (1.0D + Math.exp(a + b * x));
         }
+    }
+
+    /**
+     * Applies one orbital solar-production tick to the assembly's batteries.
+     * This is deliberately explicit rather than called by placed solar-panel
+     * block entities: ordinary spacecraft construction must not generate
+     * energy until the assembly is in an orbiting runtime.
+     *
+     * @return energy accepted by batteries during this tick
+     */
+    public static int generateAndStore(Level level, List<BlockPos> componentPositions,
+                                        double celestialAngle) {
+        if (level.isClientSide()) {
+            throw new IllegalArgumentException("Solar generation must run on the logical server");
+        }
+
+        Result stats = inspect(level, componentPositions);
+        if (!stats.complete()) return 0;
+
+        int generated = stats.generationAtCelestialAngle(celestialAngle);
+        if (generated <= 0 || stats.batteryCount() == 0) return 0;
+
+        int remaining = generated;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (BlockPos position : componentPositions) {
+                BlockEntity blockEntity = level.getBlockEntity(position);
+                if (!(blockEntity instanceof ModuleBlockEntity module) || !module.isBattery()) {
+                    continue;
+                }
+                var battery = module.energyHandler();
+                if (battery == null) continue;
+                remaining -= battery.insert(remaining, transaction);
+                if (remaining <= 0) break;
+            }
+            transaction.commit();
+        }
+        return generated - remaining;
     }
 
     public static Result inspect(Level level, List<BlockPos> componentPositions) {
