@@ -45,6 +45,18 @@ public final class PSFFluids {
                     Fluid.Properties.of().bucketItem(bucketKey("liquid_oxygen")).explosionResistance(100.0F),
                     PSFFluids::liquidOxygenBlock));
 
+    public static final DeferredHolder<Fluid, BaseFlowingFluid> LIQUID_NITROGEN =
+            FLUIDS.register("liquid_nitrogen", () -> new BaseFlowingFluid(
+                    Fluid.Properties.of().bucketItem(bucketKey("liquid_nitrogen")).explosionResistance(100.0F),
+                    PSFFluids::liquidNitrogenBlock));
+
+    // Intermediate process fluids intentionally have no world block or bucket.
+    public static final DeferredHolder<Fluid, BaseFlowingFluid> FILTERED_AIR =
+            FLUIDS.register("filtered_air", () -> new BaseFlowingFluid(Fluid.Properties.of(), null));
+
+    public static final DeferredHolder<Fluid, BaseFlowingFluid> COMPRESSED_AIR =
+            FLUIDS.register("compressed_air", () -> new BaseFlowingFluid(Fluid.Properties.of(), null));
+
     public static final DeferredBlock<LiquidBlock> KEROSENE_BLOCK = BLOCKS.register(
             "kerosene", id -> new LiquidBlock(KEROSENE.get(), BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
@@ -57,6 +69,12 @@ public final class PSFFluids {
                     .mapColor(MapColor.COLOR_LIGHT_BLUE)
                     .noLootTable()));
 
+    public static final DeferredBlock<LiquidBlock> LIQUID_NITROGEN_BLOCK = BLOCKS.register(
+            "liquid_nitrogen", id -> new LiquidBlock(LIQUID_NITROGEN.get(), BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .noLootTable()));
+
     public static final DeferredHolder<Item, BucketItem> KEROSENE_BUCKET = ITEMS.register(
             "kerosene_bucket", id -> new BucketItem(KEROSENE.get(),
                     new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
@@ -65,12 +83,20 @@ public final class PSFFluids {
             "liquid_oxygen_bucket", id -> new BucketItem(LIQUID_OXYGEN.get(),
                     new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
 
+    public static final DeferredHolder<Item, BucketItem> LIQUID_NITROGEN_BUCKET = ITEMS.register(
+            "liquid_nitrogen_bucket", id -> new BucketItem(LIQUID_NITROGEN.get(),
+                    new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+
     private static LiquidBlock keroseneBlock() {
         return KEROSENE_BLOCK.get();
     }
 
     private static LiquidBlock liquidOxygenBlock() {
         return LIQUID_OXYGEN_BLOCK.get();
+    }
+
+    private static LiquidBlock liquidNitrogenBlock() {
+        return LIQUID_NITROGEN_BLOCK.get();
     }
 
     public static void register(IEventBus modEventBus) {
