@@ -6,6 +6,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.gegy1000.psf.server.init.PSFBlocks;
 import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -81,6 +83,7 @@ public final class SpacecraftStructureScanner {
                         BlockState adjacentState = level.getBlockState(adjacent);
                         if (isComponent(adjacentState)
                                 && !adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                                && !isOwnedByAnotherController(level, adjacent, controllerPosition)
                                 && !visited.contains(adjacent)) {
                             limitReached = true;
                         }
@@ -104,7 +107,8 @@ public final class SpacecraftStructureScanner {
                 }
                 BlockState adjacentState = level.getBlockState(adjacent);
                 if (!isComponent(adjacentState)
-                        || adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())) {
+                        || adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                        || isOwnedByAnotherController(level, adjacent, controllerPosition)) {
                     continue;
                 }
                 if (visited.size() >= MAX_BLOCKS) {
@@ -126,6 +130,13 @@ public final class SpacecraftStructureScanner {
 
         return new Result(positions, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ),
                 incomplete || limitReached || !pending.isEmpty());
+    }
+
+    private static boolean isOwnedByAnotherController(Level level, BlockPos position,
+                                                        BlockPos controllerPosition) {
+        BlockEntity blockEntity = level.getBlockEntity(position);
+        return blockEntity instanceof ModuleBlockEntity module
+                && module.isOwnedByOtherController(controllerPosition);
     }
 
     private static boolean canConnect(BlockState state, Direction direction) {
