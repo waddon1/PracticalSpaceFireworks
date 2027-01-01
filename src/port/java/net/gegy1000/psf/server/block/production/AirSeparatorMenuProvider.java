@@ -21,7 +21,7 @@ public final class AirSeparatorMenuProvider implements MenuProvider, IMenuProvid
     }
 
     @Override public Component getDisplayName() {
-        return Component.translatable("gui.psf.airseparatormenu");
+        return Component.translatable("gui.psf.air_separator");
     }
 
     @Override public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
