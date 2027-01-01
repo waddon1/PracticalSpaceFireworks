@@ -4,6 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.core.BlockPos;
+import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Matrix4f;
@@ -12,6 +18,7 @@ import org.joml.Matrix4f;
 public final class TerrainScanPreviewRenderer
         extends PictureInPictureRenderer<TerrainScanPreviewRenderState> {
     private static final float MODEL_SCALE = 0.82F;
+    private static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
 
     @Override
     public Class<TerrainScanPreviewRenderState> getRenderStateClass() {
@@ -27,6 +34,11 @@ public final class TerrainScanPreviewRenderer
     protected void renderToTexture(TerrainScanPreviewRenderState state,
                                    PoseStack poseStack,
                                    SubmitNodeCollector collector) {
+        if (state.craftMode()) {
+            renderCraft(state, poseStack, collector);
+            return;
+        }
+
         TerrainScanMeshBuilder.Mesh mesh = state.mesh();
         poseStack.pushPose();
         try {
@@ -43,6 +55,56 @@ public final class TerrainScanPreviewRenderer
                 int[] colors = mesh.rawColors();
                 collector.submitCustomGeometry(poseStack, RenderTypes.lightning(),
                         (pose, buffer) -> emitMesh(vertices, colors, pose, buffer));
+            }
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    private static void renderCraft(TerrainScanPreviewRenderState state,
+                                    PoseStack poseStack, SubmitNodeCollector collector) {
+        List<net.gegy1000.psf.server.network.CraftPreviewPayload.Part> parts = state.craftParts();
+        if (parts.isEmpty()) return;
+
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (var part : parts) {
+            BlockPos pos = part.relativePosition();
+            minX = Math.min(minX, pos.getX());
+            minY = Math.min(minY, pos.getY());
+            minZ = Math.min(minZ, pos.getZ());
+            maxX = Math.max(maxX, pos.getX());
+            maxY = Math.max(maxY, pos.getY());
+            maxZ = Math.max(maxZ, pos.getZ());
+        }
+
+        float width = maxX - minX + 1.0F;
+        float height = maxY - minY + 1.0F;
+        float depth = maxZ - minZ + 1.0F;
+        float largestDimension = Math.max(width, Math.max(height, depth));
+        float scale = Math.min(8.0F, 72.0F / largestDimension);
+        double centerX = (minX + maxX + 1.0D) / 2.0D;
+        double centerZ = (minZ + maxZ + 1.0D) / 2.0D;
+
+        poseStack.pushPose();
+        try {
+            poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotationDegrees(-18.0F)));
+            poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(state.rotationDegrees())));
+            poseStack.scale(-scale, -scale, -scale);
+            poseStack.translate(-centerX, -minY, -centerZ);
+
+            BlockModelResolver resolver = Minecraft.getInstance().getBlockModelResolver();
+            for (var part : parts) {
+                poseStack.pushPose();
+                try {
+                    BlockPos pos = part.relativePosition();
+                    poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
+                    BlockModelRenderState model = new BlockModelRenderState();
+                    resolver.update(model, part.state(), BLOCK_DISPLAY_CONTEXT);
+                    model.submitMultiLayer(poseStack, collector, 15728880, 0, 0);
+                } finally {
+                    poseStack.popPose();
+                }
             }
         } finally {
             poseStack.popPose();
