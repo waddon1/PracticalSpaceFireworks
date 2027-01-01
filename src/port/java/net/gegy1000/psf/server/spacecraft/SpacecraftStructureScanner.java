@@ -151,7 +151,9 @@ public final class SpacecraftStructureScanner {
     private static boolean canConnect(BlockState state, Direction direction) {
         return !(state.getBlock() instanceof BlockModule module)
                 || !module.isDirectional()
-                || state.getValue(BlockModule.FACING) == direction;
+                // FACING points away from the supporting block. The connected
+                // component is therefore on the opposite face.
+                || state.getValue(BlockModule.FACING).getOpposite() == direction;
     }
 
     private static boolean isComponent(BlockState state) {
