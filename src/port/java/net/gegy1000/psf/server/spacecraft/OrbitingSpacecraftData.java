@@ -592,6 +592,17 @@ public final class OrbitingSpacecraftData extends SavedData {
         return updated;
     }
 
+    private static int entityDetectorRange(net.minecraft.world.level.block.state.BlockState state,
+                                            CompoundTag moduleData) {
+        if (state.is(PSFBlocks.ENTITY_DETECTOR_SIMPLE.get())) return 1;
+        if (state.is(PSFBlocks.ENTITY_DETECTOR_ADVANCED.get())) return 5;
+        if (state.is(PSFBlocks.ENTITY_DETECTOR_CUSTOM.get())) {
+            int configured = moduleData == null ? 5 : moduleData.getIntOr("psf_entity_detector_range", 5);
+            return Math.clamp(configured, 1, 16);
+        }
+        return -1;
+    }
+
     /** Converts a snapshot-relative module position to its world-space block centre. */
     private static Vec3 laserEmitterPosition(CraftRecord record, SpacecraftSnapshot snapshot,
                                              SpacecraftSnapshot.Part part) {
