@@ -19,7 +19,7 @@ This is an independently maintained continuation targeting Minecraft 26.4.1.
 [[dependencies.practicalspacefireworks]]
 modId="neoforge"
 type="required"
-versionRange="[26.4.1.9-beta,)"
+versionRange="[26.4.1.7-beta,)"
 ordering="NONE"
 side="BOTH"
 
