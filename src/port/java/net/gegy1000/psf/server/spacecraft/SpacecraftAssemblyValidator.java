@@ -63,7 +63,7 @@ public final class SpacecraftAssemblyValidator {
      * Performs the separate propulsion check required before an assembly can
      * enter the later launch transaction.
      */
-    public static FlightValidation validateFlightReady(
+    public static PropulsionValidation validatePropulsion(
             Level level, BlockPos controllerPosition, SpacecraftStructureScanner.Result scan) {
         Validation structure = validate(level, controllerPosition, scan);
         SpacecraftPropulsion.Result propulsion = structure.isValid()
@@ -71,7 +71,7 @@ public final class SpacecraftAssemblyValidator {
                 : SpacecraftPropulsion.Result.empty();
 
         List<String> errors = new ArrayList<>(structure.errors());
-        if (structure.isValid() && !propulsion.isFlightCapable()) {
+        if (structure.isValid() && !propulsion.hasPropulsion()) {
             errors.add("The assembly has no connected, operational thrusters.");
         }
         return new FlightValidation(propulsion, errors);
