@@ -25,7 +25,7 @@ import java.util.Map;
  * Non-directional structural fuel tank. Its multipart state mirrors the
  * original mod: vertical part selection plus cardinal and diagonal top rims.
  */
-public final class BlockFuelTank extends BlockModule {
+public class BlockFuelTank extends BlockModule {
     public enum Part implements StringRepresentable {
         BOTTOM, TOP, NONE, BOTH;
 
