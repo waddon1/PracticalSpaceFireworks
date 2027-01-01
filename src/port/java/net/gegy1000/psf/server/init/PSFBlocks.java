@@ -47,6 +47,7 @@ public final class PSFBlocks {
     public static final DeferredBlock<Block> THRUSTER_SIMPLE = registerModule("thruster_simple", false);
     public static final DeferredBlock<Block> BATTERY_SIMPLE = registerModule("battery_simple", true);
     public static final DeferredBlock<Block> SOLAR_PANEL_SMALL = registerModule("solar_panel_small", true);
+    public static final DeferredBlock<Block> SOLAR_PANEL_LARGE = registerModule("solar_panel_large", true);
 
     private static DeferredBlock<Block> registerModule(String name, boolean allowUpwardMounting) {
         return BLOCKS.register(name, id -> new BlockModule(BlockBehaviour.Properties.of()
