@@ -27,10 +27,18 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         super.init();
         craftButtons.clear();
         int visible = Math.min(menu.crafts().size(), 8);
+        if (visible == 0) {
+            Button empty = Button.builder(Component.translatable("gui.practicalspacefireworks.no_spacecraft"),
+                    widget -> {}).bounds(leftPos + 14, topPos + 42, 272, 20).build();
+            empty.active = false;
+            addRenderableWidget(empty);
+        }
         for (int index = 0; index < visible; index++) {
             final int craftIndex = index;
             int y = topPos + 42 + index * 18;
-            Button button = Button.builder(Component.literal(menu.crafts().get(index).name()),
+            SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(index);
+            String label = craft.name() + "  [" + craft.dimensionLabel() + "]";
+            Button button = Button.builder(Component.literal(label),
                     widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, craftIndex))
                     .bounds(leftPos + 14, y, 178, 16).build();
             craftButtons.add(addRenderableWidget(button));
@@ -46,33 +54,6 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        graphics.drawString(font, title, 12, 10, 0xFFEAF4F8, false);
-        graphics.drawString(font, Component.translatable("gui.practicalspacefireworks.spacecraft_count",
-                menu.crafts().size()), 204, 34, 0xFF9CB8C7, false);
-        if (menu.crafts().isEmpty()) {
-            graphics.drawString(font, Component.translatable("gui.practicalspacefireworks.no_spacecraft"),
-                    18, 48, 0xFFB7C6CF, false);
-        } else {
-            int selected = menu.selectedIndex();
-            if (selected >= 0 && selected < menu.crafts().size()) {
-                SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(selected);
-                graphics.fill(198, 46, 286, 128, 0xFF17232C);
-                graphics.drawString(font, craft.name(), 204, 54, 0xFFEAF4F8, false);
-                graphics.drawString(font, craft.dimensionLabel(), 204, 70, 0xFF9CB8C7, false);
-                graphics.drawString(font, Component.translatable("gui.practicalspacefireworks.component_count",
-                        craft.componentCount()), 204, 86, 0xFFB7C6CF, false);
-                graphics.drawString(font, Component.literal(craft.id().toString().substring(0, 8)),
-                        204, 102, 0xFF7895A4, false);
-            }
-            for (int index = 0; index < Math.min(menu.crafts().size(), 8); index++) {
-                SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(index);
-                int y = 46 + index * 18;
-                graphics.drawString(font, craft.dimensionLabel(), 202, y + 4, 0xFF9CB8C7, false);
-            }
-            if (menu.crafts().size() > 8) {
-                graphics.drawString(font, Component.translatable("gui.practicalspacefireworks.more_spacecraft",
-                        menu.crafts().size() - 8), 18, 190, 0xFF9CB8C7, false);
-            }
-        }
+        // All directory text is rendered by native buttons; the background stays deliberately minimal.
     }
 }
