@@ -2,13 +2,17 @@ package net.gegy1000.psf.server.spacecraft;
 
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Calculates the propellant contribution to a spacecraft's mass.
@@ -103,6 +107,108 @@ public final class SpacecraftFuelMass {
             }
         }
         return false;
+    }
+
+    /**
+     * Calculates propellant mass from a detached spacecraft snapshot. Module
+     * block entities are reconstructed from their saved data; no world chunks
+     * or original construction positions are required.
+     */
+    public static Result calculate(SpacecraftSnapshot snapshot, HolderLookup.Provider registries) {
+        if (snapshot == null || registries == null) {
+            throw new IllegalArgumentException("Snapshot and registries are required");
+        }
+
+        int tankCount = 0;
+        int keroseneAmount = 0;
+        int oxygenAmount = 0;
+        double additionalMass = 0.0D;
+
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            CompoundTag blockEntityData = part.blockEntityData();
+            if (blockEntityData == null) continue;
+
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), blockEntityData, registries);
+            if (!(blockEntity instanceof ModuleBlockEntity module)
+                    || !ModuleBlockEntity.FUEL_TANK_MODULE_ID.equals(module.moduleId())) {
+                continue;
+            }
+
+            tankCount++;
+            keroseneAmount = Math.addExact(keroseneAmount, module.fuelAmount(0));
+            oxygenAmount = Math.addExact(oxygenAmount, module.fuelAmount(1));
+            additionalMass += module.additionalFuelMass();
+        }
+
+        return new Result(tankCount, keroseneAmount, oxygenAmount, additionalMass, true);
+    }
+
+    /**
+     * Consumes both propellants atomically from detached fuel-tank block
+     * entities and returns a new snapshot containing the updated tank data.
+     * On insufficient supply, the original snapshot remains unchanged.
+     */
+    public static SnapshotConsumption consume(SpacecraftSnapshot snapshot,
+                                              HolderLookup.Provider registries,
+                                              int keroseneRequired, int oxygenRequired) {
+        if (snapshot == null || registries == null) {
+            throw new IllegalArgumentException("Snapshot and registries are required");
+        }
+        if (keroseneRequired < 0 || oxygenRequired < 0) {
+            throw new IllegalArgumentException("Fuel requirements cannot be negative");
+        }
+        if (keroseneRequired == 0 && oxygenRequired == 0) {
+            return new SnapshotConsumption(snapshot, true);
+        }
+
+        Map<BlockPos, ModuleBlockEntity> tanks = new HashMap<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            CompoundTag blockEntityData = part.blockEntityData();
+            if (blockEntityData == null) continue;
+
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), blockEntityData, registries);
+            if (blockEntity instanceof ModuleBlockEntity module
+                    && ModuleBlockEntity.FUEL_TANK_MODULE_ID.equals(module.moduleId())) {
+                tanks.put(part.relativePosition(), module);
+            }
+        }
+
+        int keroseneRemaining = keroseneRequired;
+        int oxygenRemaining = oxygenRequired;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (ModuleBlockEntity tank : tanks.values()) {
+                var storage = tank.fluidHandler();
+                if (storage == null) continue;
+                if (keroseneRemaining > 0) {
+                    int extracted = storage.extract(0,
+                            FluidResource.of(PSFFluids.KEROSENE.get()),
+                            keroseneRemaining, transaction);
+                    keroseneRemaining -= extracted;
+                }
+                if (oxygenRemaining > 0) {
+                    int extracted = storage.extract(1,
+                            FluidResource.of(PSFFluids.LIQUID_OXYGEN.get()),
+                            oxygenRemaining, transaction);
+                    oxygenRemaining -= extracted;
+                }
+                if (keroseneRemaining == 0 && oxygenRemaining == 0) {
+                    transaction.commit();
+                    Map<BlockPos, CompoundTag> changed = new HashMap<>();
+                    tanks.forEach((position, module) ->
+                            changed.put(position, module.saveWithFullMetadata(registries)));
+                    return new SnapshotConsumption(snapshot.withBlockEntityData(changed), true);
+                }
+            }
+        }
+        return new SnapshotConsumption(snapshot, false);
+    }
+
+    public record SnapshotConsumption(SpacecraftSnapshot snapshot, boolean consumed) {
+        public SnapshotConsumption {
+            if (snapshot == null) throw new IllegalArgumentException("Snapshot cannot be null");
+        }
     }
 
     public record Result(int tankCount, int keroseneAmount, int liquidOxygenAmount,
