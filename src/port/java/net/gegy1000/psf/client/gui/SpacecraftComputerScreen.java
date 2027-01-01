@@ -23,6 +23,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button detectorRangeDownButton;
     private Button detectorRangeValueButton;
     private Button detectorRangeUpButton;
+    private Button detectorSelectButton;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 300, 220);
@@ -66,6 +67,12 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1024))
                 .bounds(leftPos + 104, topPos + 192, 92, 18).build();
         addRenderableWidget(bind);
+
+        detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
+                .bounds(leftPos + 200, topPos + 200, 88, 18).build();
+        detectorSelectButton.active = menu.customDetectorCount() > 1;
+        addRenderableWidget(detectorSelectButton);
 
         detectorEnabledButton = Button.builder(
                 Component.literal(menu.hasCustomDetector()
@@ -117,6 +124,12 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         addRenderableWidget(next);
     }
 
+    private String detectorLabel() {
+        return menu.customDetectorCount() > 0
+                ? (menu.selectedDetectorIndex() + 1) + "/" + menu.customDetectorCount()
+                : "0/0";
+    }
+
     @Override
     protected void containerTick() {
         super.containerTick();
@@ -128,6 +141,8 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         detectorRangeValueButton.setMessage(Component.literal(present ? menu.detectorRange() + " ch" : "--"));
         detectorRangeDownButton.active = present && menu.detectorRange() > 1;
         detectorRangeUpButton.active = present && menu.detectorRange() < 16;
+        detectorSelectButton.setMessage(Component.literal(detectorLabel()));
+        detectorSelectButton.active = menu.customDetectorCount() > 1;
     }
 
     @Override
