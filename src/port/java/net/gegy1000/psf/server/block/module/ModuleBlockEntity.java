@@ -38,7 +38,7 @@ public final class ModuleBlockEntity extends BlockEntity {
     private static final int FUEL_TANK_CAPACITY = 500;
     private static final double KEROSENE_DENSITY = 810.0D;
     private static final double LIQUID_OXYGEN_DENSITY = 1141.0D;
-    private static final int SIMPLE_BATTERY_CAPACITY = 100_000;
+    public static final int SIMPLE_BATTERY_CAPACITY = 100_000;
 
     private String moduleId;
 
@@ -109,6 +109,14 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     public EnergyHandler energyHandler() {
         return BATTERY_MODULE_ID.equals(moduleId) ? batteryStorage : null;
+    }
+
+    public boolean isBattery() {
+        return BATTERY_MODULE_ID.equals(moduleId);
+    }
+
+    public int batteryCapacity() {
+        return isBattery() ? SIMPLE_BATTERY_CAPACITY : 0;
     }
 
     public ResourceHandler<FluidResource> fluidHandler() {
