@@ -51,6 +51,10 @@ public final class ModuleBlockEntity extends BlockEntity {
         return ownerController != null && !ownerController.equals(controllerPosition);
     }
 
+    public boolean isOwnedByController(BlockPos controllerPosition) {
+        return ownerController != null && ownerController.equals(controllerPosition);
+    }
+
     public boolean claimController(BlockPos controllerPosition) {
         if (isOwnedByOtherController(controllerPosition)) {
             return false;
