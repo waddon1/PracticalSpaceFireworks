@@ -87,9 +87,17 @@ public final class PSFBlocks {
                     .strength(2.0F, 3.0F))
     );
 
-    public static final DeferredBlock<Block> THRUSTER_SIMPLE = registerModule("thruster_simple");
+    public static final DeferredBlock<Block> THRUSTER_SIMPLE = BLOCKS.register(
+            "thruster_simple", id -> new BlockModule(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 6.0F),
+                    BlockModule.AttachmentRule.SOLID_FACE_EXCEPT_UP));
     public static final DeferredBlock<Block> BATTERY_SIMPLE = registerModule("battery_simple");
-    public static final DeferredBlock<Block> SOLAR_PANEL_SMALL = registerModule("solar_panel_small");
+    public static final DeferredBlock<Block> SOLAR_PANEL_SMALL = BLOCKS.register(
+            "solar_panel_small", id -> new BlockModule(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(2.0F, 6.0F),
+                    BlockModule.AttachmentRule.SOLID_FACE));
     public static final DeferredBlock<Block> SOLAR_PANEL_LARGE = registerModule("solar_panel_large");
     public static final DeferredBlock<Block> LASER = BLOCKS.register(
             "laser", id -> new BlockLaser(BlockBehaviour.Properties.of()
