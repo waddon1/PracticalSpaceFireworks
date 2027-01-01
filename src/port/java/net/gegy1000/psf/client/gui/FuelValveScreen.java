@@ -4,15 +4,11 @@ import net.gegy1000.psf.server.block.valve.FuelValveMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.util.List;
 
 public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu> {
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath("psf", "textures/gui/fuel_valve.png");
-
     private static final int TANK_X = 61;
     private static final int TANK_Y = 13;
     private static final int TANK_WIDTH = 20;
@@ -29,8 +25,8 @@ public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
-        graphics.blit(TEXTURE, leftPos, topPos, leftPos + imageWidth, topPos + imageHeight,
-                0.0F, 176.0F / 256.0F, 0.0F, 166.0F / 256.0F);
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF252A30);
+        graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF343B43);
     }
 
     @Override
@@ -60,9 +56,9 @@ public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu
                 && mouseY >= top && mouseY <= top + TANK_HEIGHT) {
             float percentage = capacity <= 0 ? 0.0F : amount * 100.0F / capacity;
             graphics.setTooltipForNextFrame(font, List.of(
-                    Component.translatable(fluidName),
-                    Component.literal(amount + " / " + capacity + " mB"),
-                    Component.literal(String.format(java.util.Locale.ROOT, "%.1f%%", percentage))
+                    Component.translatable(fluidName).getVisualOrderText(),
+                    Component.literal(amount + " / " + capacity + " mB").getVisualOrderText(),
+                    Component.literal(String.format(java.util.Locale.ROOT, "%.1f%%", percentage)).getVisualOrderText()
             ), mouseX, mouseY);
         }
     }
