@@ -3,7 +3,7 @@ package net.gegy1000.psf.server.init;
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
-import net.gegy1000.psf.server.block.production.KeroseneExtractorBlockEntity;
+import net.gegy1000.psf.server.block.production.KeroseneExtractorBlockEntity;\nimport net.gegy1000.psf.server.block.production.AirIntakeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -20,7 +20,7 @@ public final class PSFBlockEntities {
             BLOCK_ENTITY_TYPES.register("controller", () ->
                     new BlockEntityType<>(ControllerBlockEntity::new, PSFBlocks.CONTROLLER_SIMPLE.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KeroseneExtractorBlockEntity>> KEROSENE_EXTRACTOR =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirIntakeBlockEntity>> AIR_INTAKE =\n            BLOCK_ENTITY_TYPES.register("air_intake", () ->\n                    new BlockEntityType<>(AirIntakeBlockEntity::new, PSFBlocks.AIR_INTAKE.get()));\n\n    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KeroseneExtractorBlockEntity>> KEROSENE_EXTRACTOR =
             BLOCK_ENTITY_TYPES.register("kerosene_extractor", () ->
                     new BlockEntityType<>(KeroseneExtractorBlockEntity::new, PSFBlocks.KEROSENE_EXTRACTOR.get()));
 
