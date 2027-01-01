@@ -41,6 +41,6 @@ public final class PSFClientRegistries {
     }
 
     private static Material translucentMaterial(String path) {
-        return material(path).withForceTranslucent(true);
+        return new Material(Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, path), true);
     }
 }
