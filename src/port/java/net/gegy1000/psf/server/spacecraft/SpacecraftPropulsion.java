@@ -16,7 +16,15 @@ import java.util.List;
  * convention used by the legacy spacecraft builder.</p>
  */
 public final class SpacecraftPropulsion {
+    private static final LogisticCurve FORCE_CURVE = new LogisticCurve(1.0D, 8.0D, -1.7D);
+
     private SpacecraftPropulsion() {}
+
+    private record LogisticCurve(double capacity, double a, double b) {
+        private double value(double x) {
+            return capacity / (1.0D + Math.exp(a + b * x));
+        }
+    }
 
     public static Result inspect(Level level, BlockPos controllerPosition,
                                  SpacecraftStructureScanner.Result scan) {
@@ -68,6 +76,17 @@ public final class SpacecraftPropulsion {
         }
     }
 
+    public record LaunchStep(double forcePercentage, double force,
+                             int fuelPerFluid, double acceleration) {
+        public LaunchStep {
+            if (!Double.isFinite(forcePercentage) || forcePercentage < 0.0D
+                    || !Double.isFinite(force) || force < 0.0D
+                    || fuelPerFluid < 0 || !Double.isFinite(acceleration) || acceleration < 0.0D) {
+                throw new IllegalArgumentException("Invalid launch propulsion step");
+            }
+        }
+    }
+
     public record Result(List<Thruster> thrusters, double totalThrust, int totalFuelDrain) {
         public Result {
             thrusters = Collections.unmodifiableList(new ArrayList<>(thrusters));
@@ -86,21 +105,37 @@ public final class SpacecraftPropulsion {
         }
 
         /**
-         * Matches the legacy launch tick: the summed per-thruster drain is
-         * divided by 20 because propulsion updates once per game tick.
+         * Reproduces the legacy launch curve. The old implementation divided
+         * the aggregate per-second drain by 20, then scaled the integer
+         * FluidStack amount by the force percentage (truncating toward zero).
          */
-        public int fuelRequiredPerTick() {
-            return totalFuelDrain / 20;
+        public LaunchStep launchStep(int stateTicks, double spacecraftMass) {
+            if (stateTicks < 0 || !Double.isFinite(spacecraftMass) || spacecraftMass <= 0.0D) {
+                throw new IllegalArgumentException("Invalid launch tick or spacecraft mass");
+            }
+            double forcePercentage = FORCE_CURVE.value(stateTicks / 20.0D);
+            double force = totalThrust * forcePercentage;
+            int baseDrain = totalFuelDrain / 20;
+            int fuelPerFluid = (int) (baseDrain * forcePercentage);
+            double acceleration = force / spacecraftMass / 20.0D;
+            return new LaunchStep(forcePercentage, force, fuelPerFluid, acceleration);
         }
 
         /**
-         * Consumes equal quantities of kerosene and liquid oxygen for one
-         * propulsion tick. The underlying transaction rolls back both
-         * propellants if either quantity is unavailable.
+         * Consumes the launch tick's legacy-scaled quantities of both
+         * propellants atomically. If either tank supply is short, neither is
+         * consumed.
          */
-        public boolean consumeFuelForTick(Level level, List<BlockPos> connectedComponents) {
-            int required = fuelRequiredPerTick();
-            return SpacecraftFuelMass.consume(level, connectedComponents, required, required);
+        public boolean consumeFuelForTick(Level level, List<BlockPos> connectedComponents,
+                                          int stateTicks, double spacecraftMass) {
+            LaunchStep step = launchStep(stateTicks, spacecraftMass);
+            if (fuelRequiredPerTick() <= 0) return false;
+            return SpacecraftFuelMass.consume(level, connectedComponents,
+                    step.fuelPerFluid(), step.fuelPerFluid());
+        }
+
+        public int fuelRequiredPerTick() {
+            return totalFuelDrain / 20;
         }
     }
 }
