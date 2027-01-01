@@ -70,7 +70,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
-                .bounds(leftPos + PREVIEW_X + 142, topPos + 180, 46, 18).build();
+                .bounds(leftPos + 200, topPos + 200, 88, 18).build();
         detectorSelectButton.active = menu.customDetectorCount() > 1;
         addRenderableWidget(detectorSelectButton);
 
