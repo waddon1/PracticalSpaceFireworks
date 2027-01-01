@@ -24,7 +24,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
         List<CraftEntry> entries = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             entries.add(new CraftEntry(buffer.readUUID(), buffer.readUtf(128),
-                    buffer.readUtf(256), buffer.readUtf(256)));
+                    buffer.readUtf(256), buffer.readUtf(256), buffer.readVarInt()));
         }
         crafts = List.copyOf(entries);
         addDataSlot(new DataSlot() {
@@ -58,5 +58,5 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
     @Override public boolean stillValid(Player player) { return true; }
     @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
 
-    public record CraftEntry(UUID id, String name, String dimension, String dimensionLabel) {}
+    public record CraftEntry(UUID id, String name, String dimension, String dimensionLabel, int componentCount) {}
 }
