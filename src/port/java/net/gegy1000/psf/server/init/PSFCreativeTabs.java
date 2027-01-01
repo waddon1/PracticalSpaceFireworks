@@ -27,6 +27,9 @@ public final class PSFCreativeTabs {
                         output.accept(PSFItems.SOLAR_PANEL_LARGE.get());
                         output.accept(PSFItems.FUEL_TANK.get());
                         output.accept(PSFItems.FUEL_VALVE.get());
+                        output.accept(PSFItems.KEROSENE_EXTRACTOR.get());
+                        output.accept(PSFFluids.KEROSENE_BUCKET.get());
+                        output.accept(PSFFluids.LIQUID_OXYGEN_BUCKET.get());
                     })
                     .build());
 
