@@ -24,6 +24,10 @@ public final class LaserBeamClientState {
 
     public static void accept(LaserBeamPayload payload) {
         Key key = new Key(payload.craftId(), payload.laserPosition());
+        if (payload.state() == SpaceLaserRuntime.BeamState.IMPACT) {
+            spawnImpact(payload);
+            return;
+        }
         if (payload.state() == SpaceLaserRuntime.BeamState.COMPLETE) {
             BeamVisual previous = BEAMS.get(key);
             if (previous != null) {
@@ -39,6 +43,32 @@ public final class LaserBeamClientState {
                 level.playLocalSound(emitter.x, emitter.y, emitter.z, PSFSounds.LASER_FIRE.get(),
                         SoundSource.BLOCKS, 4.0F, 1.0F, false);
             }
+        }
+    }
+
+    private static void spawnImpact(LaserBeamPayload payload) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        Vec3 impact = Vec3.atCenterOf(payload.target());
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        double scale = payload.strength().multiplier();
+        level.addParticle(ParticleTypes.EXPLOSION_EMITTER, impact.x, impact.y, impact.z, 0.0D, 0.0D, 0.0D);
+        level.addParticle(ParticleTypes.FLASH, impact.x, impact.y, impact.z, 0.0D, 0.0D, 0.0D);
+        int sparks = 18 + (int) (18 * scale);
+        for (int i = 0; i < sparks; i++) {
+            double angle = random.nextDouble(0.0D, Math.PI * 2.0D);
+            double speed = random.nextDouble(0.12D, 0.48D) * scale;
+            double vertical = random.nextDouble(0.04D, 0.32D) * scale;
+            level.addParticle(ParticleTypes.END_ROD, impact.x, impact.y, impact.z,
+                    Math.cos(angle) * speed, vertical, Math.sin(angle) * speed);
+        }
+        for (int i = 0; i < 12; i++) {
+            double angle = random.nextDouble(0.0D, Math.PI * 2.0D);
+            double radius = random.nextDouble(0.3D, 1.5D) * scale;
+            level.addParticle(ParticleTypes.CLOUD,
+                    impact.x + Math.cos(angle) * radius, impact.y + random.nextDouble(-0.2D, 0.5D) * scale,
+                    impact.z + Math.sin(angle) * radius,
+                    Math.cos(angle) * 0.08D * scale, 0.035D * scale, Math.sin(angle) * 0.08D * scale);
         }
     }
 
