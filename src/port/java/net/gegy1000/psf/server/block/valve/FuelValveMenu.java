@@ -51,28 +51,46 @@ public final class FuelValveMenu extends AbstractContainerMenu {
         addSlot(new FuelContainerSlot(inputContainer, 1, 134, 36, PSFFluids.LIQUID_OXYGEN.get()));
         addStandardInventorySlots(inventory, 8, 84);
 
-        addDataSlot(dataSlot(() -> keroseneAmount, value -> keroseneAmount = value));
-        addDataSlot(dataSlot(() -> keroseneCapacity, value -> keroseneCapacity = value));
-        addDataSlot(dataSlot(() -> oxygenAmount, value -> oxygenAmount = value));
-        addDataSlot(dataSlot(() -> oxygenCapacity, value -> oxygenCapacity = value));
+        addSyncedInt(() -> keroseneAmount, value -> keroseneAmount = value);
+        addSyncedInt(() -> keroseneCapacity, value -> keroseneCapacity = value);
+        addSyncedInt(() -> oxygenAmount, value -> oxygenAmount = value);
+        addSyncedInt(() -> oxygenCapacity, value -> oxygenCapacity = value);
         if (!level.isClientSide()) {
             updateFuelValues();
         }
     }
 
-    private static DataSlot dataSlot(java.util.function.IntSupplier getter,
-                                     java.util.function.IntConsumer setter) {
-        return new DataSlot() {
+    /**
+     * DataSlot synchronizes a signed 16-bit value. Split each counter into two
+     * unsigned halves so large spacecraft fuel capacities remain accurate.
+     */
+    private void addSyncedInt(java.util.function.IntSupplier getter,
+                              java.util.function.IntConsumer setter) {
+        int[] synchronizedValue = {getter.getAsInt()};
+        addDataSlot(new DataSlot() {
             @Override
             public int get() {
-                return getter.getAsInt();
+                return getter.getAsInt() & 0xFFFF;
             }
 
             @Override
-            public void set(int value) {
-                setter.accept(value);
+            public void set(int lowBits) {
+                synchronizedValue[0] = (synchronizedValue[0] & 0xFFFF0000) | (lowBits & 0xFFFF);
+                setter.accept(synchronizedValue[0]);
             }
-        };
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return (getter.getAsInt() >>> 16) & 0xFFFF;
+            }
+
+            @Override
+            public void set(int highBits) {
+                synchronizedValue[0] = (synchronizedValue[0] & 0x0000FFFF) | ((highBits & 0xFFFF) << 16);
+                setter.accept(synchronizedValue[0]);
+            }
+        });
     }
 
     public int keroseneAmount() {
