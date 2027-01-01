@@ -2,6 +2,7 @@ package net.gegy1000.psf.client;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
+import net.gegy1000.psf.client.render.terrain.TerrainScanMeshBuilder;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -14,7 +15,7 @@ import java.util.zip.InflaterInputStream;
 /** Client cache of surveys explicitly requested by selecting a spacecraft. */
 public final class TerrainScanClientState {
     private static final int MAX_WORLD_HEIGHT = 4096;
-    private static final int MAX_CACHED_CRAFTS = 32;
+    private static final int MAX_CACHED_CRAFTS = 4;
     private static final int MAX_DECODED_BYTES = 25 * 16 * 16 * MAX_WORLD_HEIGHT;
     private static final Map<UUID, Survey> SCANS = new LinkedHashMap<>(16, 0.75F, true);
 
@@ -22,7 +23,7 @@ public final class TerrainScanClientState {
 
     public static void accept(TerrainScanPayload payload) {
         if (payload.chunks().isEmpty()) {
-            SCANS.remove(payload.craftId());
+            cache(payload.craftId(), Survey.empty());
             return;
         }
 
@@ -30,12 +31,13 @@ public final class TerrainScanClientState {
         if (height <= 0 || height > MAX_WORLD_HEIGHT) {
             PracticalSpaceFireworks.LOGGER.warn("Ignoring invalid terrain survey height {} for craft {}",
                     height, payload.craftId());
-            SCANS.remove(payload.craftId());
+            cache(payload.craftId(), Survey.empty());
             return;
         }
 
         Map<Long, ChunkSamples> chunks = new LinkedHashMap<>();
         int decodedTotal = 0;
+        TerrainScanMeshBuilder.Mesh mesh;
         try {
             for (TerrainScanPayload.ChunkData chunk : payload.chunks()) {
                 byte[] decoded = inflate(chunk.compressedColors(), 256 * height);
@@ -49,15 +51,20 @@ public final class TerrainScanClientState {
                     throw new IOException("Duplicate terrain chunk in survey");
                 }
             }
+            mesh = TerrainScanMeshBuilder.build(payload);
         } catch (IOException | ArithmeticException exception) {
             PracticalSpaceFireworks.LOGGER.warn("Ignoring invalid terrain survey for craft {}",
                     payload.craftId(), exception);
-            SCANS.remove(payload.craftId());
+            cache(payload.craftId(), Survey.empty());
             return;
         }
 
-        SCANS.put(payload.craftId(), new Survey(payload.originChunkX(), payload.originChunkZ(),
-                payload.minY(), payload.maxY(), payload.minHeight(), payload.maxHeight(), Map.copyOf(chunks)));
+        cache(payload.craftId(), new Survey(payload.originChunkX(), payload.originChunkZ(),
+                payload.minY(), payload.maxY(), payload.minHeight(), payload.maxHeight(), Map.copyOf(chunks), mesh));
+    }
+
+    private static void cache(UUID craftId, Survey survey) {
+        SCANS.put(craftId, survey);
         while (SCANS.size() > MAX_CACHED_CRAFTS) {
             UUID eldest = SCANS.keySet().iterator().next();
             SCANS.remove(eldest);
@@ -102,7 +109,8 @@ public final class TerrainScanClientState {
     }
 
     public record Survey(int originChunkX, int originChunkZ, int minY, int maxY,
-                         int minHeight, int maxHeight, Map<Long, ChunkSamples> chunks) {
+                         int minHeight, int maxHeight, Map<Long, ChunkSamples> chunks,
+                         TerrainScanMeshBuilder.Mesh mesh) {
         public Survey {
             chunks = Map.copyOf(chunks);
         }
@@ -116,6 +124,10 @@ public final class TerrainScanClientState {
             int localZ = Math.floorMod(z, 16);
             int index = ((localX * 16 + localZ) * (maxY - minY)) + (y - minY);
             return chunk.colors[index] & 0xFF;
+        }
+
+        public static Survey empty() {
+            return new Survey(0, 0, 0, 0, 0, 0, Map.of(), null);
         }
 
         public boolean hasData() {
