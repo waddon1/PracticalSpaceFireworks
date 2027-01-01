@@ -9,6 +9,8 @@ import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.init.PSFEntities;
 import net.gegy1000.psf.server.init.PSFCreativeTabs;
 import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
+import net.gegy1000.psf.server.network.LaserBeamPayload;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -39,6 +41,7 @@ public final class PracticalSpaceFireworks {
             PSFClientRegistries.register(modEventBus);
         }
         modEventBus.addListener(this::registerCapabilities);
+        modEventBus.addListener(LaserBeamPayload::register);
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         LOGGER.info("Practical Space Fireworks 26.4.1 port initialising");
     }
