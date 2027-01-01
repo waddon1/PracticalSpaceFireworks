@@ -20,13 +20,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * every face.
  */
 public class BlockModule extends BaseEntityBlock {
-    private final boolean allowUpwardMounting;
-
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    public BlockModule(BlockBehaviour.Properties properties, boolean allowUpwardMounting) {
+    public BlockModule(BlockBehaviour.Properties properties) {
         super(properties);
-        this.allowUpwardMounting = allowUpwardMounting;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
@@ -45,16 +42,43 @@ public class BlockModule extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return isDirectional()
-                ? defaultBlockState().setValue(FACING, context.getClickedFace())
-                : defaultBlockState();
+        if (!isDirectional()) {
+            return defaultBlockState();
+        }
+
+        Direction clickedFace = context.getClickedFace();
+        if (canAttach(context.getLevel(), context.getClickedPos(), clickedFace)) {
+            return defaultBlockState().setValue(FACING, clickedFace);
+        }
+
+        // Match the legacy ItemBlockModule behaviour: if the clicked face is
+        // not a valid attachment, find another supported face automatically.
+        for (Direction direction : Direction.values()) {
+            if (canAttach(context.getLevel(), context.getClickedPos(), direction)) {
+                return defaultBlockState().setValue(FACING, direction);
+            }
+        }
+        return null;
+    }
+
+    private boolean canAttach(LevelReader level, BlockPos position, Direction facing) {
+        BlockPos supportPosition = position.relative(facing.getOpposite());
+        BlockState support = level.getBlockState(supportPosition);
+        if (isStructuralModule()) {
+            return isStructuralSupport(support)
+                    || support.isFaceSturdy(level, supportPosition, facing);
+        }
+        return isStructuralSupport(support);
     }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
         if (isStructuralModule()) {
             for (Direction direction : Direction.values()) {
-                if (isStructuralSupport(level.getBlockState(position.relative(direction)))) {
+                BlockPos supportPosition = position.relative(direction);
+                BlockState support = level.getBlockState(supportPosition);
+                if (isStructuralSupport(support)
+                        || support.isFaceSturdy(level, supportPosition, direction.getOpposite())) {
                     return true;
                 }
             }
@@ -62,12 +86,7 @@ public class BlockModule extends BaseEntityBlock {
         }
 
         Direction facing = state.getValue(FACING);
-        if (facing == Direction.UP && !allowUpwardMounting) {
-            return false;
-        }
-
-        BlockPos supportPosition = position.relative(facing.getOpposite());
-        return isStructuralSupport(level.getBlockState(supportPosition));
+        return isStructuralSupport(level.getBlockState(position.relative(facing.getOpposite())));
     }
 
     public static boolean isStructuralSupport(BlockState state) {
