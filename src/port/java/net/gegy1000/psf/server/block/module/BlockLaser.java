@@ -11,11 +11,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
- * Two-block orbital laser module. The upper block is a structural dummy;
- * only the lower/master position represents the laser module.
+ * Original three-block orbital laser module. The master occupies the
+ * attachment position and two dummy blocks extend outward along FACING.
  */
 public final class BlockLaser extends BlockModule {
     public static final BooleanProperty DUMMY = BooleanProperty.create("dummy");
+    public static final int HEIGHT = 3;
 
     public BlockLaser(BlockBehaviour.Properties properties) {
         super(properties);
@@ -35,39 +36,55 @@ public final class BlockLaser extends BlockModule {
         Direction facing = context.getClickedFace();
         BlockPos master = context.getClickedPos();
         BlockPos supportPos = master.relative(facing.getOpposite());
-        BlockState support = context.getLevel().getBlockState(supportPos);
-        if (!isStructuralSupport(support)) {
+        if (!isStructuralSupport(context.getLevel().getBlockState(supportPos))) {
+            boolean found = false;
             for (Direction candidate : Direction.values()) {
                 BlockPos candidateSupport = master.relative(candidate.getOpposite());
                 if (isStructuralSupport(context.getLevel().getBlockState(candidateSupport))) {
                     facing = candidate;
                     supportPos = candidateSupport;
+                    found = true;
                     break;
                 }
             }
-            if (!isStructuralSupport(context.getLevel().getBlockState(supportPos))) {
-                return null;
-            }
+            if (!found) return null;
         }
 
-        BlockPos dummyPos = master.relative(facing);
-        if (!context.getLevel().getBlockState(dummyPos).canBeReplaced()) {
-            return null;
+        for (int distance = 1; distance < HEIGHT; distance++) {
+            if (!context.getLevel().getBlockState(master.relative(facing, distance)).canBeReplaced()) {
+                return null;
+            }
         }
         return defaultBlockState().setValue(FACING, facing).setValue(DUMMY, false);
     }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
-        if (state.getValue(DUMMY)) {
-            BlockPos master = position.relative(state.getValue(FACING).getOpposite());
-            BlockState masterState = level.getBlockState(master);
-            return masterState.is(this) && !masterState.getValue(DUMMY)
-                    && masterState.getValue(FACING) == state.getValue(FACING);
-        }
         Direction facing = state.getValue(FACING);
-        return isStructuralSupport(level.getBlockState(position.relative(facing.getOpposite())))
-                && level.getBlockState(position.relative(facing)).canBeReplaced();
+        if (!state.getValue(DUMMY)) {
+            if (!isStructuralSupport(level.getBlockState(position.relative(facing.getOpposite())))) {
+                return false;
+            }
+            for (int distance = 1; distance < HEIGHT; distance++) {
+                if (!level.getBlockState(position.relative(facing, distance)).canBeReplaced()) {
+                    BlockState dummy = level.getBlockState(position.relative(facing, distance));
+                    if (!dummy.is(this) || !dummy.getValue(DUMMY)
+                            || dummy.getValue(FACING) != facing) return false;
+                }
+            }
+            return true;
+        }
+
+        for (int distance = 1; distance < HEIGHT; distance++) {
+            BlockPos masterPos = position.relative(facing.getOpposite(), distance);
+            BlockState master = level.getBlockState(masterPos);
+            if (master.is(this) && !master.getValue(DUMMY)
+                    && master.getValue(FACING) == facing
+                    && position.equals(masterPos.relative(facing, distance))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -76,8 +93,10 @@ public final class BlockLaser extends BlockModule {
                             net.minecraft.world.item.ItemStack stack) {
         super.setPlacedBy(level, position, state, placer, stack);
         if (!level.isClientSide() && !state.getValue(DUMMY)) {
-            BlockPos dummyPos = position.relative(state.getValue(FACING));
-            level.setBlock(dummyPos, state.setValue(DUMMY, true), 3);
+            for (int distance = 1; distance < HEIGHT; distance++) {
+                level.setBlock(position.relative(state.getValue(FACING), distance),
+                        state.setValue(DUMMY, true), 3);
+            }
         }
     }
 
@@ -85,18 +104,37 @@ public final class BlockLaser extends BlockModule {
     protected void onRemove(BlockState state, Level level, BlockPos position,
                             BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide()) {
-            BlockPos master = state.getValue(DUMMY)
-                    ? position.relative(state.getValue(FACING).getOpposite())
-                    : position;
-            BlockPos dummy = master.relative(state.getValue(FACING));
-            if (!dummy.equals(position) && level.getBlockState(dummy).is(this)
-                    && level.getBlockState(dummy).getValue(DUMMY)) {
-                level.removeBlock(dummy, false);
-            }
+            Direction facing = state.getValue(FACING);
+            BlockPos master = position;
             if (state.getValue(DUMMY)) {
-                BlockState masterState = level.getBlockState(master);
-                if (masterState.is(this) && !masterState.getValue(DUMMY)) {
-                    level.removeBlock(master, false);
+                master = null;
+                for (int distance = 1; distance < HEIGHT; distance++) {
+                    BlockPos candidate = position.relative(facing.getOpposite(), distance);
+                    BlockState candidateState = level.getBlockState(candidate);
+                    if (candidateState.is(this) && !candidateState.getValue(DUMMY)
+                            && candidateState.getValue(FACING) == facing
+                            && position.equals(candidate.relative(facing, distance))) {
+                        master = candidate;
+                        break;
+                    }
+                }
+            }
+            if (master != null) {
+                for (int distance = 1; distance < HEIGHT; distance++) {
+                    BlockPos dummy = master.relative(facing, distance);
+                    if (!dummy.equals(position)) {
+                        BlockState dummyState = level.getBlockState(dummy);
+                        if (dummyState.is(this) && dummyState.getValue(DUMMY)
+                                && dummyState.getValue(FACING) == facing) {
+                            level.removeBlock(dummy, false);
+                        }
+                    }
+                }
+                if (!master.equals(position)) {
+                    BlockState masterState = level.getBlockState(master);
+                    if (masterState.is(this) && !masterState.getValue(DUMMY)) {
+                        level.removeBlock(master, false);
+                    }
                 }
             }
         }
