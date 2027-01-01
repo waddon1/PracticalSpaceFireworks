@@ -48,6 +48,11 @@ public final class ControllerBlockEntity extends BlockEntity {
         return SpacecraftFuelMass.calculate(level, connectedComponents);
     }
 
+    /** Atomically consumes propellant from the currently connected tanks. */
+    public boolean consumeFuel(Level level, int keroseneAmount, int oxygenAmount) {
+        return SpacecraftFuelMass.consume(level, connectedComponents, keroseneAmount, oxygenAmount);
+    }
+
     public List<BlockPos> connectedComponents() {
         return connectedComponents;
     }
