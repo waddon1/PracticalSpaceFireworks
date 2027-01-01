@@ -126,7 +126,7 @@ public final class AirCompressorBlockEntity extends BlockEntity {
     public boolean isActive() { return mode == Mode.COMPRESSING; }
 
     public ResourceHandler<FluidResource> fluidHandler(Direction side) {
-        if (side == null) return input;
+        if (side == null) return new net.neoforged.neoforge.transfer.CombinedResourceHandler<>(java.util.List.of(input, output));
         Direction facing = getBlockState().getValue(BlockAirCompressor.FACING);
         Direction inputSide = facing.getClockWise();
         Direction outputSide = inputSide.getOpposite();
@@ -134,7 +134,12 @@ public final class AirCompressorBlockEntity extends BlockEntity {
         if (side == outputSide) return output;
         return null;
     }
-    public EnergyHandler energyHandler() { return energy; }
+    public EnergyHandler energyHandler(Direction side) {
+        Direction facing = getBlockState().getValue(BlockAirCompressor.FACING);
+        Direction inputSide = facing.getClockWise();
+        Direction outputSide = inputSide.getOpposite();
+        return side == null || side == Direction.DOWN || side == inputSide || side == outputSide ? energy : null;
+    }
     public boolean isCompressing() { return mode == Mode.COMPRESSING; }
 
     @Override protected void saveAdditional(ValueOutput outputTag) {
