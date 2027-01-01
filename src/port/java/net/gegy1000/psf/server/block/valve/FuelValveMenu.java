@@ -235,7 +235,7 @@ public final class FuelValveMenu extends AbstractContainerMenu {
 
         private FuelContainerSlot(net.minecraft.world.Container container, int index,
                                   int x, int y, net.minecraft.world.level.material.Fluid expectedFluid) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.INPUT);
             this.expectedFluid = expectedFluid;
         }
 
