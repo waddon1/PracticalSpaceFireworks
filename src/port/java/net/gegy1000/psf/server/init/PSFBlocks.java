@@ -35,15 +35,15 @@ public final class PSFBlocks {
                     .strength(2.0F, 6.0F))
     );
 
-    public static final DeferredBlock<Block> THRUSTER_SIMPLE = registerModule("thruster_simple");
-    public static final DeferredBlock<Block> BATTERY_SIMPLE = registerModule("battery_simple");
-    public static final DeferredBlock<Block> SOLAR_PANEL_SMALL = registerModule("solar_panel_small");
+    public static final DeferredBlock<Block> THRUSTER_SIMPLE = registerModule("thruster_simple", false);
+    public static final DeferredBlock<Block> BATTERY_SIMPLE = registerModule("battery_simple", true);
+    public static final DeferredBlock<Block> SOLAR_PANEL_SMALL = registerModule("solar_panel_small", true);
 
-    private static DeferredBlock<Block> registerModule(String name) {
+    private static DeferredBlock<Block> registerModule(String name, boolean allowUpwardMounting) {
         return BLOCKS.register(name, id -> new BlockModule(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
                 .mapColor(MapColor.METAL)
-                .strength(2.0F, 6.0F)));
+                .strength(2.0F, 6.0F), allowUpwardMounting));
     }
 
     public static void register(IEventBus modEventBus) {
