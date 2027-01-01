@@ -95,7 +95,7 @@ public final class TerrainScanData {
             if (chunk.getIntOr("chunk_x", Integer.MIN_VALUE) != relativeChunkX
                     || chunk.getIntOr("chunk_z", Integer.MIN_VALUE) != relativeChunkZ) continue;
 
-            byte[] colors = chunk.getByteArray("block_data");
+            byte[] colors = chunk.getByteArray("block_data").orElse(new byte[0]);
             int height = maxY - minY;
             if (colors.length != 256 * height) return null;
             int index = ((worldX & 15) * 16 + (worldZ & 15)) * height + (y - minY);
