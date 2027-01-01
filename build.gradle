@@ -69,6 +69,16 @@ tasks.named('jar', Jar).configure {
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    // The migrated registries use the full mod id, while the inherited 1.12
+    // assets are stored under the historical `psf` namespace. Mirror the
+    // complete asset pack into the registered namespace and rewrite resource
+    // references so blockstates, models, item definitions and textures resolve.
+    from('src/main/resources/assets/psf') {
+        into 'assets/practicalspacefireworks'
+        filesMatching('**/*.json') {
+            filter { line -> line.replace('psf:', 'practicalspacefireworks:') }
+        }
+    }
     def replaceProperties = [
         mod_version: mod_version,
         mod_name: mod_name
