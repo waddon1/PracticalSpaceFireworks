@@ -119,6 +119,10 @@ public final class AirCompressorBlockEntity extends BlockEntity {
         }
     }
 
+    public int inputAmount() { return input.getAmountAsInt(0); }
+    public int outputAmount() { return output.getAmountAsInt(0); }
+    public boolean isActive() { return mode == Mode.COMPRESSING; }
+
     public ResourceHandler<FluidResource> fluidHandler(Direction side) {
         if (side == null) return input;
         Direction facing = getBlockState().getValue(BlockAirCompressor.FACING);
