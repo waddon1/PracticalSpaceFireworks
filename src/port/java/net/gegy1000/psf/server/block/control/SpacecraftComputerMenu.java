@@ -38,7 +38,6 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
         detectorRange = 0;
         detectorEnabled = 0;
         hasCustomDetector = 0;
-        selectedDetectorIndex = 0;
         List<OrbitingSpacecraftData.EntityDetectorInfo> detectors = data.customEntityDetectors(level, craft.id());
         customDetectorCount = detectors.size();
         if (detectors.isEmpty()) return;
