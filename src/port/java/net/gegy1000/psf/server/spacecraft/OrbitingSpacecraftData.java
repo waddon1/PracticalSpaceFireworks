@@ -219,6 +219,16 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         @Override
+        public int getOriginChunkX() {
+            return scanData.getIntOr("origin_chunk_x", 0);
+        }
+
+        @Override
+        public int getOriginChunkZ() {
+            return scanData.getIntOr("origin_chunk_z", 0);
+        }
+
+        @Override
         public int getMinHeight() {
             return minHeight;
         }
