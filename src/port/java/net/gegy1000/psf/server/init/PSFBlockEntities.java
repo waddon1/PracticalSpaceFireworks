@@ -23,6 +23,7 @@ public final class PSFBlockEntities {
             BLOCK_ENTITY_TYPES.register("module", () ->
                     new BlockEntityType<>(ModuleBlockEntity::new,
                             PSFBlocks.STRUT_CUBE.get(),
+                            PSFBlocks.FUEL_TANK.get(),
                             PSFBlocks.THRUSTER_SIMPLE.get(),
                             PSFBlocks.BATTERY_SIMPLE.get(),
                             PSFBlocks.SOLAR_PANEL_SMALL.get()));
