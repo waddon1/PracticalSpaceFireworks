@@ -1,10 +1,13 @@
 package net.gegy1000.psf.server.block.module;
 
+import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -42,7 +45,6 @@ public final class BlockLaser extends BlockModule {
                 BlockPos candidateSupport = master.relative(candidate.getOpposite());
                 if (isStructuralSupport(context.getLevel().getBlockState(candidateSupport))) {
                     facing = candidate;
-                    supportPos = candidateSupport;
                     found = true;
                     break;
                 }
@@ -62,17 +64,7 @@ public final class BlockLaser extends BlockModule {
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
         Direction facing = state.getValue(FACING);
         if (!state.getValue(DUMMY)) {
-            if (!isStructuralSupport(level.getBlockState(position.relative(facing.getOpposite())))) {
-                return false;
-            }
-            for (int distance = 1; distance < HEIGHT; distance++) {
-                if (!level.getBlockState(position.relative(facing, distance)).canBeReplaced()) {
-                    BlockState dummy = level.getBlockState(position.relative(facing, distance));
-                    if (!dummy.is(this) || !dummy.getValue(DUMMY)
-                            || dummy.getValue(FACING) != facing) return false;
-                }
-            }
-            return true;
+            return isStructuralSupport(level.getBlockState(position.relative(facing.getOpposite())));
         }
 
         for (int distance = 1; distance < HEIGHT; distance++) {
@@ -101,43 +93,56 @@ public final class BlockLaser extends BlockModule {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos position,
-                            BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide()) {
-            Direction facing = state.getValue(FACING);
-            BlockPos master = position;
-            if (state.getValue(DUMMY)) {
-                master = null;
-                for (int distance = 1; distance < HEIGHT; distance++) {
-                    BlockPos candidate = position.relative(facing.getOpposite(), distance);
-                    BlockState candidateState = level.getBlockState(candidate);
-                    if (candidateState.is(this) && !candidateState.getValue(DUMMY)
-                            && candidateState.getValue(FACING) == facing
-                            && position.equals(candidate.relative(facing, distance))) {
-                        master = candidate;
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? null
+                : createTickerHelper(type, PSFBlockEntities.MODULE.get(), BlockLaser::serverTick);
+    }
+
+    /**
+     * The modern block API no longer exposes the legacy onRemove hook.
+     * Validate the whole multiblock from its block entities instead, removing
+     * orphaned pieces after any part is broken or replaced.
+     */
+    private static void serverTick(Level level, BlockPos position, BlockState state,
+                                   ModuleBlockEntity blockEntity) {
+        Direction facing = state.getValue(FACING);
+        if (!state.getValue(DUMMY)) {
+            for (int distance = 1; distance < HEIGHT; distance++) {
+                BlockState dummy = level.getBlockState(position.relative(facing, distance));
+                if (!dummy.is(PSFBlockEntities.MODULE.get().getBlock())
+                        || !dummy.is(state.getBlock())
+                        || !dummy.getValue(DUMMY)
+                        || dummy.getValue(FACING) != facing) {
+                    level.removeBlock(position, false);
+                    return;
+                }
+            }
+            return;
+        }
+
+        boolean hasMaster = false;
+        for (int distance = 1; distance < HEIGHT; distance++) {
+            BlockPos masterPos = position.relative(facing.getOpposite(), distance);
+            BlockState master = level.getBlockState(masterPos);
+            if (master.is(state.getBlock()) && !master.getValue(DUMMY)
+                    && master.getValue(FACING) == facing
+                    && position.equals(masterPos.relative(facing, distance))) {
+                boolean complete = true;
+                for (int part = 1; part < HEIGHT; part++) {
+                    BlockState sibling = level.getBlockState(masterPos.relative(facing, part));
+                    if (!sibling.is(state.getBlock()) || !sibling.getValue(DUMMY)
+                            || sibling.getValue(FACING) != facing) {
+                        complete = false;
                         break;
                     }
                 }
-            }
-            if (master != null) {
-                for (int distance = 1; distance < HEIGHT; distance++) {
-                    BlockPos dummy = master.relative(facing, distance);
-                    if (!dummy.equals(position)) {
-                        BlockState dummyState = level.getBlockState(dummy);
-                        if (dummyState.is(this) && dummyState.getValue(DUMMY)
-                                && dummyState.getValue(FACING) == facing) {
-                            level.removeBlock(dummy, false);
-                        }
-                    }
-                }
-                if (!master.equals(position)) {
-                    BlockState masterState = level.getBlockState(master);
-                    if (masterState.is(this) && !masterState.getValue(DUMMY)) {
-                        level.removeBlock(master, false);
-                    }
-                }
+                hasMaster = complete;
+                break;
             }
         }
-        super.onRemove(state, level, position, newState, movedByPiston);
+        if (!hasMaster) {
+            level.removeBlock(position, false);
+        }
     }
 }
