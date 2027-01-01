@@ -3,6 +3,7 @@ package net.gegy1000.psf.client.render.laser;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,16 +20,16 @@ public final class LaserBeamClientState {
         if (payload.state() == SpaceLaserRuntime.BeamState.COMPLETE) {
             BeamVisual previous = BEAMS.get(key);
             if (previous != null) {
-                BEAMS.put(key, new BeamVisual(previous.target(), payload.state(), 0));
+                BEAMS.put(key, new BeamVisual(previous.emitterPosition(), previous.target(), payload.state(), 0));
             }
             return;
         }
-        BEAMS.put(key, new BeamVisual(payload.target(), payload.state(), 0));
+        BEAMS.put(key, new BeamVisual(payload.emitterPosition(), payload.target(), payload.state(), 0));
     }
 
     public static void tick() {
         BEAMS.replaceAll((key, visual) -> new BeamVisual(
-                visual.target(), visual.state(), visual.age() + 1));
+                visual.emitterPosition(), visual.target(), visual.state(), visual.age() + 1));
         BEAMS.entrySet().removeIf(entry ->
                 entry.getValue().state() == SpaceLaserRuntime.BeamState.COMPLETE
                         && entry.getValue().age() > 20);
@@ -48,7 +49,7 @@ public final class LaserBeamClientState {
         }
     }
 
-    public record BeamVisual(BlockPos target, SpaceLaserRuntime.BeamState state, int age) {
+    public record BeamVisual(Vec3 emitterPosition, BlockPos target, SpaceLaserRuntime.BeamState state, int age) {
         public BeamVisual {
             target = target.immutable();
         }
