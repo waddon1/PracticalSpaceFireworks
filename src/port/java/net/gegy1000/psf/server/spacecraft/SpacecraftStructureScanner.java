@@ -82,6 +82,7 @@ public final class SpacecraftStructureScanner {
                     } else {
                         BlockState adjacentState = level.getBlockState(adjacent);
                         if (isComponent(adjacentState)
+                                && canConnect(adjacentState, direction.getOpposite())
                                 && !adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                                 && !isOwnedByAnotherController(level, adjacent, controllerPosition)
                                 && !visited.contains(adjacent)) {
@@ -107,6 +108,7 @@ public final class SpacecraftStructureScanner {
                 }
                 BlockState adjacentState = level.getBlockState(adjacent);
                 if (!isComponent(adjacentState)
+                        || !canConnect(adjacentState, direction.getOpposite())
                         || adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                         || isOwnedByAnotherController(level, adjacent, controllerPosition)) {
                     continue;
@@ -139,10 +141,15 @@ public final class SpacecraftStructureScanner {
                 && module.isOwnedByOtherController(controllerPosition);
     }
 
+    /**
+     * Returns whether a component exposes a connection on the face pointing
+     * toward {@code direction}. A directional module's FACING property points
+     * away from its support, so its valid connection face is the opposite face.
+     */
     private static boolean canConnect(BlockState state, Direction direction) {
         return !(state.getBlock() instanceof BlockModule module)
                 || !module.isDirectional()
-                || state.getValue(BlockModule.FACING) == direction;
+                || state.getValue(BlockModule.FACING) == direction.getOpposite();
     }
 
     private static boolean isComponent(BlockState state) {
