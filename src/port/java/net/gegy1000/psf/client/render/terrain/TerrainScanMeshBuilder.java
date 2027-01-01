@@ -166,6 +166,8 @@ public final class TerrainScanMeshBuilder {
         }
         @Override public float[] positionsAndNormals() { return positionsAndNormals.clone(); }
         @Override public int[] colors() { return colors.clone(); }
+        float[] rawPositionsAndNormals() { return positionsAndNormals; }
+        int[] rawColors() { return colors; }
         public int vertexCount() { return colors.length; }
     }
 
