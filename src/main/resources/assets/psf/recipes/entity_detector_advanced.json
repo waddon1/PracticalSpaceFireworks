@@ -6,11 +6,11 @@
     "PPP"
   ],
   "key": {
-    "R": { "item": "#REDSTONE" },
-    "G": { "item": "#GOLD_INGOT" },
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "minecraft:gold_ingot" },
     "S": { "item": "psf:entity_detector_simple" },
-    "E": { "item": "#ENDER_EYE" },
-    "P": { "item": "#IRON_PLATE" }
+    "E": { "item": "minecraft:ender_eye" },
+    "P": { "item": "minecraft:heavy_weighted_pressure_plate" }
   },
   "result": {
     "item": "psf:entity_detector_advanced"
