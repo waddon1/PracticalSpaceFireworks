@@ -204,7 +204,12 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         @Override
-        public MapColor getMapColor(int worldX, int y, int worldZ) {
+        public MapColor getMapColor(int x, int y, int z) {
+            return TerrainScanData.getMapColorRelative(scanData, x, y, z);
+        }
+
+        /** Looks up a sample using absolute world coordinates. */
+        public MapColor getMapColorAtWorld(int worldX, int y, int worldZ) {
             return TerrainScanData.getMapColor(scanData, worldX, y, worldZ);
         }
 
