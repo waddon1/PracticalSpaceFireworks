@@ -155,6 +155,61 @@ public final class SpacecraftPower {
         return new SnapshotGeneration(snapshot.withBlockEntityData(changedBlockEntities), accepted);
     }
 
+    /**
+     * Withdraws up to the requested amount from the saved batteries of a
+     * detached spacecraft. Battery updates are committed atomically and
+     * returned as a new immutable snapshot.
+     */
+    public static SnapshotEnergy extractFromBatteries(SpacecraftSnapshot snapshot,
+                                                       HolderLookup.Provider registries,
+                                                       int requested) {
+        if (snapshot == null || registries == null || requested < 0) {
+            throw new IllegalArgumentException("Snapshot, registries and non-negative energy request are required");
+        }
+        if (requested == 0) return new SnapshotEnergy(snapshot, 0);
+
+        List<DetachedModule> modules = new java.util.ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.BATTERY_SIMPLE.get()) || part.blockEntityData() == null) {
+                continue;
+            }
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), part.blockEntityData(), registries);
+            if (blockEntity instanceof ModuleBlockEntity module && module.isBattery()) {
+                modules.add(new DetachedModule(part.relativePosition(), module));
+            }
+        }
+
+        int remaining = requested;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (DetachedModule detached : modules) {
+                var battery = detached.module().energyHandler();
+                if (battery == null) continue;
+                remaining -= battery.extract(remaining, transaction);
+                if (remaining <= 0) break;
+            }
+            transaction.commit();
+        }
+
+        int extracted = requested - remaining;
+        if (extracted <= 0) return new SnapshotEnergy(snapshot, 0);
+
+        Map<BlockPos, CompoundTag> updates = new HashMap<>();
+        for (DetachedModule detached : modules) {
+            updates.put(detached.relativePosition(),
+                    detached.module().saveWithFullMetadata(registries));
+        }
+        return new SnapshotEnergy(snapshot.withBlockEntityData(updates), extracted);
+    }
+
+    public record SnapshotEnergy(SpacecraftSnapshot snapshot, int energyExtracted) {
+        public SnapshotEnergy {
+            if (snapshot == null || energyExtracted < 0) {
+                throw new IllegalArgumentException("Invalid spacecraft energy extraction result");
+            }
+        }
+    }
+
     private record DetachedModule(BlockPos relativePosition, ModuleBlockEntity module) {}
 
     public record SnapshotGeneration(SpacecraftSnapshot snapshot, int energyAccepted) {
