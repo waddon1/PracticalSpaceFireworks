@@ -1,7 +1,11 @@
 package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.gegy1000.psf.server.item.ItemFuelValve;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -24,8 +28,9 @@ public final class PSFItems {
             "fuel_tank", PSFBlocks.FUEL_TANK
     );
 
-    public static final DeferredItem<BlockItem> FUEL_VALVE = ITEMS.registerSimpleBlockItem(
-            "fuel_valve", PSFBlocks.FUEL_VALVE
+    public static final DeferredItem<ItemFuelValve> FUEL_VALVE = ITEMS.register(
+            "fuel_valve", id -> new ItemFuelValve(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
     );
 
     public static final DeferredItem<BlockItem> THRUSTER_SIMPLE = ITEMS.registerSimpleBlockItem(
