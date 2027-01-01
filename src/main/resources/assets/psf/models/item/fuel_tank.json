@@ -2,6 +2,7 @@
   "__comment": "Copyright © InsomniaKitten 2018",
   "parent": "minecraft:block/block",
   "textures": {
+    "particle": "psf:blocks/fuel_tank_side_both",
     "cap": "psf:blocks/fuel_tank_cap",
     "side": "psf:blocks/fuel_tank_side_both"
   },
