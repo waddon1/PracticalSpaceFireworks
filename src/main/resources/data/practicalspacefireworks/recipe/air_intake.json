@@ -9,7 +9,7 @@
     "I": "#c:ingots/iron",
     "R": "minecraft:redstone",
     "F": "minecraft:paper",
-    "P": "#c:plates/iron",
+    "P": "minecraft:heavy_weighted_pressure_plate",
     "T": "minecraft:redstone_torch"
   },
   "result": {
