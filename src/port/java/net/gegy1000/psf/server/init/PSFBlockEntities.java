@@ -2,6 +2,7 @@ package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
+import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +18,13 @@ public final class PSFBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControllerBlockEntity>> CONTROLLER =
             BLOCK_ENTITY_TYPES.register("controller", () ->
                     new BlockEntityType<>(ControllerBlockEntity::new, PSFBlocks.CONTROLLER_SIMPLE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ModuleBlockEntity>> MODULE =
+            BLOCK_ENTITY_TYPES.register("module", () ->
+                    new BlockEntityType<>(ModuleBlockEntity::new,
+                            PSFBlocks.THRUSTER_SIMPLE.get(),
+                            PSFBlocks.BATTERY_SIMPLE.get(),
+                            PSFBlocks.SOLAR_PANEL_SMALL.get()));
 
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITY_TYPES.register(modEventBus);
