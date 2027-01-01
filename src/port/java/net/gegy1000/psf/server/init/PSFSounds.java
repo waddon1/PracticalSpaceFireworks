@@ -15,6 +15,13 @@ public final class PSFSounds {
             SOUNDS.register("laser.fire", () -> SoundEvent.createVariableRangeEvent(
                     Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "laser.fire")));
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAYLOAD_SEPARATOR_CONNECT =
+            SOUNDS.register("payload_separator.connect", () -> SoundEvent.createVariableRangeEvent(
+                    Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "payload_separator.connect")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAYLOAD_SEPARATOR_DISCONNECT =
+            SOUNDS.register("payload_separator.disconnect", () -> SoundEvent.createVariableRangeEvent(
+                    Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "payload_separator.disconnect")));
+
     private PSFSounds() {}
 
     public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
