@@ -92,11 +92,6 @@ tasks.named('processResources', ProcessResources).configure {
                     .replace('"model": "practicalspacefireworks:', '"model": "practicalspacefireworks:block/')
             }
         }
-        filesMatching('**/*.mtl') {
-            filter { line ->
-                line.replace('psf:blocks/', '#texture0')
-            }
-        }
     }
     // Minecraft 1.13+ uses singular texture directories. The inherited 1.12
     // assets use textures/blocks and textures/items, so relocate them in the
