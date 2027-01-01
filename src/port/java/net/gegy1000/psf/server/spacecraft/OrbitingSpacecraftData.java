@@ -186,6 +186,63 @@ public final class OrbitingSpacecraftData extends SavedData {
     }
 
     /**
+     * Changes the configured strength of a spacecraft laser. The setting is
+     * persisted immediately and applies to the current or next shot.
+     */
+    public boolean setLaserStrength(ServerLevel level, UUID craftId,
+                                    BlockPos relativeLaserPosition,
+                                    SpaceLaserRuntime.Strength strength) {
+        Objects.requireNonNull(strength, "strength");
+        return updateLaser(level, craftId, relativeLaserPosition, runtime -> runtime.setStrength(strength));
+    }
+
+    /**
+     * Cancels a pending or firing shot, clearing its charge and delay.
+     * Returns false when the craft or laser master cannot be found.
+     */
+    public boolean cancelLaser(ServerLevel level, UUID craftId, BlockPos relativeLaserPosition) {
+        return updateLaser(level, craftId, relativeLaserPosition, SpaceLaserRuntime::cancel);
+    }
+
+    private boolean updateLaser(ServerLevel level, UUID craftId, BlockPos relativeLaserPosition,
+                                java.util.function.Consumer<SpaceLaserRuntime> update) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(craftId, "craftId");
+        Objects.requireNonNull(relativeLaserPosition, "relativeLaserPosition");
+        Objects.requireNonNull(update, "update");
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return false;
+
+        final SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error("Cannot update laser on malformed spacecraft {}", record.id(), exception);
+            return false;
+        }
+
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.relativePosition().equals(relativeLaserPosition)
+                    || !part.state().is(PSFBlocks.LASER.get())
+                    || part.state().getValue(BlockLaser.DUMMY)
+                    || part.blockEntityData() == null) continue;
+
+            CompoundTag data = part.blockEntityData();
+            CompoundTag runtimeTag = data.getCompound("psf_laser")
+                    .map(CompoundTag::copy).orElseGet(CompoundTag::new);
+            SpaceLaserRuntime runtime = SpaceLaserRuntime.load(runtimeTag);
+            update.accept(runtime);
+            data.put("psf_laser", runtime.save());
+            SpacecraftSnapshot updated = snapshot.withBlockEntityData(Map.of(part.relativePosition(), data));
+            crafts.put(record.id(), record.withSnapshot(updated.save()));
+            setDirty();
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Advances detached spacecraft module simulation for this dimension.
      * Solar output is stored in the saved battery block-entity data; the
      * original construction-world blocks are never consulted.
