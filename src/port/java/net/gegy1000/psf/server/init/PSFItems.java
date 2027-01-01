@@ -99,6 +99,9 @@ public final class PSFItems {
     public static final DeferredItem<BlockItem> TERRAIN_SCANNER = ITEMS.registerSimpleBlockItem(
             "terrain_scanner", PSFBlocks.TERRAIN_SCANNER
     );
+    public static final DeferredItem<BlockItem> WEATHER_SCANNER = ITEMS.registerSimpleBlockItem(
+            "weather_scanner", PSFBlocks.WEATHER_SCANNER
+    );
 
     public static final DeferredItem<BlockItem> LASER = ITEMS.registerSimpleBlockItem(
             "laser", PSFBlocks.LASER

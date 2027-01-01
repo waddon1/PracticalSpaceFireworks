@@ -120,6 +120,7 @@ public final class PSFBlocks {
     public static final DeferredBlock<Block> ENTITY_DETECTOR_CUSTOM = registerModule("entity_detector_custom");
     public static final DeferredBlock<Block> ENTITY_MARKER = registerModule("entity_marker");
     public static final DeferredBlock<Block> TERRAIN_SCANNER = registerModule("terrain_scanner");
+    public static final DeferredBlock<Block> WEATHER_SCANNER = registerModule("weather_scanner");
 
     public static final DeferredBlock<Block> LASER = BLOCKS.register(
             "laser", id -> new BlockLaser(BlockBehaviour.Properties.of()

@@ -33,6 +33,7 @@ public final class PSFCreativeTabs {
                         output.accept(PSFItems.ENTITY_DETECTOR_CUSTOM.get());
                         output.accept(PSFItems.ENTITY_MARKER.get());
                         output.accept(PSFItems.TERRAIN_SCANNER.get());
+                        output.accept(PSFItems.WEATHER_SCANNER.get());
                         output.accept(PSFItems.FUEL_TANK.get());
                         output.accept(PSFItems.FUEL_VALVE.get());
                         output.accept(PSFItems.KEROSENE_EXTRACTOR.get());

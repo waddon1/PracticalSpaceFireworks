@@ -218,6 +218,41 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
     }
 
+    /** Returns the latest persisted weather readings for every weather scanner. */
+    public List<WeatherScanInfo> weatherScans(ServerLevel level, UUID craftId) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(craftId, "craftId");
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return List.of();
+        final SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error("Cannot inspect weather scans on spacecraft {}", record.id(), exception);
+            return List.of();
+        }
+        List<WeatherScanInfo> result = new ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.WEATHER_SCANNER.get()) || part.blockEntityData() == null
+                    || !WeatherScanData.hasScan(part.blockEntityData())) continue;
+            CompoundTag scan = WeatherScanData.read(part.blockEntityData());
+            result.add(new WeatherScanInfo(part.relativePosition(),
+                    scan.getIntOr("clear_weather_time", 0),
+                    scan.getIntOr("rain_time", 0),
+                    scan.getIntOr("thunder_time", 0)));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Weather timers captured by a single orbital weather scanner. */
+    public record WeatherScanInfo(BlockPos relativePosition, int clearWeatherTime,
+                                  int rainTime, int thunderTime) {
+        public WeatherScanInfo {
+            relativePosition = Objects.requireNonNull(relativePosition).immutable();
+        }
+    }
+
     /**
      * Returns saved terrain surveys for all scanner modules on a spacecraft.
      * The returned views are detached from the mutable save record.
@@ -617,6 +652,29 @@ public final class OrbitingSpacecraftData extends SavedData {
                     break;
                 }
             }
+        }
+
+        // The original weather scanner captures all three vanilla weather timers
+        // immediately, then every 1,200 ticks. Failed energy extraction preserves
+        // the previous reading and does not partially drain the spacecraft.
+        for (SpacecraftSnapshot.Part part : updated.parts()) {
+            if (!part.state().is(PSFBlocks.WEATHER_SCANNER.get())) continue;
+            CompoundTag blockEntityData = part.blockEntityData();
+            boolean firstScan = !WeatherScanData.hasScan(blockEntityData);
+            long lastScanTick = blockEntityData == null ? Long.MIN_VALUE
+                    : blockEntityData.getLongOr("psf_weather_scan_last_tick", Long.MIN_VALUE);
+            if (!firstScan && gameTime - lastScanTick < 1_200L) continue;
+
+            SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
+                    updated, level.registryAccess(), 288_000);
+            if (energy.energyExtracted() != 288_000) continue;
+
+            CompoundTag scanData = WeatherScanData.capture(level);
+            if (blockEntityData == null) blockEntityData = new CompoundTag();
+            WeatherScanData.write(blockEntityData, scanData);
+            blockEntityData.putLong("psf_weather_scan_last_tick", gameTime);
+            updated = energy.snapshot().withBlockEntityData(
+                    Map.of(part.relativePosition(), blockEntityData));
         }
 
         // The original terrain scanner performs an immediate first survey and
