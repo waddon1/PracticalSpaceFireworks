@@ -14,6 +14,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.Level;
 import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.init.PSFBlocks;
+import net.gegy1000.psf.server.network.LaserBeamPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -344,7 +346,11 @@ public final class OrbitingSpacecraftData extends SavedData {
                 BlockPos target = runtime.target();
                 BlockPos landing = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, target);
                 for (SpaceLaserRuntime.Event event : runtime.tick(energyExtracted, landing, level.getRandom())) {
-                    if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
+                    if (event instanceof SpaceLaserRuntime.BeamEvent beam) {
+                        PacketDistributor.sendToPlayersInDimension(level,
+                                new LaserBeamPayload(UUID.fromString(record.id()),
+                                        part.relativePosition(), beam.target(), beam.state()));
+                    } else if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
                         BlockPos position = explosion.position();
                         level.explode(null, position.getX() + 0.5D, position.getY(),
                                 position.getZ() + 0.5D, explosion.strength(), Level.ExplosionInteraction.TNT);
