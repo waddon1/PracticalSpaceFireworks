@@ -16,6 +16,7 @@ import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
 import net.gegy1000.psf.server.network.CraftPreviewPayload;
+import net.gegy1000.psf.server.network.WeatherScanPayload;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -67,6 +68,8 @@ public final class PSFClientRegistries {
                 (payload, context) -> LaserBeamClientState.accept(payload));
         event.register(TerrainScanPayload.TYPE,
                 (payload, context) -> TerrainScanClientState.accept(payload));
+        event.register(WeatherScanPayload.TYPE,
+                (payload, context) -> WeatherScanClientState.accept(payload));
     }
 
     private static void registerFluidModels(RegisterFluidModelsEvent event) {
