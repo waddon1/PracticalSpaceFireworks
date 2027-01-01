@@ -19,7 +19,7 @@ import java.util.List;
  * pipeline. The server remains authoritative for target and beam lifecycle.
  */
 public final class LaserBeamRenderer {
-    private static final ContextKey<List<BeamVisual>> BEAMS_KEY = new ContextKey<>(
+    private static final ContextKey<RenderFrame> BEAMS_KEY = new ContextKey<>(
             Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "laser_beam_render_state"));
 
     private LaserBeamRenderer() {}
@@ -30,24 +30,24 @@ public final class LaserBeamRenderer {
         List<BeamVisual> visible = LaserBeamClientState.snapshot().values().stream()
                 .filter(beam -> beam.emitterPosition().distanceToSqr(cameraPosition) < 256.0D * 256.0D)
                 .toList();
-        event.getRenderState().setRenderData(BEAMS_KEY, visible);
+        event.getRenderState().setRenderData(BEAMS_KEY, new RenderFrame(cameraPosition, visible));
     }
 
     public static void submit(SubmitCustomGeometryEvent event) {
-        List<BeamVisual> beams = event.getLevelRenderState().getRenderData(BEAMS_KEY);
-        if (beams == null || beams.isEmpty()) {
+        RenderFrame frame = event.getLevelRenderState().getRenderData(BEAMS_KEY);
+        if (frame == null || frame.beams().isEmpty()) {
             return;
         }
 
         PoseStack poseStack = event.getPoseStack();
-        for (BeamVisual beam : beams) {
+        for (BeamVisual beam : frame.beams()) {
             if (beam.state() == net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime.BeamState.COMPLETE) {
                 continue;
             }
             poseStack.pushPose();
             try {
                 event.getSubmitNodeCollector().submitCustomGeometry(
-                        poseStack, RenderTypes.lightning(), (pose, buffer) -> renderBeam(beam, pose, buffer));
+                        poseStack, RenderTypes.lightning(), (pose, buffer) -> renderBeam(beam, frame.cameraPosition(), pose, buffer));
             } finally {
                 poseStack.popPose();
             }
@@ -104,7 +104,7 @@ public final class LaserBeamRenderer {
         }
     }
 
-    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 position,
+    private record RenderFrame(Vec3 cameraPosition, List<BeamVisual> beams) {}\n\n    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 position,
                                float red, float green, float blue, float alpha) {
         buffer.addVertex(pose, (float) position.x, (float) position.y, (float) position.z)
                 .setColor(red, green, blue, alpha);
