@@ -12,6 +12,10 @@ public final class PSFItems {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(PracticalSpaceFireworks.MOD_ID);
 
+    public static final DeferredItem<BlockItem> CONTROLLER_SIMPLE = ITEMS.registerSimpleBlockItem(
+            "controller_simple", PSFBlocks.CONTROLLER_SIMPLE
+    );
+
     public static final DeferredItem<BlockItem> STRUT_CUBE = ITEMS.registerSimpleBlockItem(
             "strut_cube", PSFBlocks.STRUT_CUBE
     );
