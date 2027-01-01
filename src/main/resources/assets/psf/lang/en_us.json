@@ -8,6 +8,12 @@
   "message.practicalspacefireworks.spacecraft_selected": "Selected spacecraft: %s",
   "block.practicalspacefireworks.remote_control_system": "Spacecraft Control Computer",
   "item.practicalspacefireworks.remote_control_system": "Spacecraft Control Computer",
+  "item.practicalspacefireworks.spacecraft_remote": "Spacecraft Remote",
+  "gui.practicalspacefireworks.bind_remote": "Bind Remote",
+  "message.practicalspacefireworks.remote_unbound": "This remote is not bound to a spacecraft. Select a spacecraft at a control computer and bind it.",
+  "message.practicalspacefireworks.remote_unavailable": "The bound spacecraft is no longer available.",
+  "message.practicalspacefireworks.remote_bound": "Remote bound to %s.",
+  "message.practicalspacefireworks.remote_missing": "You need a Spacecraft Remote in your inventory to bind it."
   "fluid.psf.kerosene": "Kerosene",
   "fluid.psf.liquid_oxygen": "Liquid Oxygen",
   "message.psf.fuel_valve.no_controller": "Fuel valve is not connected to a spacecraft controller.",
