@@ -5,6 +5,8 @@ import net.gegy1000.psf.server.init.PSFBlocks;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.init.PSFItems;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
@@ -18,6 +20,15 @@ public final class PracticalSpaceFireworks {
         PSFBlocks.register(modEventBus);
         PSFBlockEntities.register(modEventBus);
         PSFItems.register(modEventBus);
+        modEventBus.addListener(this::registerCapabilities);
         LOGGER.info("Practical Space Fireworks 26.4.1 port initialising");
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                PSFBlockEntities.MODULE.get(),
+                (module, side) -> module.energyHandler()
+        );
     }
 }
