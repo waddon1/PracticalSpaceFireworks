@@ -8,6 +8,7 @@ import net.gegy1000.psf.server.block.module.BlockLargeSolarPanel;
 import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.block.module.BlockFuelTank;
 import net.gegy1000.psf.server.block.module.BlockFuelValve;
+import net.gegy1000.psf.server.block.module.BlockPayloadSeparator;
 import net.gegy1000.psf.server.block.production.BlockKeroseneExtractor;
 import net.gegy1000.psf.server.block.production.BlockAirIntake;
 import net.gegy1000.psf.server.block.production.BlockAirCompressor;
@@ -103,6 +104,10 @@ public final class PSFBlocks {
             "solar_panel_large", id -> new BlockLargeSolarPanel(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL).strength(2.0F, 6.0F)));
+    public static final DeferredBlock<Block> PAYLOAD_SEPARATOR = BLOCKS.register(
+            "payload_separator", id -> new BlockPayloadSeparator(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(3.0F, 6.0F)));
     public static final DeferredBlock<Block> LASER = BLOCKS.register(
             "laser", id -> new BlockLaser(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
