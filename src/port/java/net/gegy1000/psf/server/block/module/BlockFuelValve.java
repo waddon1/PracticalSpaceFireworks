@@ -3,21 +3,11 @@ package net.gegy1000.psf.server.block.module;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * Structural spacecraft fuel manifold. It aggregates propellant stored in
- * connected fuel tanks through its owning controller.
+ * Fuel manifold using the original tank's multipart casing. The controller
+ * aggregates connected tank contents for this module's propulsion consumers.
  */
-public final class BlockFuelValve extends BlockModule {
+public final class BlockFuelValve extends BlockFuelTank {
     public BlockFuelValve(BlockBehaviour.Properties properties) {
-        super(properties, true);
-    }
-
-    @Override
-    public boolean isDirectional() {
-        return false;
-    }
-
-    @Override
-    public boolean isStructuralModule() {
-        return true;
+        super(properties);
     }
 }
