@@ -26,6 +26,10 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     private String moduleId;
 
+    // Runtime-only ownership. Rebuilt from each controller's structure scan;
+    // deliberately not persisted so a crash cannot leave modules orphaned.
+    private BlockPos ownerController;
+
     private final SimpleEnergyHandler batteryStorage = new SimpleEnergyHandler(SIMPLE_BATTERY_CAPACITY, SIMPLE_BATTERY_CAPACITY,
             SIMPLE_BATTERY_CAPACITY, SIMPLE_BATTERY_CAPACITY) {
         @Override
@@ -41,6 +45,28 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     public String moduleId() {
         return moduleId;
+    }
+
+    public boolean isOwnedByOtherController(BlockPos controllerPosition) {
+        return ownerController != null && !ownerController.equals(controllerPosition);
+    }
+
+    public boolean claimController(BlockPos controllerPosition) {
+        if (isOwnedByOtherController(controllerPosition)) {
+            return false;
+        }
+        ownerController = controllerPosition.immutable();
+        return true;
+    }
+
+    public void releaseController(BlockPos controllerPosition) {
+        if (ownerController != null && ownerController.equals(controllerPosition)) {
+            ownerController = null;
+        }
+    }
+
+    public BlockPos ownerController() {
+        return ownerController;
     }
 
     public EnergyHandler energyHandler() {
