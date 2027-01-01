@@ -1,9 +1,15 @@
 package net.gegy1000.psf.server.block.controller;
 
 import net.gegy1000.psf.server.init.PSFBlockEntities;
+import net.gegy1000.psf.server.spacecraft.SpacecraftLaunchService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,6 +44,23 @@ public final class BlockController extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level,
+                                                BlockPos position, Player player,
+                                                BlockHitResult hitResult) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.PASS;
+        }
+
+        SpacecraftLaunchService.LaunchResult result =
+                SpacecraftLaunchService.launch(serverLevel, position);
+        player.displayClientMessage(Component.literal(result.message()), true);
+        return result.launched() ? InteractionResult.CONSUME : InteractionResult.FAIL;
     }
 
     @Override
