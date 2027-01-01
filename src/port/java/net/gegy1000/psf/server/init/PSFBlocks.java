@@ -114,6 +114,11 @@ public final class PSFBlocks {
             "payload_separator", id -> new BlockPayloadSeparator(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL).strength(3.0F, 6.0F)));
+
+    public static final DeferredBlock<Block> ENTITY_DETECTOR_SIMPLE = registerModule("entity_detector_simple");
+    public static final DeferredBlock<Block> ENTITY_MARKER = registerModule("entity_marker");
+    public static final DeferredBlock<Block> TERRAIN_SCANNER = registerModule("terrain_scanner");
+
     public static final DeferredBlock<Block> LASER = BLOCKS.register(
             "laser", id -> new BlockLaser(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
