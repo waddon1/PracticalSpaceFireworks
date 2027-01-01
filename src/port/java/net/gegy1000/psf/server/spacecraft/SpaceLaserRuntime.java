@@ -97,9 +97,6 @@ public final class SpaceLaserRuntime {
 
     public void setStrength(Strength strength) {
         this.strength = Objects.requireNonNull(strength);
-        if (storedCharge > strength.requiredEnergy()) {
-            storedCharge = strength.requiredEnergy();
-        }
     }
 
     public BlockPos target() {
@@ -121,7 +118,7 @@ public final class SpaceLaserRuntime {
     /** Maximum energy the orbital owner should attempt to extract this tick. */
     public int energyNeededThisTick() {
         return target == null || storedCharge >= strength.requiredEnergy()
-                ? 0 : Math.min(ENERGY_PER_TICK, strength.requiredEnergy() - storedCharge);
+                ? 0 : ENERGY_PER_TICK;
     }
 
     /**
