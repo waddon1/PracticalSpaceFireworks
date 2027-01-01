@@ -159,7 +159,7 @@ public final class OrbitingSpacecraftData extends SavedData {
      * original solar-panel response curve, including its quarter-day offset.
      */
     private static double celestialAngle(ServerLevel level) {
-        long dayTime = Math.floorMod(level.getLevelData().getDayTime(), 24_000L);
+        long dayTime = Math.floorMod(level.getDefaultClockTime(), 24_000L);
         double angle = dayTime / 24_000.0D - 0.25D;
         if (angle < 0.0D) angle += 1.0D;
         if (angle > 1.0D) angle -= 1.0D;
