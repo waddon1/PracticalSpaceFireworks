@@ -1,6 +1,7 @@
 package net.gegy1000.psf.server.block.production;
 
 import net.gegy1000.psf.server.init.PSFBlockEntities;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -44,6 +45,17 @@ public final class BlockAirSeparator extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         builder.add(FACING, PART);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,
+                                          BlockState state, Level level, BlockPos position,
+                                          Player player, net.minecraft.world.InteractionHand hand,
+                                          BlockHitResult hit) {
+        if (FluidUtil.interactWithFluidHandler(player, hand, level, position, hit.getDirection(), null)) {
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
