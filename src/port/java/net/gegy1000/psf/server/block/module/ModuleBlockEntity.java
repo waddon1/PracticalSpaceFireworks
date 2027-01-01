@@ -1,22 +1,36 @@
 package net.gegy1000.psf.server.block.module;
 
-import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /**
- * Shared persisted identity for legacy PSF modules. Per-module configuration
- * and runtime capabilities are ported in later module-specific steps.
+ * Shared persisted identity for the first migrated PSF modules.
+ *
+ * <p>The simple battery retains its original 125,000-unit capacity and
+ * exposes NeoForge's transactional energy capability. Other modules do not
+ * expose energy storage through this block entity.</p>
  */
 public final class ModuleBlockEntity extends BlockEntity {
+    private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
+    private static final int SIMPLE_BATTERY_CAPACITY = 125_000;
+
     private String moduleId;
 
+    private final SimpleEnergyHandler batteryStorage = new SimpleEnergyHandler(SIMPLE_BATTERY_CAPACITY) {
+        @Override
+        protected void onEnergyChanged(int previousAmount) {
+            setChanged();
+        }
+    };
+
     public ModuleBlockEntity(BlockPos position, BlockState state) {
-        super(PSFBlockEntities.MODULE.get(), position, state);
+        super(net.gegy1000.psf.server.init.PSFBlockEntities.MODULE.get(), position, state);
         this.moduleId = blockId(state);
     }
 
@@ -24,16 +38,26 @@ public final class ModuleBlockEntity extends BlockEntity {
         return moduleId;
     }
 
+    public EnergyHandler energyHandler() {
+        return BATTERY_MODULE_ID.equals(moduleId) ? batteryStorage : null;
+    }
+
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putString("module_id", moduleId);
+        if (BATTERY_MODULE_ID.equals(moduleId)) {
+            batteryStorage.serialize(output);
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.moduleId = input.getStringOr("module_id", blockId(getBlockState()));
+        if (BATTERY_MODULE_ID.equals(moduleId)) {
+            batteryStorage.deserialize(input);
+        }
     }
 
     private static String blockId(BlockState state) {
