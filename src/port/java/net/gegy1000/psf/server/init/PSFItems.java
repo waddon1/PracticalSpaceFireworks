@@ -87,6 +87,12 @@ public final class PSFItems {
     public static final DeferredItem<BlockItem> ENTITY_DETECTOR_SIMPLE = ITEMS.registerSimpleBlockItem(
             "entity_detector_simple", PSFBlocks.ENTITY_DETECTOR_SIMPLE
     );
+    public static final DeferredItem<BlockItem> ENTITY_DETECTOR_ADVANCED = ITEMS.registerSimpleBlockItem(
+            "entity_detector_advanced", PSFBlocks.ENTITY_DETECTOR_ADVANCED
+    );
+    public static final DeferredItem<BlockItem> ENTITY_DETECTOR_CUSTOM = ITEMS.registerSimpleBlockItem(
+            "entity_detector_custom", PSFBlocks.ENTITY_DETECTOR_CUSTOM
+    );
     public static final DeferredItem<BlockItem> ENTITY_MARKER = ITEMS.registerSimpleBlockItem(
             "entity_marker", PSFBlocks.ENTITY_MARKER
     );
