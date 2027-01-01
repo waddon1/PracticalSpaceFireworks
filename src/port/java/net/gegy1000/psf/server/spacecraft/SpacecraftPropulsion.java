@@ -77,7 +77,7 @@ public final class SpacecraftPropulsion {
             return new Result(List.of(), 0.0D, 0);
         }
 
-        public boolean isFlightCapable() {
+        public boolean hasPropulsion() {
             return !thrusters.isEmpty() && totalThrust > 0.0D && totalFuelDrain > 0;
         }
 
