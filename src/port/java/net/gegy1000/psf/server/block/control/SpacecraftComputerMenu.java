@@ -1,0 +1,65 @@
+package net.gegy1000.psf.server.block.control;
+
+import net.gegy1000.psf.server.init.PSFMenuTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Shared control-terminal menu; the list is snapshotted by the logical server. */
+public final class SpacecraftComputerMenu extends AbstractContainerMenu {
+    private final List<CraftEntry> crafts;
+    private int selectedIndex = -1;
+
+    public SpacecraftComputerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
+        super(PSFMenuTypes.SPACECRAFT_COMPUTER.get(), containerId);
+        int count = Math.clamp(buffer.readVarInt(), 0, 256);
+        List<CraftEntry> entries = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            entries.add(new CraftEntry(buffer.readUUID(), buffer.readUtf(128),
+                    buffer.readUtf(256), buffer.readUtf(256), buffer.readVarInt()));
+        }
+        crafts = List.copyOf(entries);
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return selectedIndex + 1; }
+            @Override public void set(int value) { selectedIndex = value - 1; }
+        });
+    }
+
+    public SpacecraftComputerMenu(int containerId, Inventory inventory, List<CraftEntry> crafts) {
+        super(PSFMenuTypes.SPACECRAFT_COMPUTER.get(), containerId);
+        this.crafts = List.copyOf(crafts);
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return selectedIndex + 1; }
+            @Override public void set(int value) { selectedIndex = value - 1; }
+        });
+    }
+
+    public List<CraftEntry> crafts() { return crafts; }
+    public int selectedIndex() { return selectedIndex; }
+
+    @Override
+    public boolean clickMenuButton(Player player, int buttonId) {
+        if (buttonId < 0 || buttonId >= crafts.size()) return false;
+        selectedIndex = buttonId;
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(Component.translatable(
+                    "message.practicalspacefireworks.spacecraft_selected",
+                    crafts.get(buttonId).name()));
+        }
+        return true;
+    }
+
+    @Override public boolean stillValid(Player player) { return true; }
+    @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
+
+    public record CraftEntry(UUID id, String name, String dimension, String dimensionLabel, int componentCount) {}
+}

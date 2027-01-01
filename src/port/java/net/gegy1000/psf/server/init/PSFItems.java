@@ -20,6 +20,10 @@ public final class PSFItems {
             "controller_simple", PSFBlocks.CONTROLLER_SIMPLE
     );
 
+    public static final DeferredItem<BlockItem> REMOTE_CONTROL_SYSTEM = ITEMS.registerSimpleBlockItem(
+            "remote_control_system", PSFBlocks.REMOTE_CONTROL_SYSTEM
+    );
+
     public static final DeferredItem<BlockItem> STRUT_CUBE = ITEMS.registerSimpleBlockItem(
             "strut_cube", PSFBlocks.STRUT_CUBE
     );
