@@ -7,8 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,13 +14,12 @@ import java.util.List;
 /**
  * Server-side owner for a connected spacecraft assembly.
  *
- * <p>Component positions are refreshed once per second. Solar modules then
- * transfer their generated energy into batteries in that cached assembly,
- * once per game tick.</p>
+ * <p>Component positions are refreshed once per second. Solar production is
+ * intentionally deferred until an assembly is an actual orbiting spacecraft;
+ * a placed controller must not generate free energy in the world.</p>
  */
 public final class ControllerBlockEntity extends BlockEntity {
     private static final long RESCAN_INTERVAL_TICKS = 20L;
-    private static final int SMALL_SOLAR_PANEL_OUTPUT = 8;
 
     private List<BlockPos> connectedComponents = List.of();
     private long nextStructureScan = Long.MIN_VALUE;
@@ -43,7 +40,6 @@ public final class ControllerBlockEntity extends BlockEntity {
             controller.nextStructureScan = gameTime + RESCAN_INTERVAL_TICKS;
         }
 
-        controller.transferSolarEnergy(level);
     }
 
     private void refreshStructure(Level level) {
@@ -99,6 +95,7 @@ public final class ControllerBlockEntity extends BlockEntity {
         super.setRemoved();
     }
 
+    /* Solar production is handled by the orbital spacecraft tick, not this block entity. */
     private void transferSolarEnergy(Level level) {
         if (connectedComponents.isEmpty()) {
             return;
