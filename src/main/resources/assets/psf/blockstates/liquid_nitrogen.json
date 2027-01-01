@@ -1,9 +1,3 @@
 {
-  "forge_marker": 1,
-  "variants": {
-    "normal": {
-      "model": "forge:fluid",
-      "custom": { "fluid": "liquid_nitrogen" }
-    }
-  }
+  "variants": {}
 }
