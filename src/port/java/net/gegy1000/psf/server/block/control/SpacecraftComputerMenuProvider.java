@@ -43,8 +43,8 @@ public final class SpacecraftComputerMenuProvider implements MenuProvider, IMenu
         for (ServerLevel level : openedFrom.getServer().getAllLevels()) {
             OrbitingSpacecraftData data = level.getDataStorage().get(OrbitingSpacecraftData.TYPE);
             if (data == null) continue;
-            String dimension = level.dimension().location().toString();
-            String dimensionLabel = level.dimension().location().getPath();
+            String dimension = level.dimension().identifier().toString();
+            String dimensionLabel = level.dimension().identifier().getPath();
             for (OrbitingSpacecraftData.CraftInfo craft : data.crafts()) {
                 if (onlyCraft != null && !onlyCraft.equals(craft.id())) continue;
                 int componentCount = craft.snapshot().getListOrEmpty("parts").size();
