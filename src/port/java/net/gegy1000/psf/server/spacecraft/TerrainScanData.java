@@ -116,6 +116,32 @@ public final class TerrainScanData {
         return null;
     }
 
+    /** Returns a map colour using scan-relative world coordinates, matching the legacy ITerrainScan API. */
+    public static MapColor getMapColorRelative(CompoundTag data, int x, int y, int z) {
+        int minY = data.getIntOr("min_y", 0);
+        int maxY = data.getIntOr("max_y", 0);
+        if (y < minY || y >= maxY) return null;
+
+        int relativeChunkX = x >> 4;
+        int relativeChunkZ = z >> 4;
+        if (Math.abs(relativeChunkX) > SCAN_RANGE || Math.abs(relativeChunkZ) > SCAN_RANGE) return null;
+
+        ListTag chunks = data.getListOrEmpty("chunks");
+        for (int i = 0; i < chunks.size(); i++) {
+            CompoundTag chunk = chunks.getCompoundOrEmpty(i);
+            if (chunk.getIntOr("chunk_x", Integer.MIN_VALUE) != relativeChunkX
+                    || chunk.getIntOr("chunk_z", Integer.MIN_VALUE) != relativeChunkZ) continue;
+
+            byte[] colors = chunk.getByteArray("block_data").orElse(new byte[0]);
+            int height = maxY - minY;
+            if (colors.length != 256 * height) return null;
+            int index = ((x & 15) * 16 + (z & 15)) * height + (y - minY);
+            int packedColor = colors[index] & 0xFF;
+            return packedColor == 0 ? null : MapColor.byId(packedColor >> 2);
+        }
+        return null;
+    }
+
     public static int getMinHeight(CompoundTag data) {
         return data.getIntOr("min_height", 0);
     }
