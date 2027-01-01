@@ -1,6 +1,7 @@
 package net.gegy1000.psf.server.block.valve;
 
 import net.gegy1000.psf.server.block.module.BlockFuelValve;
+import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
@@ -242,10 +243,19 @@ public final class FuelValveMenu extends AbstractContainerMenu {
             return false;
         }
         BlockEntity entity = level.getBlockEntity(valvePosition);
-        return entity instanceof ModuleBlockEntity valve
-                && ModuleBlockEntity.FUEL_VALVE_MODULE_ID.equals(valve.moduleId())
-                && valve.ownerController() != null
-                && level.hasChunkAt(valve.ownerController());
+        if (!(entity instanceof ModuleBlockEntity valve)
+                || !ModuleBlockEntity.FUEL_VALVE_MODULE_ID.equals(valve.moduleId())) {
+            return false;
+        }
+
+        BlockPos controllerPosition = valve.ownerController();
+        if (controllerPosition == null || !level.hasChunkAt(controllerPosition)) {
+            return false;
+        }
+
+        BlockEntity controllerEntity = level.getBlockEntity(controllerPosition);
+        return controllerEntity instanceof ControllerBlockEntity controller
+                && controller.connectedComponents().contains(valvePosition);
     }
 
     private static final class FuelContainerSlot extends Slot {
