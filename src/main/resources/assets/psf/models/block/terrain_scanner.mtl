@@ -4,4 +4,4 @@
 newmtl Material
 
 Kd 1.0 1.0 1.0
-map_Kd psf:blocks/terrain_scanner
+map_Kd #texture0
