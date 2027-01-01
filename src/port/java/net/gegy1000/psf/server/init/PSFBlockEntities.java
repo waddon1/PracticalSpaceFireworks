@@ -22,6 +22,7 @@ public final class PSFBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ModuleBlockEntity>> MODULE =
             BLOCK_ENTITY_TYPES.register("module", () ->
                     new BlockEntityType<>(ModuleBlockEntity::new,
+                            PSFBlocks.STRUT_CUBE.get(),
                             PSFBlocks.THRUSTER_SIMPLE.get(),
                             PSFBlocks.BATTERY_SIMPLE.get(),
                             PSFBlocks.SOLAR_PANEL_SMALL.get()));
