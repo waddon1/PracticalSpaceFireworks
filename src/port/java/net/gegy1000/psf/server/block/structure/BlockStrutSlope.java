@@ -4,6 +4,7 @@ import net.gegy1000.psf.server.block.module.BlockModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -120,7 +121,8 @@ public final class BlockStrutSlope extends BlockModule {
      * behaviour for living entities while leaving creative flight unaffected.
      */
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos position, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos position, Entity entity,
+                                InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (level.isClientSide() || !(entity instanceof LivingEntity living)) {
             return;
         }
