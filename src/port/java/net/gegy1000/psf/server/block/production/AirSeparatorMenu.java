@@ -33,12 +33,7 @@ public final class AirSeparatorMenu extends AbstractContainerMenu {
         this.position = position.immutable();
         addStandardInventorySlots(inventory, 8, 84);
         
-        addSyncedInt(() -> inputAmount, value -> inputAmount = value);
-        addSyncedInt(() -> oxygenAmount, value -> oxygenAmount = value);
-        addSyncedInt(() -> nitrogenAmount, value -> nitrogenAmount = value);
-        addSyncedInt(() -> capacity, value -> capacity = value);
-        addSyncedInt(() -> active, value -> active = value);
-        if (!level.isClientSide()) updateValues();
+            if (!level.isClientSide()) updateValues();
     }
 
     private void updateValues() {
