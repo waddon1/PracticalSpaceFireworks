@@ -164,6 +164,7 @@ public final class SpacecraftStructureScanner {
                 || state.is(PSFBlocks.STRUT_CUBE.get())
                 || state.is(PSFBlocks.FUEL_TANK.get())
                 || state.is(PSFBlocks.FUEL_VALVE.get())
+                || state.is(PSFBlocks.PAYLOAD_SEPARATOR.get())
                 || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
                 || state.is(PSFBlocks.BATTERY_SIMPLE.get())
                 || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get())
