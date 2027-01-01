@@ -88,6 +88,43 @@ public final class SpaceLaserRuntime {
         }
     }
 
+    /** Serialises active targeting and charge progress for the orbital save record. */
+    public net.minecraft.nbt.CompoundTag save() {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("strength", strength.name());
+        tag.putBoolean("active", target != null);
+        if (target != null) {
+            tag.putInt("target_x", target.getX());
+            tag.putInt("target_y", target.getY());
+            tag.putInt("target_z", target.getZ());
+        }
+        tag.putInt("stored_charge", storedCharge);
+        tag.putInt("fire_ticks", fireTicks);
+        return tag;
+    }
+
+    /** Loads persisted laser state, rejecting invalid enum/progress combinations. */
+    public static SpaceLaserRuntime load(net.minecraft.nbt.CompoundTag tag) {
+        Objects.requireNonNull(tag, "tag");
+        Strength strength;
+        try {
+            strength = Strength.valueOf(tag.getStringOr("strength", Strength.NORMAL.name()));
+        } catch (IllegalArgumentException exception) {
+            strength = Strength.NORMAL;
+        }
+        BlockPos target = tag.getBooleanOr("active", false)
+                ? new BlockPos(tag.getIntOr("target_x", 0),
+                        tag.getIntOr("target_y", 0), tag.getIntOr("target_z", 0))
+                : null;
+        int charge = Math.max(0, tag.getIntOr("stored_charge", 0));
+        int fireTicks = Math.max(0, Math.min(FIRE_DELAY_TICKS, tag.getIntOr("fire_ticks", 0)));
+        if (target == null) {
+            charge = 0;
+            fireTicks = 0;
+        }
+        return new SpaceLaserRuntime(strength, target, charge, fireTicks);
+    }
+
     public Strength strength() {
         return strength;
     }
