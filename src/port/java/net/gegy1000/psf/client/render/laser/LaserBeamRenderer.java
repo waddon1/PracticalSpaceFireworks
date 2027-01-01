@@ -41,7 +41,8 @@ public final class LaserBeamRenderer {
 
         PoseStack poseStack = event.getPoseStack();
         for (BeamVisual beam : frame.beams()) {
-            if (beam.state() == net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime.BeamState.COMPLETE) {
+            if (beam.state() == net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime.BeamState.COMPLETE
+                    || beam.state() == net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime.BeamState.IMPACT) {
                 continue;
             }
             poseStack.pushPose();
