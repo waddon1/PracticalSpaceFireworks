@@ -167,15 +167,14 @@ public final class SpaceLaserRuntime {
             events.add(new BeamEvent(target, BeamState.COMPLETE));
         }
         if (spacecraftSurface.distSqr(requestedTarget) <= MAX_TARGET_DISTANCE_SQUARED) {
+            // The legacy module retained accumulated charge and firing delay
+            // when retargeted; only the target and client beam state changed.
             target = requestedTarget.immutable();
-            storedCharge = 0;
-            fireTicks = 0;
             events.add(new BeamEvent(target, BeamState.CHARGING));
-        } else {
-            target = null;
-            storedCharge = 0;
-            fireTicks = 0;
         }
+        // The original implementation left the previous target active when
+        // a replacement target was out of range, despite completing its
+        // previous client beam indicator. Preserve that observable behaviour.
         return List.copyOf(events);
     }
 
