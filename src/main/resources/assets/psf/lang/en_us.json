@@ -11,9 +11,11 @@
   "block.practicalspacefireworks.solar_panel_small": "Small Solar Panel",
   "block.practicalspacefireworks.solar_panel_large": "Large Solar Panel",
   "block.practicalspacefireworks.fuel_tank": "Fuel Tank",
-  "item.practicalspacefireworks.fuel_valve": "Fuel Valve"
-  ,"block.practicalspacefireworks.kerosene": "Kerosene"
-  ,"block.practicalspacefireworks.liquid_oxygen": "Liquid Oxygen"
-  ,"item.practicalspacefireworks.kerosene_bucket": "Kerosene Bucket"
-  ,"item.practicalspacefireworks.liquid_oxygen_bucket": "Liquid Oxygen Bucket"
+  "item.practicalspacefireworks.fuel_valve": "Fuel Valve",
+  "block.practicalspacefireworks.kerosene": "Kerosene",
+  "block.practicalspacefireworks.liquid_oxygen": "Liquid Oxygen",
+  "item.practicalspacefireworks.kerosene_bucket": "Kerosene Bucket",
+  "item.practicalspacefireworks.liquid_oxygen_bucket": "Liquid Oxygen Bucket",
+  "block.practicalspacefireworks.kerosene_extractor": "Kerosene Extractor",
+  "message.psf.kerosene_extractor.insert_fuel": "Insert logs, charcoal or coal to produce kerosene."
 }
