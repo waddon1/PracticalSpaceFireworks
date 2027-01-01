@@ -91,11 +91,8 @@ public final class SpacecraftFlightRuntime {
             throw new IllegalArgumentException("Launch force and acceleration must be finite and non-negative");
         }
 
-        if (stage == Stage.STATIC || stage == Stage.CRASHED) {
-            return snapshot(0.0D, false);
-        }
-        if (stage == Stage.ORBITING) {
-            return snapshot(0.0D, false);
+        if (stage == Stage.STATIC || stage == Stage.CRASHED || stage == Stage.ORBITING) {
+            return snapshot(0.0D, 0.0D, false);
         }
 
         double airResistance = BASE_AIR_RESISTANCE + airResistanceCurve(position.y);
@@ -109,9 +106,9 @@ public final class SpacecraftFlightRuntime {
 
         if (position.y >= ORBIT_ALTITUDE) {
             stage = Stage.ORBITING;
-            return snapshot(appliedForce, true);
+            return snapshot(appliedForce, launchAcceleration, true);
         }
-        return snapshot(appliedForce, false);
+        return snapshot(appliedForce, launchAcceleration, false);
     }
 
     /** Marks a collision with the ground as a terminal crash. */
@@ -119,9 +116,8 @@ public final class SpacecraftFlightRuntime {
         stage = Stage.CRASHED;
     }
 
-    private TickResult snapshot(double force, boolean enteredOrbit) {
-        return new TickResult(stage, position, velocity, force,
-                stage == Stage.LAUNCH ? velocity.y : 0.0D, enteredOrbit);
+    private TickResult snapshot(double force, double acceleration, boolean enteredOrbit) {
+        return new TickResult(stage, position, velocity, force, acceleration, enteredOrbit);
     }
 
     private static double airResistanceCurve(double y) {
