@@ -1,5 +1,7 @@
 package net.gegy1000.psf.client.gui;
 
+import net.gegy1000.psf.client.TerrainScanClientState;
+import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -7,9 +9,13 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Shared directory for the central computer and the bound handheld remote. */
+/** Shared directory and terrain-preview view for the control terminal and remote. */
 public final class SpacecraftComputerScreen extends AbstractContainerScreen<SpacecraftComputerMenu> {
-    private static final int PAGE_SIZE = 8;
+    private static final int PAGE_SIZE = 7;
+    private static final int PREVIEW_X = 150;
+    private static final int PREVIEW_Y = 36;
+    private static final int PREVIEW_WIDTH = 138;
+    private static final int PREVIEW_HEIGHT = 142;
     private int page;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
@@ -35,7 +41,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         int end = Math.min(menu.crafts().size(), start + PAGE_SIZE);
         if (start == end) {
             Button empty = Button.builder(Component.translatable("gui.practicalspacefireworks.no_spacecraft"),
-                    widget -> {}).bounds(leftPos + 14, topPos + 42, 272, 20).build();
+                    widget -> {}).bounds(leftPos + 14, topPos + 42, 126, 20).build();
             empty.active = false;
             addRenderableWidget(empty);
         }
@@ -46,7 +52,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
             String label = craft.name() + "  [" + craft.dimensionLabel() + "]";
             Button button = Button.builder(Component.literal(label),
                     widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, craftIndex))
-                    .bounds(leftPos + 14, topPos + 36 + (index - start) * 18, 272, 16).build();
+                    .bounds(leftPos + 14, topPos + 36 + (index - start) * 19, 126, 17).build();
             addRenderableWidget(button);
         }
 
@@ -79,10 +85,47 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xF0182028);
         graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xF0283540);
         graphics.fill(leftPos + 8, topPos + 32, leftPos + imageWidth - 8, topPos + 33, 0xFF5C879A);
+
+        graphics.fill(leftPos + PREVIEW_X - 1, topPos + PREVIEW_Y - 1,
+                leftPos + PREVIEW_X + PREVIEW_WIDTH + 1,
+                topPos + PREVIEW_Y + PREVIEW_HEIGHT + 1, 0xFF718B96);
+        graphics.fill(leftPos + PREVIEW_X, topPos + PREVIEW_Y,
+                leftPos + PREVIEW_X + PREVIEW_WIDTH,
+                topPos + PREVIEW_Y + PREVIEW_HEIGHT, 0xFF101820);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        // Directory labels are rendered by native buttons.
+        int selected = menu.selectedIndex();
+        if (selected < 0 || selected >= menu.crafts().size()) {
+            graphics.text(font, Component.literal("Select a spacecraft"), PREVIEW_X + 8, PREVIEW_Y + 8,
+                    0xFFB8C7CE, false);
+            return;
+        }
+
+        SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(selected);
+        TerrainScanClientState.Survey survey = TerrainScanClientState.get(craft.id());
+        graphics.text(font, Component.literal(craft.name()), PREVIEW_X + 6, PREVIEW_Y + 5,
+                0xFFFFFFFF, false);
+
+        if (survey == null) {
+            graphics.text(font, Component.literal("Receiving survey..."), PREVIEW_X + 6, PREVIEW_Y + 20,
+                    0xFFB8C7CE, false);
+            return;
+        }
+        if (!survey.hasData() || survey.mesh() == null || survey.mesh().vertexCount() == 0) {
+            graphics.text(font, Component.literal("No terrain survey available"), PREVIEW_X + 6, PREVIEW_Y + 20,
+                    0xFFB8C7CE, false);
+            return;
+        }
+
+        graphics.text(font, Component.literal(survey.chunkCount() + " scanned chunks"),
+                PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
+        float ticks = minecraft.player == null ? 0.0F
+                : minecraft.player.tickCount + graphics.partialTicks();
+        float rotation = (ticks * 0.65F) % 360.0F;
+        graphics.submitPictureInPictureRenderState(TerrainScanPreviewRenderState.create(
+                PREVIEW_X + 3, PREVIEW_Y + 18, PREVIEW_WIDTH - 6, PREVIEW_HEIGHT - 34,
+                survey.mesh(), rotation, graphics.peekScissorStack()));
     }
 }
