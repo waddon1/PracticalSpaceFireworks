@@ -349,7 +349,9 @@ public final class OrbitingSpacecraftData extends SavedData {
                     if (event instanceof SpaceLaserRuntime.BeamEvent beam) {
                         PacketDistributor.sendToPlayersInDimension(level,
                                 new LaserBeamPayload(UUID.fromString(record.id()),
-                                        part.relativePosition(), beam.target(), beam.state()));
+                                        part.relativePosition(),
+                                        new Vec3(record.orbitX(), record.orbitY(), record.orbitZ()),
+                                        beam.target(), beam.state()));
                     } else if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
                         BlockPos position = explosion.position();
                         level.explode(null, position.getX() + 0.5D, position.getY(),
