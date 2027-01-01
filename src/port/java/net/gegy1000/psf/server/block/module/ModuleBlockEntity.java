@@ -17,6 +17,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  * expose energy storage through this block entity.</p>
  */
 public final class ModuleBlockEntity extends BlockEntity {
+    public static final String SOLAR_PANEL_MODULE_ID = "practicalspacefireworks:solar_panel_small";
     private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
     private static final int SIMPLE_BATTERY_CAPACITY = 125_000;
 
