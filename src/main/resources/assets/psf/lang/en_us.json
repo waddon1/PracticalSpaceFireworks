@@ -1,0 +1,6 @@
+{
+  "gui.psf.fuel_valve": "Fuel Valve",
+  "fluid.psf.kerosene": "Kerosene",
+  "fluid.psf.liquid_oxygen": "Liquid Oxygen",
+  "message.psf.fuel_valve.no_controller": "Fuel valve is not connected to a spacecraft controller."
+}
