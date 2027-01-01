@@ -202,6 +202,50 @@ public final class SpacecraftPower {
         return new SnapshotEnergy(snapshot.withBlockEntityData(updates), extracted);
     }
 
+    /**
+     * Atomically extracts an exact amount from detached batteries. If the
+     * craft cannot supply the full request, no battery is drained.
+     */
+    public static SnapshotEnergy extractExactFromBatteries(SpacecraftSnapshot snapshot,
+                                                             HolderLookup.Provider registries,
+                                                             int requested) {
+        if (snapshot == null || registries == null || requested < 0) {
+            throw new IllegalArgumentException("Snapshot, registries and non-negative energy request are required");
+        }
+        if (requested == 0) return new SnapshotEnergy(snapshot, 0);
+
+        List<DetachedModule> modules = new java.util.ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.BATTERY_SIMPLE.get()) || part.blockEntityData() == null) continue;
+            BlockEntity blockEntity = BlockEntity.loadStatic(
+                    part.relativePosition(), part.state(), part.blockEntityData(), registries);
+            if (blockEntity instanceof ModuleBlockEntity module && module.isBattery()) {
+                modules.add(new DetachedModule(part.relativePosition(), module));
+            }
+        }
+
+        int remaining = requested;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (DetachedModule detached : modules) {
+                var battery = detached.module().energyHandler();
+                if (battery == null) continue;
+                remaining -= battery.extract(remaining, transaction);
+                if (remaining <= 0) break;
+            }
+            if (remaining > 0) {
+                return new SnapshotEnergy(snapshot, 0);
+            }
+            transaction.commit();
+        }
+
+        Map<BlockPos, CompoundTag> updates = new HashMap<>();
+        for (DetachedModule detached : modules) {
+            updates.put(detached.relativePosition(),
+                    detached.module().saveWithFullMetadata(registries));
+        }
+        return new SnapshotEnergy(snapshot.withBlockEntityData(updates), requested);
+    }
+
     public record SnapshotEnergy(SpacecraftSnapshot snapshot, int energyExtracted) {
         public SnapshotEnergy {
             if (snapshot == null || energyExtracted < 0) {

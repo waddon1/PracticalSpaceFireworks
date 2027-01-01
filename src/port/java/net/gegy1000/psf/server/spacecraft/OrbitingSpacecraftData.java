@@ -8,6 +8,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -25,6 +30,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Collection;
 import java.util.UUID;
 
 /**
@@ -61,6 +68,9 @@ public final class OrbitingSpacecraftData extends SavedData {
     );
 
     private final Map<String, CraftRecord> crafts = new LinkedHashMap<>();
+    // Live entity references are intentionally represented by UUIDs and kept transiently;
+    // entity lists are rebuilt by the detector after a server restart.
+    private final Map<String, Map<BlockPos, List<UUID>>> detectedEntities = new HashMap<>();
     private final Set<String> malformedCrafts = new HashSet<>();
 
     public OrbitingSpacecraftData() {
@@ -372,6 +382,12 @@ public final class OrbitingSpacecraftData extends SavedData {
             if (!laserUpdates.isEmpty()) {
                 updated = updated.withBlockEntityData(laserUpdates);
             }
+
+            SpacecraftSnapshot moduleUpdated = tickEntityModules(level, record, updated);
+            if (moduleUpdated != updated) {
+                updated = moduleUpdated;
+                changed = true;
+            }
             if (generation.energyAccepted() > 0 || !laserUpdates.isEmpty()) {
                 crafts.put(record.id(), record.withSnapshot(updated.save()));
                 changed = true;
@@ -379,6 +395,71 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         if (changed) setDirty();
+    }
+
+    /**
+     * Runs the original satellite entity detector and marker schedules against
+     * the detached craft snapshot. Detector results are transient UUID lists,
+     * matching the legacy entity-list capability without retaining entities.
+     */
+    private SpacecraftSnapshot tickEntityModules(ServerLevel level, CraftRecord record,
+                                                  SpacecraftSnapshot snapshot) {
+        String craftId = record.id();
+        Map<BlockPos, List<UUID>> craftDetections =
+                detectedEntities.computeIfAbsent(craftId, ignored -> new HashMap<>());
+        long gameTime = level.getGameTime();
+        SpacecraftSnapshot updated = snapshot;
+
+        for (SpacecraftSnapshot.Part part : updated.parts()) {
+            if (!part.state().is(PSFBlocks.ENTITY_DETECTOR_SIMPLE.get())) continue;
+            if (Math.floorMod(gameTime, 200L) != 0L) continue;
+
+            SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
+                    updated, level.registryAccess(), 6_000);
+            if (energy.energyExtracted() != 6_000) {
+                craftDetections.put(part.relativePosition(), List.of());
+                continue;
+            }
+            updated = energy.snapshot();
+
+            int satelliteChunkX = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getX() >> 4;
+            int satelliteChunkZ = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getZ() >> 4;
+            int range = 1; // Original simple detector tier.
+            int minX = (satelliteChunkX - range) * 16;
+            int maxX = (satelliteChunkX + range + 1) * 16;
+            int minZ = (satelliteChunkZ - range) * 16;
+            int maxZ = (satelliteChunkZ + range + 1) * 16;
+            AABB scanArea = new AABB(minX, level.getMinY(), minZ, maxX, level.getMaxY(), maxZ);
+            List<UUID> found = level.getEntitiesOfClass(LivingEntity.class, scanArea,
+                            entity -> !(entity instanceof Player)
+                                    && level.canSeeSky(entity.blockPosition())
+                                    && Math.abs((entity.getBlockX() >> 4) - satelliteChunkX) <= range
+                                    && Math.abs((entity.getBlockZ() >> 4) - satelliteChunkZ) <= range)
+                    .stream().map(LivingEntity::getUUID).toList();
+            craftDetections.put(part.relativePosition(), found);
+        }
+
+        if (Math.floorMod(gameTime, 40L) == 0L) {
+            List<UUID> candidates = craftDetections.values().stream().flatMap(Collection::stream).distinct().toList();
+            for (SpacecraftSnapshot.Part part : updated.parts()) {
+                if (!part.state().is(PSFBlocks.ENTITY_MARKER.get())) continue;
+
+                for (UUID entityId : candidates) {
+                    if (!(level.getEntity(entityId) instanceof LivingEntity living)
+                            || living.isRemoved() || living.hasEffect(MobEffects.GLOWING)) continue;
+
+                    SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
+                            updated, level.registryAccess(), 5_000);
+                    if (energy.energyExtracted() != 5_000) break;
+
+                    updated = energy.snapshot();
+                    living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false));
+                    break; // Original marker marks one entity per module tick.
+                }
+            }
+        }
+
+        return updated;
     }
 
     /** Converts a snapshot-relative module position to its world-space block centre. */
