@@ -20,6 +20,18 @@ public final class PSFItems {
             "strut_cube", PSFBlocks.STRUT_CUBE
     );
 
+    public static final DeferredItem<BlockItem> THRUSTER_SIMPLE = ITEMS.registerSimpleBlockItem(
+            "thruster_simple", PSFBlocks.THRUSTER_SIMPLE
+    );
+
+    public static final DeferredItem<BlockItem> BATTERY_SIMPLE = ITEMS.registerSimpleBlockItem(
+            "battery_simple", PSFBlocks.BATTERY_SIMPLE
+    );
+
+    public static final DeferredItem<BlockItem> SOLAR_PANEL_SMALL = ITEMS.registerSimpleBlockItem(
+            "solar_panel_small", PSFBlocks.SOLAR_PANEL_SMALL
+    );
+
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
     }
