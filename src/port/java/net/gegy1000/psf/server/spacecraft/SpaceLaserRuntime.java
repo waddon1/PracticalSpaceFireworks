@@ -133,6 +133,19 @@ public final class SpaceLaserRuntime {
         this.strength = Objects.requireNonNull(strength);
     }
 
+    /**
+     * Cancels an active shot and clears its accumulated charge and firing delay.
+     * This is an explicit modern control; the original module had no cancel action.
+     */
+    public List<Event> cancel() {
+        if (target == null) return List.of();
+        List<Event> events = List.of(new BeamEvent(target, BeamState.COMPLETE));
+        target = null;
+        storedCharge = 0;
+        fireTicks = 0;
+        return events;
+    }
+
     public BlockPos target() {
         return target == null ? null : target.immutable();
     }
