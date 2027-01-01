@@ -1,6 +1,7 @@
 package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.gegy1000.psf.server.block.controller.BlockController;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +19,7 @@ public final class PSFBlocks {
 
     public static final DeferredBlock<Block> CONTROLLER_SIMPLE = BLOCKS.register(
             "controller_simple",
-            id -> new Block(BlockBehaviour.Properties.of()
+            id -> new BlockController(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id))
                     .mapColor(MapColor.METAL)
                     .strength(3.0F, 6.0F))
