@@ -63,6 +63,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
     };
 
     private int remainingOutput;
+    private int totalOutput;
 
     public KeroseneExtractorBlockEntity(BlockPos position, BlockState state) {
         super(PSFBlockEntities.KEROSENE_EXTRACTOR.get(), position, state);
@@ -71,14 +72,24 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos position, BlockState state,
                                   KeroseneExtractorBlockEntity extractor) {
         if (level.isClientSide()) return;
-        if (extractor.remainingOutput <= 0 && !extractor.beginBatch()) return;
+        if (extractor.remainingOutput <= 0 && !extractor.beginBatch()) {
+            extractor.setActive(false);
+            return;
+        }
 
         try (Transaction transaction = Transaction.openRoot()) {
-            if (extractor.energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) return;
-            if (extractor.kerosene.insert(0, FluidResource.of(PSFFluids.KEROSENE.get()), 1, transaction) != 1) return;
+            if (extractor.energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) {
+                extractor.setActive(false);
+                return;
+            }
+            if (extractor.kerosene.insert(0, FluidResource.of(PSFFluids.KEROSENE.get()), 1, transaction) != 1) {
+                extractor.setActive(false);
+                return;
+            }
 
             transaction.commit();
             extractor.remainingOutput--;
+            extractor.setActive(true);
             extractor.setChanged();
         }
     }
@@ -95,6 +106,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
             transaction.commit();
         }
         remainingOutput = yield;
+        totalOutput = yield;
         setChanged();
         return true;
     }
@@ -134,7 +146,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         items.serialize(output.child("items"));
         kerosene.serialize(output.child("kerosene"));
         energy.serialize(output);
-        output.putInt("remaining_output", remainingOutput);
+        output.putInt("remaining_output", remainingOutput);\n        output.putInt("total_output", totalOutput);
     }
 
     @Override
@@ -143,6 +155,6 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         items.deserialize(input.childOrEmpty("items"));
         kerosene.deserialize(input.childOrEmpty("kerosene"));
         energy.deserialize(input);
-        remainingOutput = input.getIntOr("remaining_output", 0);
+        remainingOutput = input.getIntOr("remaining_output", 0);\n        totalOutput = input.getIntOr("total_output", remainingOutput);
     }
 }
