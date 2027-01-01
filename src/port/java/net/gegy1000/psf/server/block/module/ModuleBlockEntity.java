@@ -12,6 +12,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Shared persisted identity for the first migrated PSF modules.
@@ -106,6 +107,24 @@ public final class ModuleBlockEntity extends BlockEntity {
 
     public ResourceHandler<FluidResource> fluidHandler() {
         return FUEL_TANK_MODULE_ID.equals(moduleId) ? fuelStorage : null;
+    }
+
+    /** Fills both original propellants, used only for creative-mode placement. */
+    public void fillFuelTank() {
+        if (!FUEL_TANK_MODULE_ID.equals(moduleId)) {
+            return;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            int keroseneInserted = fuelStorage.insert(0,
+                    FluidResource.of(net.gegy1000.psf.server.init.PSFFluids.KEROSENE.get()),
+                    FUEL_TANK_CAPACITY, transaction);
+            int oxygenInserted = fuelStorage.insert(1,
+                    FluidResource.of(net.gegy1000.psf.server.init.PSFFluids.LIQUID_OXYGEN.get()),
+                    FUEL_TANK_CAPACITY, transaction);
+            if (keroseneInserted == FUEL_TANK_CAPACITY && oxygenInserted == FUEL_TANK_CAPACITY) {
+                transaction.commit();
+            }
+        }
     }
 
     public int fuelAmount(int index) {
