@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.gegy1000.psf.server.init.PSFBlocks;
+import net.gegy1000.psf.server.block.module.BlockModule;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -66,6 +67,8 @@ public final class SpacecraftStructureScanner {
             maxY = Math.max(maxY, node.position().getY());
             maxZ = Math.max(maxZ, node.position().getZ());
 
+            BlockState currentState = level.getBlockState(node.position());
+
             if (node.distance() >= MAX_DISTANCE) {
                 for (Direction direction : Direction.values()) {
                     BlockPos adjacent = node.position().relative(direction);
@@ -79,6 +82,11 @@ public final class SpacecraftStructureScanner {
             }
 
             for (Direction direction : Direction.values()) {
+                if (currentState.getBlock() instanceof BlockModule
+                        && currentState.getValue(BlockModule.FACING) != direction) {
+                    continue;
+                }
+
                 BlockPos adjacent = node.position().relative(direction);
                 if (visited.contains(adjacent)) {
                     continue;
@@ -87,7 +95,9 @@ public final class SpacecraftStructureScanner {
                     incomplete = true;
                     continue;
                 }
-                if (!isComponent(level.getBlockState(adjacent))) {
+                BlockState adjacentState = level.getBlockState(adjacent);
+                if (!isComponent(adjacentState)
+                        || adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())) {
                     continue;
                 }
                 if (visited.size() >= MAX_BLOCKS) {
