@@ -143,13 +143,14 @@ public final class SpacecraftStructureScanner {
 
     /**
      * Returns whether a component exposes a connection on the face pointing
-     * toward {@code direction}. A directional module's FACING property points
-     * away from its support, so its valid connection face is the opposite face.
+     * toward {@code direction}. The legacy module contract defines FACING as
+     * the outward connection face; the support block is on FACING's opposite
+     * side. Both ends of a connection must therefore face one another.
      */
     private static boolean canConnect(BlockState state, Direction direction) {
         return !(state.getBlock() instanceof BlockModule module)
                 || !module.isDirectional()
-                || state.getValue(BlockModule.FACING) == direction.getOpposite();
+                || state.getValue(BlockModule.FACING) == direction;
     }
 
     private static boolean isComponent(BlockState state) {
