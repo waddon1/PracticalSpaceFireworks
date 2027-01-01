@@ -53,6 +53,17 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
             graphics.drawString(font, Component.translatable("gui.practicalspacefireworks.no_spacecraft"),
                     18, 48, 0xFFB7C6CF, false);
         } else {
+            int selected = menu.selectedIndex();
+            if (selected >= 0 && selected < menu.crafts().size()) {
+                SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(selected);
+                graphics.fill(198, 46, 286, 128, 0xFF17232C);
+                graphics.drawString(font, craft.name(), 204, 54, 0xFFEAF4F8, false);
+                graphics.drawString(font, craft.dimensionLabel(), 204, 70, 0xFF9CB8C7, false);
+                graphics.drawString(font, Component.translatable("gui.practicalspacefireworks.component_count",
+                        craft.componentCount()), 204, 86, 0xFFB7C6CF, false);
+                graphics.drawString(font, Component.literal(craft.id().toString().substring(0, 8)),
+                        204, 102, 0xFF7895A4, false);
+            }
             for (int index = 0; index < Math.min(menu.crafts().size(), 8); index++) {
                 SpacecraftComputerMenu.CraftEntry craft = menu.crafts().get(index);
                 int y = 46 + index * 18;
