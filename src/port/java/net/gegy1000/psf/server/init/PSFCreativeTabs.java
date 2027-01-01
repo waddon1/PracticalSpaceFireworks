@@ -20,6 +20,7 @@ public final class PSFCreativeTabs {
                     .icon(() -> PSFItems.CONTROLLER_SIMPLE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(PSFItems.CONTROLLER_SIMPLE.get());
+                        output.accept(PSFItems.REMOTE_CONTROL_SYSTEM.get());
                         output.accept(PSFItems.STRUT_CUBE.get());
                         output.accept(PSFItems.THRUSTER_SIMPLE.get());
                         output.accept(PSFItems.BATTERY_SIMPLE.get());
