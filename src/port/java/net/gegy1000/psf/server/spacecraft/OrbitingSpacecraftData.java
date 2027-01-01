@@ -221,6 +221,10 @@ public final class OrbitingSpacecraftData extends SavedData {
             SpaceLaserRuntime runtime = SpaceLaserRuntime.load(runtimeTag);
             BlockPos craftBlock = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
             BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, craftBlock);
+            // Reject an out-of-range request without disturbing an existing shot.
+            if (surface.distSqr(target) > SpaceLaserRuntime.MAX_TARGET_DISTANCE_SQUARED) {
+                return false;
+            }
             runtime.activate(surface, target);
             data.put("psf_laser", runtime.save());
             SpacecraftSnapshot updated = snapshot.withBlockEntityData(Map.of(part.relativePosition(), data));
