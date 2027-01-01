@@ -40,8 +40,10 @@ public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu
 
     private void drawGauge(GuiGraphicsExtractor graphics, int x, int y,
                            int amount, int capacity, int fluidColor, String fluidName) {
-        int left = leftPos + x;
-        int top = topPos + y;
+        int left = x;
+        int top = y;
+        int absoluteLeft = leftPos + x;
+        int absoluteTop = topPos + y;
         graphics.fill(left, top, left + TANK_WIDTH, top + TANK_HEIGHT, 0xFF20252A);
         int fillHeight = capacity <= 0 ? 0
                 : (int) Math.round(TANK_HEIGHT * Math.min(1.0D, amount / (double) capacity));
@@ -52,8 +54,8 @@ public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu
 
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
-        if (mouseX >= left && mouseX <= left + TANK_WIDTH
-                && mouseY >= top && mouseY <= top + TANK_HEIGHT) {
+        if (mouseX >= absoluteLeft && mouseX <= absoluteLeft + TANK_WIDTH
+                && mouseY >= absoluteTop && mouseY <= absoluteTop + TANK_HEIGHT) {
             float percentage = capacity <= 0 ? 0.0F : amount * 100.0F / capacity;
             graphics.setTooltipForNextFrame(font, List.of(
                     Component.translatable(fluidName).getVisualOrderText(),
