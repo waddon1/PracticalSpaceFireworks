@@ -57,14 +57,19 @@ public final class TerrainScanData {
                     }
                 }
 
+                int chunkTopHeight = minY;
                 for (int localX = 0; localX < 16; localX++) {
                     for (int localZ = 0; localZ < 16; localZ++) {
                         int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE,
                                 (chunkX << 4) + localX, (chunkZ << 4) + localZ);
-                        minHeight = Math.min(minHeight, surfaceHeight);
-                        maxHeight = Math.max(maxHeight, surfaceHeight);
+                        chunkTopHeight = Math.max(chunkTopHeight, surfaceHeight);
                     }
                 }
+                // Legacy Chunk#getTopFilledSegment() returned the base of the
+                // highest occupied 16-block section; preserve its +8 midpoint.
+                int legacySectionHeight = Math.floorDiv(chunkTopHeight - 1, 16) * 16 + 8;
+                minHeight = Math.min(minHeight, legacySectionHeight);
+                maxHeight = Math.max(maxHeight, legacySectionHeight);
 
                 CompoundTag chunkTag = new CompoundTag();
                 chunkTag.putInt("chunk_x", offsetX);
