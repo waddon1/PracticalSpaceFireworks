@@ -10,6 +10,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.Level;
+import net.gegy1000.psf.server.block.module.BlockLaser;
+import net.gegy1000.psf.server.init.PSFBlocks;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -137,6 +141,51 @@ public final class OrbitingSpacecraftData extends SavedData {
     }
 
     /**
+     * Activates a laser mounted at a relative spacecraft position against a
+     * world-space target. The request is accepted only for a registered craft
+     * and a master laser module contained in its immutable snapshot.
+     */
+    public boolean activateLaser(ServerLevel level, UUID craftId,
+                                 BlockPos relativeLaserPosition, BlockPos target) {
+        Objects.requireNonNull(level);
+        Objects.requireNonNull(craftId);
+        Objects.requireNonNull(relativeLaserPosition);
+        Objects.requireNonNull(target);
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return false;
+
+        SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error("Cannot activate laser on malformed spacecraft {}", record.id(), exception);
+            return false;
+        }
+
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.relativePosition().equals(relativeLaserPosition)
+                    || !part.state().is(PSFBlocks.LASER.get())
+                    || part.state().getValue(BlockLaser.DUMMY)
+                    || part.blockEntityData() == null) continue;
+
+            CompoundTag data = part.blockEntityData();
+            CompoundTag runtimeTag = data.getCompound("psf_laser")
+                    .map(CompoundTag::copy).orElseGet(CompoundTag::new);
+            SpaceLaserRuntime runtime = SpaceLaserRuntime.load(runtimeTag);
+            BlockPos craftBlock = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
+            BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, craftBlock);
+            runtime.activate(surface, target);
+            data.put("psf_laser", runtime.save());
+            SpacecraftSnapshot updated = snapshot.withBlockEntityData(Map.of(part.relativePosition(), data));
+            crafts.put(record.id(), record.withSnapshot(updated.save()));
+            setDirty();
+            return runtime.isActive();
+        }
+        return false;
+    }
+
+    /**
      * Advances detached spacecraft module simulation for this dimension.
      * Solar output is stored in the saved battery block-entity data; the
      * original construction-world blocks are never consulted.
@@ -162,15 +211,52 @@ public final class OrbitingSpacecraftData extends SavedData {
 
             SpacecraftPower.SnapshotGeneration generation =
                     SpacecraftPower.generateAndStore(snapshot, level.registryAccess(), celestialAngle);
-            if (generation.energyAccepted() <= 0) continue;
+            SpacecraftSnapshot updated = generation.snapshot();
+            Map<BlockPos, CompoundTag> laserUpdates = new LinkedHashMap<>();
 
-            crafts.put(record.id(), record.withSnapshot(generation.snapshot().save()));
-            changed = true;
+            for (SpacecraftSnapshot.Part part : updated.parts()) {
+                if (!part.state().is(PSFBlocks.LASER.get())
+                        || part.state().getValue(BlockLaser.DUMMY)
+                        || part.blockEntityData() == null) continue;
+
+                CompoundTag blockEntityData = part.blockEntityData();
+                CompoundTag runtimeTag = blockEntityData.getCompound("psf_laser")
+                        .map(CompoundTag::copy).orElseGet(CompoundTag::new);
+                SpaceLaserRuntime runtime = SpaceLaserRuntime.load(runtimeTag);
+                if (!runtime.isActive()) continue;
+
+                int energyExtracted = 0;
+                int requested = runtime.energyNeededThisTick();
+                if (requested > 0) {
+                    SpacecraftPower.SnapshotEnergy extraction =
+                            SpacecraftPower.extractFromBatteries(updated, level.registryAccess(), requested);
+                    updated = extraction.snapshot();
+                    energyExtracted = extraction.energyExtracted();
+                }
+
+                BlockPos target = runtime.target();
+                BlockPos landing = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, target);
+                for (SpaceLaserRuntime.Event event : runtime.tick(energyExtracted, landing, level.random)) {
+                    if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
+                        BlockPos position = explosion.position();
+                        level.explode(null, position.getX() + 0.5D, position.getY(),
+                                position.getZ() + 0.5D, explosion.strength(), Level.ExplosionInteraction.TNT);
+                    }
+                }
+                blockEntityData.put("psf_laser", runtime.save());
+                laserUpdates.put(part.relativePosition(), blockEntityData);
+            }
+
+            if (!laserUpdates.isEmpty()) {
+                updated = updated.withBlockEntityData(laserUpdates);
+            }
+            if (generation.energyAccepted() > 0 || !laserUpdates.isEmpty()) {
+                crafts.put(record.id(), record.withSnapshot(updated.save()));
+                changed = true;
+            }
         }
 
-        if (changed) {
-            setDirty();
-        }
+        if (changed) setDirty();
     }
 
     /**
