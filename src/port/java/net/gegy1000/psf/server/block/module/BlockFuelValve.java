@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.gegy1000.psf.server.init.PSFFluids;
 import net.gegy1000.psf.server.init.PSFItems;
 
 import java.util.List;
