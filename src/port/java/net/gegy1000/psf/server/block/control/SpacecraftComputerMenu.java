@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
+import net.gegy1000.psf.server.item.ItemSpacecraftRemote;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,24 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
+        if (buttonId == 1024) {
+            if (selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
+            CraftEntry selected = crafts.get(selectedIndex);
+            for (ItemStack stack : player.getInventory().items) {
+                if (ItemSpacecraftRemote.bind(stack, selected.id(), selected.dimension())) {
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.sendSystemMessage(Component.translatable(
+                                "message.practicalspacefireworks.remote_bound", selected.name()));
+                    }
+                    return true;
+                }
+            }
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendSystemMessage(Component.translatable(
+                        "message.practicalspacefireworks.remote_missing"));
+            }
+            return false;
+        }
         if (buttonId < 0 || buttonId >= crafts.size()) return false;
         selectedIndex = buttonId;
         if (player instanceof ServerPlayer serverPlayer) {
