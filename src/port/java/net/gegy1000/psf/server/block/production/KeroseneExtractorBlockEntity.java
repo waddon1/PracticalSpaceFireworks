@@ -3,9 +3,13 @@ package net.gegy1000.psf.server.block.production;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -29,6 +33,8 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
     public static final int TANK_CAPACITY = 1_000;
     public static final int ENERGY_CAPACITY = 5_000;
     public static final int ENERGY_PER_TICK = 40;
+    private static final TagKey<Item> CHARCOAL_BLOCKS = TagKey.create(Registries.ITEM,
+            Identifier.fromNamespaceAndPath("c", "storage_blocks/charcoal"));
 
     private final ItemStacksResourceHandler items = new ItemStacksResourceHandler(1) {
         @Override
@@ -131,6 +137,7 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         if (resource.toStack().is(ItemTags.LOGS)) return 10;
         if (resource.is(Items.CHARCOAL)) return 15;
         if (resource.is(Items.COAL)) return 30;
+        if (resource.toStack().is(CHARCOAL_BLOCKS)) return 135;
         if (resource.is(Blocks.COAL_BLOCK)) return 270;
         return 0;
     }
