@@ -1,0 +1,30 @@
+package net.gegy1000.psf.server.init;
+
+import net.gegy1000.psf.PracticalSpaceFireworks;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class PSFBlocks {
+    private PSFBlocks() {}
+
+    public static final DeferredRegister.Blocks BLOCKS =
+            DeferredRegister.createBlocks(PracticalSpaceFireworks.MOD_ID);
+
+    public static final DeferredBlock<Block> STRUT_CUBE = BLOCKS.register(
+            "strut_cube",
+            id -> new Block(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F))
+    );
+
+    public static void register(IEventBus modEventBus) {
+        BLOCKS.register(modEventBus);
+    }
+}
