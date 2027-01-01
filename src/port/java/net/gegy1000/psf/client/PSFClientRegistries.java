@@ -3,6 +3,11 @@ package net.gegy1000.psf.client;
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.client.gui.FuelValveScreen;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
+import net.gegy1000.psf.server.init.PSFFluids;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
@@ -18,5 +23,24 @@ public final class PSFClientRegistries {
 
     public static void register(IEventBus modEventBus) {
         MENU_SCREENS.register(modEventBus);
+        modEventBus.addListener(PSFClientRegistries::registerFluidModels);
+    }
+
+    private static void registerFluidModels(RegisterFluidModelsEvent event) {
+        event.register(PSFFluids.KEROSENE, new FluidModel.Unbaked(
+                translucentMaterial("block/kerosene_still"),
+                material("block/kerosene_flow"),
+                null, null));
+        event.register(PSFFluids.LIQUID_OXYGEN, new FluidModel.Unbaked(
+                translucentMaterial("block/liquid_oxygen_still"),
+                material("block/liquid_oxygen_flow"),
+                null, null));
+    }
+    private static Material material(String path) {
+        return new Material(Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, path));
+    }
+
+    private static Material translucentMaterial(String path) {
+        return new Material(Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, path), true);
     }
 }
