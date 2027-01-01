@@ -140,7 +140,8 @@ public final class SpacecraftStructureScanner {
     }
 
     private static boolean canConnect(BlockState state, Direction direction) {
-        return !(state.getBlock() instanceof BlockModule)
+        return !(state.getBlock() instanceof BlockModule module)
+                || !module.isDirectional()
                 || state.getValue(BlockModule.FACING) == direction;
     }
 
@@ -150,6 +151,7 @@ public final class SpacecraftStructureScanner {
         // spacecraft structure blocks participate in the assembly scan.
         return state.is(PSFBlocks.CONTROLLER_SIMPLE.get())
                 || state.is(PSFBlocks.STRUT_CUBE.get())
+                || state.is(PSFBlocks.FUEL_TANK.get())
                 || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
                 || state.is(PSFBlocks.BATTERY_SIMPLE.get())
                 || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get());
