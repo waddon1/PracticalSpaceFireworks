@@ -111,6 +111,10 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         return true;
     }
 
+    public static boolean acceptsFuel(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && fuelYield(ItemResource.of(stack)) > 0;
+    }
+
     private static int fuelYield(ItemResource resource) {
         if (resource == null || resource.isEmpty()) return 0;
         if (resource.toStack().is(ItemTags.LOGS)) return 10;
