@@ -162,8 +162,12 @@ public final class OrbitingSpacecraftData extends SavedData {
         long dayTime = Math.floorMod(level.getLevelData().getDayTime(), 24_000L);
         double angle = dayTime / 24_000.0D - 0.25D;
         if (angle < 0.0D) angle += 1.0D;
-        if (angle >= 1.0D) angle -= 1.0D;
-        return angle;
+        if (angle > 1.0D) angle -= 1.0D;
+
+        // Port of the vanilla celestial-angle easing used by the legacy
+        // World#getCelestialAngle(0) call in ModuleSolarPanel.
+        double eased = 1.0D - (Math.cos(angle * Math.PI) + 1.0D) / 2.0D;
+        return angle + (eased - angle) / 3.0D;
     }
 
     public record CraftInfo(UUID id, String name, BlockPos anchor, CompoundTag snapshot) {
