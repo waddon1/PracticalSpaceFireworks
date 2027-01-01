@@ -12,7 +12,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 /**
  * Shared persisted identity for the first migrated PSF modules.
  *
- * <p>The simple battery retains its original 125,000-unit capacity and
+ * <p>The registered simple battery retains its original 100,000-unit capacity and
  * exposes NeoForge's transactional energy capability. Other modules do not
  * expose energy storage through this block entity.</p>
  */
@@ -22,11 +22,12 @@ public final class ModuleBlockEntity extends BlockEntity {
     private static final double SIMPLE_THRUSTER_THRUST = 150_000.0D;
     private static final int SIMPLE_THRUSTER_FUEL_DRAIN = 125;
     private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
-    private static final int SIMPLE_BATTERY_CAPACITY = 125_000;
+    private static final int SIMPLE_BATTERY_CAPACITY = 100_000;
 
     private String moduleId;
 
-    private final SimpleEnergyHandler batteryStorage = new SimpleEnergyHandler(SIMPLE_BATTERY_CAPACITY) {
+    private final SimpleEnergyHandler batteryStorage = new SimpleEnergyHandler(SIMPLE_BATTERY_CAPACITY, SIMPLE_BATTERY_CAPACITY,
+            SIMPLE_BATTERY_CAPACITY, SIMPLE_BATTERY_CAPACITY) {
         @Override
         protected void onEnergyChanged(int previousAmount) {
             setChanged();
