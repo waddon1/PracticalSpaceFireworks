@@ -6,6 +6,7 @@ import net.gegy1000.psf.server.init.PSFFluids;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.init.PSFItems;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
+import net.gegy1000.psf.server.init.PSFEntities;
 import net.gegy1000.psf.server.init.PSFCreativeTabs;
 import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +34,7 @@ public final class PracticalSpaceFireworks {
         PSFItems.register(modEventBus);
         PSFCreativeTabs.register(modEventBus);
         PSFMenuTypes.register(modEventBus);
+        PSFEntities.register(modEventBus);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             PSFClientRegistries.register(modEventBus);
         }
