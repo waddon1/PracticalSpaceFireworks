@@ -117,6 +117,12 @@ public final class SpaceLaserRuntime {
         return target != null;
     }
 
+    /** Maximum energy the orbital owner should attempt to extract this tick. */
+    public int energyNeededThisTick() {
+        return target == null || storedCharge >= strength.requiredEnergy()
+                ? 0 : Math.min(ENERGY_PER_TICK, strength.requiredEnergy() - storedCharge);
+    }
+
     /**
      * Selects a target using the original 64-block squared-distance limit.
      * Replacing an active target first emits completion for the old beam.
@@ -128,7 +134,7 @@ public final class SpaceLaserRuntime {
         if (target != null) {
             events.add(new BeamEvent(target, BeamState.COMPLETE));
         }
-        if (spacecraftSurface.distToCenterSqr(requestedTarget) <= MAX_TARGET_DISTANCE_SQUARED) {
+        if (spacecraftSurface.distSqr(requestedTarget) <= MAX_TARGET_DISTANCE_SQUARED) {
             target = requestedTarget.immutable();
             storedCharge = 0;
             fireTicks = 0;
