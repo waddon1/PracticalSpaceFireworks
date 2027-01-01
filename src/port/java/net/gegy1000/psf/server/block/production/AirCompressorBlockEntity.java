@@ -127,6 +127,7 @@ public final class AirCompressorBlockEntity extends BlockEntity {
 
     public ResourceHandler<FluidResource> fluidHandler(Direction side) {
         if (side == null) return new net.neoforged.neoforge.transfer.CombinedResourceHandler<>(java.util.List.of(input, output));
+        if (mode == Mode.COMPRESSING) return null;
         Direction facing = getBlockState().getValue(BlockAirCompressor.FACING);
         Direction inputSide = facing.getClockWise();
         Direction outputSide = inputSide.getOpposite();
