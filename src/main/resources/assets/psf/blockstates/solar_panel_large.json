@@ -1,48 +1,48 @@
 {
-  "forge_marker": 1,
   "variants": {
-    "facing=down": {
+    "facing=down,dummy=false": {
       "model": "psf:solar_panel_large",
-      "transform": {
-        "rotation": { "x": 180 },
-        "translation": [ 0, -1, 0 ]
-      }
+      "x": 180
     },
-    "facing=up": {
-      "model": "psf:solar_panel_large",
-      "transform": {
-        "translation": [ 0, 1, 0 ]
-      }
+    "facing=down,dummy=true": {
+      "model": "minecraft:block/air"
     },
-    "facing=north": {
-      "model": "psf:solar_panel_large",
-      "transform": {
-        "rotation": { "x": 270 },
-        "translation": [ 0, 0, -1 ]
-      }
+    "facing=up,dummy=false": {
+      "model": "psf:solar_panel_large"
     },
-    "facing=south": {
-      "model": "psf:solar_panel_large",
-      "transform": {
-        "rotation": { "x": 90 },
-        "translation": [ 0, 0, 1 ]
-      }
+    "facing=up,dummy=true": {
+      "model": "minecraft:block/air"
     },
-    "facing=east": {
+    "facing=north,dummy=false": {
       "model": "psf:solar_panel_large",
-      "transform": {
-        "rotation": { "z": 270 },
-        "translation": [ 1, 0, 0 ],
-        "post-rotation": { "y": 90 }
-      }
+      "x": 90
     },
-    "facing=west": {
+    "facing=north,dummy=true": {
+      "model": "minecraft:block/air"
+    },
+    "facing=south,dummy=false": {
       "model": "psf:solar_panel_large",
-      "transform": {
-        "rotation": { "z": 90 },
-        "translation": [ -1, 0, 0 ],
-        "post-rotation": { "y": 90 }
-      }
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,dummy=true": {
+      "model": "minecraft:block/air"
+    },
+    "facing=west,dummy=false": {
+      "model": "psf:solar_panel_large",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,dummy=true": {
+      "model": "minecraft:block/air"
+    },
+    "facing=east,dummy=false": {
+      "model": "psf:solar_panel_large",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,dummy=true": {
+      "model": "minecraft:block/air"
     }
   }
 }
