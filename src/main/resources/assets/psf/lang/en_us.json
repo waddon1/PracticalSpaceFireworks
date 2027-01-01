@@ -45,5 +45,9 @@
   "item.practicalspacefireworks.air_separator": "Air Separator",
   "gui.psf.air_compressor": "Air Compressor",
   "gui.psf.air_separator": "Air Separator",
-  "gui.psf.kerosene_extractor": "Kerosene Extractor"
+  "gui.psf.kerosene_extractor": "Kerosene Extractor",
+  "block.practicalspacefireworks.payload_separator": "Payload Separator",
+  "item.practicalspacefireworks.payload_separator": "Payload Separator",
+  "subtitles.psf.payload_separator.connect": "Payload separator secured",
+  "subtitles.psf.payload_separator.disconnect": "Payload separator released"
 }
