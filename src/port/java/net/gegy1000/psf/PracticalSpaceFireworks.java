@@ -38,6 +38,26 @@ public final class PracticalSpaceFireworks {
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                PSFBlockEntities.AIR_INTAKE.get(),
+                (intake, side) -> intake.energyHandler()
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                PSFBlockEntities.AIR_COMPRESSOR.get(),
+                (compressor, side) -> compressor.fluidHandler(side)
+        );
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                PSFBlockEntities.AIR_COMPRESSOR.get(),
+                (compressor, side) -> compressor.energyHandler()
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                PSFBlockEntities.AIR_SEPARATOR.get(),
+                (separator, side) -> separator.fluidHandler(side)
+        );
+        event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 PSFBlockEntities.KEROSENE_EXTRACTOR.get(),
                 (extractor, side) -> extractor.itemHandler()
