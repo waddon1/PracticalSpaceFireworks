@@ -4,6 +4,7 @@ import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.spacecraft.SpacecraftStructureScanner;
 import net.gegy1000.psf.server.spacecraft.SpacecraftFuelMass;
+import net.gegy1000.psf.server.spacecraft.SpacecraftPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -56,6 +57,11 @@ public final class ControllerBlockEntity extends BlockEntity {
 
     public List<BlockPos> connectedComponents() {
         return connectedComponents;
+    }
+
+    /** Returns the current assembly's potential solar output and battery capacity. */
+    public SpacecraftPower.Result powerStats(Level level) {
+        return SpacecraftPower.inspect(level, connectedComponents);
     }
 
     /** Returns the current face-to-face connectivity graph for this assembly. */
