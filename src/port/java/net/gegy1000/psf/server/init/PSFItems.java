@@ -83,6 +83,17 @@ public final class PSFItems {
             "payload_separator", PSFBlocks.PAYLOAD_SEPARATOR
     );
 
+
+    public static final DeferredItem<BlockItem> ENTITY_DETECTOR_SIMPLE = ITEMS.registerSimpleBlockItem(
+            "entity_detector_simple", PSFBlocks.ENTITY_DETECTOR_SIMPLE
+    );
+    public static final DeferredItem<BlockItem> ENTITY_MARKER = ITEMS.registerSimpleBlockItem(
+            "entity_marker", PSFBlocks.ENTITY_MARKER
+    );
+    public static final DeferredItem<BlockItem> TERRAIN_SCANNER = ITEMS.registerSimpleBlockItem(
+            "terrain_scanner", PSFBlocks.TERRAIN_SCANNER
+    );
+
     public static final DeferredItem<BlockItem> LASER = ITEMS.registerSimpleBlockItem(
             "laser", PSFBlocks.LASER
     );

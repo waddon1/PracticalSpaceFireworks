@@ -49,6 +49,9 @@ public final class PSFBlockEntities {
                             PSFBlocks.BATTERY_SIMPLE.get(),
                             PSFBlocks.SOLAR_PANEL_SMALL.get(),
                             PSFBlocks.SOLAR_PANEL_LARGE.get(),
+                            PSFBlocks.ENTITY_DETECTOR_SIMPLE.get(),
+                            PSFBlocks.ENTITY_MARKER.get(),
+                            PSFBlocks.TERRAIN_SCANNER.get(),
                             PSFBlocks.LASER.get()));
 
     public static void register(IEventBus modEventBus) {
