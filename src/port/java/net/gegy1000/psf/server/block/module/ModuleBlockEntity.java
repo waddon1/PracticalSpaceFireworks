@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -114,14 +115,23 @@ public final class ModuleBlockEntity extends BlockEntity {
         if (FUEL_TANK_MODULE_ID.equals(moduleId)) {
             return fuelStorage;
         }
-        if (!FUEL_VALVE_MODULE_ID.equals(moduleId) || level == null || ownerController == null
-                || level.isClientSide() || !level.hasChunkAt(ownerController)) {
-            return null;
+        if (FUEL_VALVE_MODULE_ID.equals(moduleId)) {
+            // Keep the capability live: pipes may cache this wrapper while the
+            // controller's connected structure changes.
+            return new DelegatingResourceHandler<>(this::connectedFuelTankHandler);
+        }
+        return null;
+    }
+
+    private ResourceHandler<FluidResource> connectedFuelTankHandler() {
+        if (level == null || ownerController == null || level.isClientSide()
+                || !level.hasChunkAt(ownerController)) {
+            return new FluidStacksResourceHandler(0, 0);
         }
 
         BlockEntity controllerEntity = level.getBlockEntity(ownerController);
         if (!(controllerEntity instanceof ControllerBlockEntity controller)) {
-            return null;
+            return new FluidStacksResourceHandler(0, 0);
         }
 
         List<ResourceHandler<FluidResource>> connectedTanks = new ArrayList<>();
@@ -136,7 +146,9 @@ public final class ModuleBlockEntity extends BlockEntity {
             }
         }
 
-        return connectedTanks.isEmpty() ? null : new CombinedResourceHandler<>(connectedTanks);
+        return connectedTanks.isEmpty()
+                ? new FluidStacksResourceHandler(0, 0)
+                : new CombinedResourceHandler<>(connectedTanks);
     }
 
     /** Fills both original propellants, used only for creative-mode placement. */
