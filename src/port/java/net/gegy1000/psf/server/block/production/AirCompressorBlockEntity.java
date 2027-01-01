@@ -62,15 +62,18 @@ public final class AirCompressorBlockEntity extends BlockEntity {
                 if (machine.input.getAmountAsInt(0) >= TANK_CAPACITY) machine.changeMode(Mode.COMPRESSING, now);
             }
             case COMPRESSING -> {
-                if (machine.input.getAmountAsInt(0) <= 0 || machine.energy.getAmount() < ENERGY_PER_TICK) {
+                if (machine.input.getAmountAsInt(0) <= 0) {
                     machine.changeMode(Mode.DRAINING, now);
                     return;
                 }
                 try (Transaction transaction = Transaction.openRoot()) {
+                    if (machine.energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) {
+                        machine.changeMode(Mode.DRAINING, now);
+                        return;
+                    }
                     int moved = machine.input.extract(0, FluidResource.of(PSFFluids.FILTERED_AIR.get()),
                             COMPRESS_PER_TICK, transaction);
                     if (moved != COMPRESS_PER_TICK) return;
-                    if (machine.energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) return;
                     if (machine.output.insert(0, FluidResource.of(PSFFluids.COMPRESSED_AIR.get()),
                             moved, transaction) != moved) return;
                     transaction.commit();
