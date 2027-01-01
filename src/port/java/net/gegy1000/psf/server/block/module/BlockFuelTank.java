@@ -54,6 +54,10 @@ public class BlockFuelTank extends BlockModule {
         registerDefaultState(state);
     }
 
+    public static boolean isFuelTank(BlockState state) {
+        return state.getBlock() instanceof BlockFuelTank;
+    }
+
     @Override
     public boolean isDirectional() {
         return false;
@@ -105,8 +109,8 @@ public class BlockFuelTank extends BlockModule {
     }
 
     private BlockState updateTankState(BlockState state, LevelReader level, BlockPos position) {
-        boolean above = level.getBlockState(position.above()).is(this);
-        boolean below = level.getBlockState(position.below()).is(this);
+        boolean above = isFuelTank(level.getBlockState(position.above()));
+        boolean below = isFuelTank(level.getBlockState(position.below()));
         Part part = above ? (below ? Part.NONE : Part.BOTTOM) : (below ? Part.TOP : Part.BOTH);
         state = state.setValue(PART, part);
 
@@ -114,22 +118,22 @@ public class BlockFuelTank extends BlockModule {
         // face. Diagonal segments are suppressed when either adjacent
         // cardinal segment is already exposed.
         if (part == Part.TOP || part == Part.BOTH) {
-            boolean south = !level.getBlockState(position.south()).is(this);
-            boolean west = !level.getBlockState(position.west()).is(this);
-            boolean north = !level.getBlockState(position.north()).is(this);
-            boolean east = !level.getBlockState(position.east()).is(this);
+            boolean south = !isFuelTank(level.getBlockState(position.south()));
+            boolean west = !isFuelTank(level.getBlockState(position.west()));
+            boolean north = !isFuelTank(level.getBlockState(position.north()));
+            boolean east = !isFuelTank(level.getBlockState(position.east()));
             state = state.setValue(BORDERS.get("south"), south)
                     .setValue(BORDERS.get("west"), west)
                     .setValue(BORDERS.get("north"), north)
                     .setValue(BORDERS.get("east"), east)
                     .setValue(BORDERS.get("south_west"),
-                            south || west || !level.getBlockState(position.south().west()).is(this))
+                            south || west || !isFuelTank(level.getBlockState(position.south().west())))
                     .setValue(BORDERS.get("north_west"),
-                            north || west || !level.getBlockState(position.north().west()).is(this))
+                            north || west || !isFuelTank(level.getBlockState(position.north().west())))
                     .setValue(BORDERS.get("north_east"),
-                            north || east || !level.getBlockState(position.north().east()).is(this))
+                            north || east || !isFuelTank(level.getBlockState(position.north().east())))
                     .setValue(BORDERS.get("south_east"),
-                            south || east || !level.getBlockState(position.south().east()).is(this));
+                            south || east || !isFuelTank(level.getBlockState(position.south().east())));
         }
         return state;
     }
