@@ -424,7 +424,7 @@ public final class OrbitingSpacecraftData extends SavedData {
 
             int satelliteChunkX = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getX() >> 4;
             int satelliteChunkZ = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getZ() >> 4;
-            int range = 1; // Original simple detector tier.
+            int range = 1;
             int minX = (satelliteChunkX - range) * 16;
             int maxX = (satelliteChunkX + range + 1) * 16;
             int minZ = (satelliteChunkZ - range) * 16;
@@ -454,9 +454,40 @@ public final class OrbitingSpacecraftData extends SavedData {
 
                     updated = energy.snapshot();
                     living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false));
-                    break; // Original marker marks one entity per module tick.
+                    break;
                 }
             }
+        }
+
+        // The original terrain scanner performs an immediate first survey and
+        // then repeats every 1,200 ticks (60 seconds). A failed energy check
+        // leaves both the previous scan and all batteries untouched.
+        for (SpacecraftSnapshot.Part part : updated.parts()) {
+            if (!part.state().is(PSFBlocks.TERRAIN_SCANNER.get()) || part.blockEntityData() == null) continue;
+            CompoundTag blockEntityData = part.blockEntityData();
+            boolean firstScan = !TerrainScanData.hasScan(blockEntityData);
+            if (!firstScan && Math.floorMod(gameTime, 1_200L) != 0L) continue;
+
+            BlockPos orbitPosition = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
+            int originChunkX = orbitPosition.getX() >> 4;
+            int originChunkZ = orbitPosition.getZ() >> 4;
+            CompoundTag scanData;
+            try {
+                scanData = TerrainScanData.scan(level, originChunkX, originChunkZ);
+            } catch (RuntimeException exception) {
+                PracticalSpaceFireworks.LOGGER.error(
+                        "Terrain scan failed for spacecraft {} at module {}",
+                        record.id(), part.relativePosition(), exception);
+                continue;
+            }
+
+            SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
+                    updated, level.registryAccess(), 100_000);
+            if (energy.energyExtracted() != 100_000) continue;
+
+            TerrainScanData.writeToBlockEntity(blockEntityData, scanData);
+            updated = energy.snapshot().withBlockEntityData(
+                    Map.of(part.relativePosition(), blockEntityData));
         }
 
         return updated;
