@@ -3,5 +3,13 @@
   "fluid.psf.kerosene": "Kerosene",
   "fluid.psf.liquid_oxygen": "Liquid Oxygen",
   "message.psf.fuel_valve.no_controller": "Fuel valve is not connected to a spacecraft controller.",
-  "itemGroup.psf": "Practical Space Fireworks"
+  "itemGroup.psf": "Practical Space Fireworks",
+  "block.practicalspacefireworks.controller_simple": "Satellite Controller",
+  "block.practicalspacefireworks.strut_cube": "Cubic Strut",
+  "block.practicalspacefireworks.thruster_simple": "Simple Thruster",
+  "block.practicalspacefireworks.battery_simple": "Simple Battery",
+  "block.practicalspacefireworks.solar_panel_small": "Small Solar Panel",
+  "block.practicalspacefireworks.solar_panel_large": "Large Solar Panel",
+  "block.practicalspacefireworks.fuel_tank": "Fuel Tank",
+  "item.practicalspacefireworks.fuel_valve": "Fuel Valve"
 }
