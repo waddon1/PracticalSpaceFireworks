@@ -7,6 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import java.util.UUID;
 
@@ -15,6 +16,10 @@ public record LaserBeamPayload(UUID craftId, BlockPos laserPosition, BlockPos ta
                                SpaceLaserRuntime.BeamState state) implements CustomPacketPayload {
     public static final Type<LaserBeamPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "laser_beam"));
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(TYPE, STREAM_CODEC);
+    }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LaserBeamPayload> STREAM_CODEC =
             StreamCodec.of(
