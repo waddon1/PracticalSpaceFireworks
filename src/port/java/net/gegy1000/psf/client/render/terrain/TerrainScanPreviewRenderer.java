@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import org.joml.Matrix4f;
 
 /** Renders the original-style rotating 3D survey inside a GUI picture. */
 public final class TerrainScanPreviewRenderer
@@ -33,8 +34,8 @@ public final class TerrainScanPreviewRenderer
 
         poseStack.pushPose();
         try {
-            poseStack.mulPose(Axis.XP.rotationDegrees(-45.0F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(state.rotationDegrees()));
+            poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotationDegrees(-45.0F)));
+            poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(state.rotationDegrees())));
             poseStack.scale(-MODEL_SCALE, -MODEL_SCALE, -MODEL_SCALE);
             poseStack.translate(0.0D, -mesh.maxHeight(), 0.0D);
 
