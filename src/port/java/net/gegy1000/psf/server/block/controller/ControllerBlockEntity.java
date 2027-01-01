@@ -51,6 +51,11 @@ public final class ControllerBlockEntity extends BlockEntity {
 
         SpacecraftStructureScanner.Result result =
                 SpacecraftStructureScanner.scan(level, getBlockPos());
+        if (!result.isValid()) {
+            connectedComponents = List.of();
+            return;
+        }
+
         List<BlockPos> claimedComponents = new ArrayList<>();
 
         for (BlockPos componentPosition : result.positions()) {
@@ -108,7 +113,8 @@ public final class ControllerBlockEntity extends BlockEntity {
             }
 
             BlockEntity component = level.getBlockEntity(componentPosition);
-            if (!(component instanceof ModuleBlockEntity module)) {
+            if (!(component instanceof ModuleBlockEntity module)
+                    || !module.isOwnedByController(getBlockPos())) {
                 continue;
             }
 
