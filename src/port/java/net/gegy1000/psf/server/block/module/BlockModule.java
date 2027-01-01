@@ -1,7 +1,6 @@
 package net.gegy1000.psf.server.block.module;
 
 import net.gegy1000.psf.server.init.PSFBlocks;
-import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,10 +15,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Directional module block. It must be mounted directly to the controller or
- * to a structural strut, matching the original PSF attachment rule.
+ * Base block for PSF modules. Directional modules connect outward from their
+ * facing side; structural modules (such as struts and fuel tanks) connect on
+ * every face.
  */
-public final class BlockModule extends BaseEntityBlock {
+public class BlockModule extends BaseEntityBlock {
     private final boolean allowUpwardMounting;
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
@@ -35,22 +35,46 @@ public final class BlockModule extends BaseEntityBlock {
         return new ModuleBlockEntity(position, state);
     }
 
+    public boolean isDirectional() {
+        return true;
+    }
+
+    public boolean isStructuralModule() {
+        return false;
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getClickedFace());
+        return isDirectional()
+                ? defaultBlockState().setValue(FACING, context.getClickedFace())
+                : defaultBlockState();
     }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
+        if (isStructuralModule()) {
+            for (Direction direction : Direction.values()) {
+                if (isStructuralSupport(level.getBlockState(position.relative(direction)))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         Direction facing = state.getValue(FACING);
         if (facing == Direction.UP && !allowUpwardMounting) {
             return false;
         }
 
         BlockPos supportPosition = position.relative(facing.getOpposite());
-        BlockState support = level.getBlockState(supportPosition);
-        return support.is(PSFBlocks.CONTROLLER_SIMPLE.get())
-                || support.is(PSFBlocks.STRUT_CUBE.get());
+        return isStructuralSupport(level.getBlockState(supportPosition));
+    }
+
+    public static boolean isStructuralSupport(BlockState state) {
+        if (state.is(PSFBlocks.CONTROLLER_SIMPLE.get()) || state.is(PSFBlocks.STRUT_CUBE.get())) {
+            return true;
+        }
+        return state.getBlock() instanceof BlockModule module && module.isStructuralModule();
     }
 
     @Override
