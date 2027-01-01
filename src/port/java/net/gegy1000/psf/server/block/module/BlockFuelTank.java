@@ -3,6 +3,7 @@ package net.gegy1000.psf.server.block.module;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,9 +26,10 @@ import java.util.Map;
  * original mod: vertical part selection plus cardinal and diagonal top rims.
  */
 public final class BlockFuelTank extends BlockModule {
-    public enum Part {
+    public enum Part implements StringRepresentable {
         BOTTOM, TOP, NONE, BOTH;
 
+        @Override
         public String getSerializedName() {
             return name().toLowerCase(java.util.Locale.ROOT);
         }
