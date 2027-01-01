@@ -41,6 +41,10 @@ public final class PSFItems {
             "air_compressor", PSFBlocks.AIR_COMPRESSOR
     );
 
+    public static final DeferredItem<BlockItem> AIR_SEPARATOR = ITEMS.registerSimpleBlockItem(
+            "air_separator", PSFBlocks.AIR_SEPARATOR
+    );
+
     public static final DeferredItem<BlockItem> KEROSENE_EXTRACTOR = ITEMS.registerSimpleBlockItem(
             "kerosene_extractor", PSFBlocks.KEROSENE_EXTRACTOR
     );
