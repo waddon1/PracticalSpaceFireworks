@@ -227,7 +227,14 @@ public final class OrbitingSpacecraftData extends SavedData {
             if (surface.distSqr(target) > SpaceLaserRuntime.MAX_TARGET_DISTANCE_SQUARED) {
                 return false;
             }
-            runtime.activate(surface, target);
+            Vec3 emitterPosition = laserEmitterPosition(record, snapshot, part);
+            for (SpaceLaserRuntime.Event event : runtime.activate(surface, target)) {
+                if (event instanceof SpaceLaserRuntime.BeamEvent beam) {
+                    PacketDistributor.sendToPlayersInDimension(level,
+                            new LaserBeamPayload(UUID.fromString(record.id()),
+                                    part.relativePosition(), emitterPosition, beam.target(), beam.state()));
+                }
+            }
             data.put("psf_laser", runtime.save());
             SpacecraftSnapshot updated = snapshot.withBlockEntityData(Map.of(part.relativePosition(), data));
             crafts.put(record.id(), record.withSnapshot(updated.save()));
@@ -350,7 +357,7 @@ public final class OrbitingSpacecraftData extends SavedData {
                         PacketDistributor.sendToPlayersInDimension(level,
                                 new LaserBeamPayload(UUID.fromString(record.id()),
                                         part.relativePosition(),
-                                        new Vec3(record.orbitX(), record.orbitY(), record.orbitZ()),
+                                        laserEmitterPosition(record, updated, part),
                                         beam.target(), beam.state()));
                     } else if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
                         BlockPos position = explosion.position();
@@ -372,6 +379,17 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         if (changed) setDirty();
+    }
+
+    /** Converts a snapshot-relative module position to its world-space block centre. */
+    private static Vec3 laserEmitterPosition(CraftRecord record, SpacecraftSnapshot snapshot,
+                                             SpacecraftSnapshot.Part part) {
+        double width = snapshot.maximum().getX() - snapshot.minimum().getX() + 1.0D;
+        double depth = snapshot.maximum().getZ() - snapshot.minimum().getZ() + 1.0D;
+        return new Vec3(
+                record.orbitX() + part.relativePosition().getX() - width / 2.0D + 0.5D,
+                record.orbitY() + part.relativePosition().getY() + 1.0D,
+                record.orbitZ() + part.relativePosition().getZ() - depth / 2.0D + 0.5D);
     }
 
     /**
