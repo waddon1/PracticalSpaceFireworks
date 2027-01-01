@@ -206,6 +206,12 @@ public final class AirSeparatorBlockEntity extends BlockEntity {
 
     private enum Tank { INPUT, OXYGEN, NITROGEN }
 
+    public int inputAmount() { return total(connectedStack(), Tank.INPUT); }
+    public int oxygenAmount() { return total(connectedStack(), Tank.OXYGEN); }
+    public int nitrogenAmount() { return total(connectedStack(), Tank.NITROGEN); }
+    public int combinedCapacity() { return connectedStack().size() * TANK_CAPACITY; }
+    public boolean isActive() { return !connectedStack().isEmpty() && connectedStack().get(0).mode == Mode.DISTILLING; }
+
     public ResourceHandler<FluidResource> fluidHandler(Direction side) {
         List<AirSeparatorBlockEntity> stack = connectedStack();
         if (stack.isEmpty()) return null;
