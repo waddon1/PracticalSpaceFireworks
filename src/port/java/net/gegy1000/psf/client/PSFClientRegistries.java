@@ -3,6 +3,8 @@ package net.gegy1000.psf.client;
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.client.gui.FuelValveScreen;
 import net.gegy1000.psf.client.gui.SpacecraftComputerScreen;
+import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderer;
+import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.client.gui.AirCompressorScreen;
 import net.gegy1000.psf.client.gui.AirSeparatorScreen;
 import net.gegy1000.psf.client.gui.KeroseneExtractorScreen;
@@ -18,6 +20,7 @@ import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
@@ -47,10 +50,15 @@ public final class PSFClientRegistries {
         MENU_SCREENS.register(modEventBus);
         ENTITY_RENDERERS.register(modEventBus);
         modEventBus.addListener(PSFClientRegistries::registerFluidModels);
+        modEventBus.addListener(PSFClientRegistries::registerPictureInPictureRenderers);
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LaserBeamClientState.tick());
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::extract);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::submit);
+    }
+
+    private static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+        event.register(TerrainScanPreviewRenderState.class, TerrainScanPreviewRenderer::new);
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
