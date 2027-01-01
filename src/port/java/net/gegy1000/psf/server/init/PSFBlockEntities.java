@@ -16,7 +16,7 @@ public final class PSFBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControllerBlockEntity>> CONTROLLER =
             BLOCK_ENTITY_TYPES.register("controller", () ->
-                    BlockEntityType.Builder.of(ControllerBlockEntity::new, PSFBlocks.CONTROLLER_SIMPLE.get()).build(null));
+                    new BlockEntityType<>(ControllerBlockEntity::new, PSFBlocks.CONTROLLER_SIMPLE.get()));
 
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITY_TYPES.register(modEventBus);
