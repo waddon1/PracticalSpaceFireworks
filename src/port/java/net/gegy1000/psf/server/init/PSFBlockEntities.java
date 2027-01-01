@@ -24,6 +24,7 @@ public final class PSFBlockEntities {
                     new BlockEntityType<>(ModuleBlockEntity::new,
                             PSFBlocks.STRUT_CUBE.get(),
                             PSFBlocks.FUEL_TANK.get(),
+                            PSFBlocks.FUEL_VALVE.get(),
                             PSFBlocks.THRUSTER_SIMPLE.get(),
                             PSFBlocks.BATTERY_SIMPLE.get(),
                             PSFBlocks.SOLAR_PANEL_SMALL.get(),
