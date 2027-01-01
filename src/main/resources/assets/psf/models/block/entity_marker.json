@@ -1,6 +1,9 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "loader": "neoforge:obj",
+  "model": "practicalspacefireworks:models/block/entity_marker.obj",
   "textures": {
-    "all": "minecraft:blocks/debug"
-  }
+    "texture0": "practicalspacefireworks:block/entity_marker",
+    "particle": "practicalspacefireworks:block/entity_marker"
+  },
+  "automatic_culling": false
 }
