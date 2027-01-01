@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.gegy1000.psf.server.init.PSFBlocks;
 import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -164,7 +165,8 @@ public final class SpacecraftStructureScanner {
                 || state.is(PSFBlocks.THRUSTER_SIMPLE.get())
                 || state.is(PSFBlocks.BATTERY_SIMPLE.get())
                 || state.is(PSFBlocks.SOLAR_PANEL_SMALL.get())
-                || state.is(PSFBlocks.SOLAR_PANEL_LARGE.get());
+                || state.is(PSFBlocks.SOLAR_PANEL_LARGE.get())
+                || (state.is(PSFBlocks.LASER.get()) && !state.getValue(BlockLaser.DUMMY));
     }
 
     private record Node(BlockPos position, int distance) {}

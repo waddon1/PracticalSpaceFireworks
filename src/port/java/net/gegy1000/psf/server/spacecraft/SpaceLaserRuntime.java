@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 /**
  * Server-side state machine for the original orbital space laser.
@@ -88,6 +88,43 @@ public final class SpaceLaserRuntime {
         }
     }
 
+    /** Serialises active targeting and charge progress for the orbital save record. */
+    public net.minecraft.nbt.CompoundTag save() {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("strength", strength.name());
+        tag.putBoolean("active", target != null);
+        if (target != null) {
+            tag.putInt("target_x", target.getX());
+            tag.putInt("target_y", target.getY());
+            tag.putInt("target_z", target.getZ());
+        }
+        tag.putInt("stored_charge", storedCharge);
+        tag.putInt("fire_ticks", fireTicks);
+        return tag;
+    }
+
+    /** Loads persisted laser state, rejecting invalid enum/progress combinations. */
+    public static SpaceLaserRuntime load(net.minecraft.nbt.CompoundTag tag) {
+        Objects.requireNonNull(tag, "tag");
+        Strength strength;
+        try {
+            strength = Strength.valueOf(tag.getStringOr("strength", Strength.NORMAL.name()));
+        } catch (IllegalArgumentException exception) {
+            strength = Strength.NORMAL;
+        }
+        BlockPos target = tag.getBooleanOr("active", false)
+                ? new BlockPos(tag.getIntOr("target_x", 0),
+                        tag.getIntOr("target_y", 0), tag.getIntOr("target_z", 0))
+                : null;
+        int charge = Math.max(0, tag.getIntOr("stored_charge", 0));
+        int fireTicks = Math.max(0, Math.min(FIRE_DELAY_TICKS, tag.getIntOr("fire_ticks", 0)));
+        if (target == null) {
+            charge = 0;
+            fireTicks = 0;
+        }
+        return new SpaceLaserRuntime(strength, target, charge, fireTicks);
+    }
+
     public Strength strength() {
         return strength;
     }
@@ -130,15 +167,14 @@ public final class SpaceLaserRuntime {
             events.add(new BeamEvent(target, BeamState.COMPLETE));
         }
         if (spacecraftSurface.distSqr(requestedTarget) <= MAX_TARGET_DISTANCE_SQUARED) {
+            // The legacy module retained accumulated charge and firing delay
+            // when retargeted; only the target and client beam state changed.
             target = requestedTarget.immutable();
-            storedCharge = 0;
-            fireTicks = 0;
             events.add(new BeamEvent(target, BeamState.CHARGING));
-        } else {
-            target = null;
-            storedCharge = 0;
-            fireTicks = 0;
         }
+        // The original implementation left the previous target active when
+        // a replacement target was out of range, despite completing its
+        // previous client beam indicator. Preserve that observable behaviour.
         return List.copyOf(events);
     }
 
@@ -148,7 +184,7 @@ public final class SpaceLaserRuntime {
      * landingTarget is the resolved surface-height position for the selected
      * target. Returned events must be applied by the owning orbital runtime.
      */
-    public List<Event> tick(int energyExtracted, BlockPos landingTarget, Random random) {
+    public List<Event> tick(int energyExtracted, BlockPos landingTarget, RandomSource random) {
         if (energyExtracted < 0 || energyExtracted > ENERGY_PER_TICK) {
             throw new IllegalArgumentException("Extracted laser energy must be between 0 and 250");
         }
