@@ -4,6 +4,10 @@ import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.gegy1000.psf.server.init.PSFSounds;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,9 +29,31 @@ public final class LaserBeamClientState {
             return;
         }
         BEAMS.put(key, new BeamVisual(payload.emitterPosition(), payload.target(), payload.state(), 0));
+        if (payload.state() == SpaceLaserRuntime.BeamState.FIRING) {
+            var level = Minecraft.getInstance().level;
+            if (level != null) {
+                Vec3 emitter = payload.emitterPosition();
+                level.playLocalSound(emitter.x, emitter.y, emitter.z, PSFSounds.LASER_FIRE.get(),
+                        SoundSource.BLOCKS, 4.0F, 1.0F, false);
+            }
+        }
     }
 
     public static void tick() {
+        var level = Minecraft.getInstance().level;
+        if (level != null) {
+            for (BeamVisual visual : BEAMS.values()) {
+                if (visual.state() != SpaceLaserRuntime.BeamState.FIRING || visual.age() % 3 != 0) continue;
+                Vec3 emitter = visual.emitterPosition();
+                double spread = 0.65D;
+                level.addParticle(ParticleTypes.SMOKE, emitter.x + (level.random.nextDouble() - 0.5D) * spread,
+                        emitter.y + 0.9D, emitter.z + (level.random.nextDouble() - 0.5D) * spread,
+                        0.0D, 0.015D, 0.0D);
+                level.addParticle(ParticleTypes.END_ROD, emitter.x + (level.random.nextDouble() - 0.5D) * 0.35D,
+                        emitter.y + 0.8D, emitter.z + (level.random.nextDouble() - 0.5D) * 0.35D,
+                        0.0D, 0.025D, 0.0D);
+            }
+        }
         BEAMS.replaceAll((key, visual) -> new BeamVisual(
                 visual.emitterPosition(), visual.target(), visual.state(), visual.age() + 1));
         BEAMS.entrySet().removeIf(entry ->
