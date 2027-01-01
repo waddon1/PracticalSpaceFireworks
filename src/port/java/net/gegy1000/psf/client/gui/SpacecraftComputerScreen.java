@@ -116,14 +116,14 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         if (!survey.hasData() || survey.mesh() == null || survey.mesh().vertexCount() == 0) {
             graphics.text(font, Component.literal("No terrain survey available"), PREVIEW_X + 6, PREVIEW_Y + 20,
                     0xFFB8C7CE, false);
-            return;
+        } else {
+            graphics.text(font, Component.literal(survey.chunkCount() + " scanned chunks"),
+                    PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
         }
 
-        graphics.text(font, Component.literal(survey.chunkCount() + " scanned chunks"),
-                PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
         float ticks = minecraft.player == null ? 0.0F
                 : minecraft.player.tickCount + graphics.partialTicks();
-        float rotation = (ticks * 0.65F) % 360.0F;
+        float rotation = ticks % 360.0F;
         graphics.submitPictureInPictureRenderState(TerrainScanPreviewRenderState.create(
                 PREVIEW_X + 3, PREVIEW_Y + 18, PREVIEW_WIDTH - 6, PREVIEW_HEIGHT - 34,
                 survey.mesh(), rotation, graphics.peekScissorStack()));
