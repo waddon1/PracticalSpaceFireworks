@@ -1,6 +1,6 @@
 # Practical Space Fireworks — 26.4.1 port status
 
-The 26.4.1 port is an incremental reimplementation. The original 1.12-era sources remain in `src/main/java` as migration reference material and are not compiled. Migrated 26.4.1 code is compiled from `src/port/java`.
+The 26.4.1 port is an incremental reimplementation. The development build now targets NeoForge 26.4.1.7-beta, and the mod metadata declares 26.4.1.7-beta as its minimum NeoForge version. The original 1.12-era sources remain in `src/main/java` as migration reference material and are not compiled. Migrated 26.4.1 code is compiled from `src/port/java`.
 
 ## Migrated so far
 
@@ -9,7 +9,7 @@ The 26.4.1 port is an incremental reimplementation. The original 1.12-era source
 - Initial `strut_cube` block and its placeable block item.
 - `controller_simple` block and placeable item.
 - A bounded, server-only connected-component scanner for spacecraft structures (32-block traversal range, 4,096-block cap, PSF-owned blocks only, deterministic position ordering, and incomplete results when adjacent chunks are unloaded).
-- An immutable in-memory spacecraft snapshot that captures relative block positions, block states, and full block-entity NBT using the world's registry access. Snapshot capture refuses client-side, empty, truncated, unloaded, or changed structures.
+- An immutable in-memory spacecraft snapshot that captures relative block positions, block states, and full block-entity NBT using the world's registry access. Snapshot capture refuses client-side, empty, truncated, unloaded, or changed structures. Snapshots can also be checked against live block states and block-entity data before a future launch transaction.
 
 ## Not yet ported
 
