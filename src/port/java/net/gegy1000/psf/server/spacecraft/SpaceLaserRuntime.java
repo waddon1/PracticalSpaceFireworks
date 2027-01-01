@@ -86,9 +86,6 @@ public final class SpaceLaserRuntime {
         if (this.target == null && (storedCharge != 0 || fireTicks != 0)) {
             throw new IllegalArgumentException("Inactive laser cannot retain charge or firing progress");
         }
-        if (storedCharge > strength.requiredEnergy()) {
-            throw new IllegalArgumentException("Laser charge exceeds selected strength");
-        }
     }
 
     public Strength strength() {
