@@ -16,6 +16,14 @@ public final class PSFBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(PracticalSpaceFireworks.MOD_ID);
 
+    public static final DeferredBlock<Block> CONTROLLER_SIMPLE = BLOCKS.register(
+            "controller_simple",
+            id -> new Block(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F))
+    );
+
     public static final DeferredBlock<Block> STRUT_CUBE = BLOCKS.register(
             "strut_cube",
             id -> new Block(BlockBehaviour.Properties.of()
