@@ -81,26 +81,22 @@ public final class BlockLargeSolarPanel extends BlockModule {
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos position, BlockState state, Player player) {
-        if (state.getValue(DUMMY) && !level.isClientSide()) {
-            BlockEntity entity = level.getBlockEntity(position);
-            if (entity instanceof ModuleBlockEntity moduleEntity) {
-                BlockPos masterPosition = moduleEntity.dummyMasterPosition();
-                if (masterPosition != null && level.getBlockState(masterPosition).is(this)) {
-                    level.destroyBlock(masterPosition, true);
+    public BlockState playerWillDestroy(Level level, BlockPos position, BlockState state, Player player) {
+        if (!level.isClientSide()) {
+            if (state.getValue(DUMMY)) {
+                BlockEntity entity = level.getBlockEntity(position);
+                if (entity instanceof ModuleBlockEntity moduleEntity) {
+                    BlockPos masterPosition = moduleEntity.dummyMasterPosition();
+                    if (masterPosition != null && level.getBlockState(masterPosition).is(this)) {
+                        level.destroyBlock(masterPosition, true);
+                    }
                 }
+            } else {
+                // Clean up both extension blocks before the master is removed.
+                removeParts(level, position, state);
             }
         }
-        super.playerWillDestroy(level, position, state, player);
-    }
-
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos position,
-                         BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide() && !state.getValue(DUMMY)) {
-            removeParts(level, position, state);
-        }
-        super.onRemove(state, level, position, newState, movedByPiston);
+        return super.playerWillDestroy(level, position, state, player);
     }
 
     private void removeParts(Level level, BlockPos masterPosition, BlockState masterState) {
