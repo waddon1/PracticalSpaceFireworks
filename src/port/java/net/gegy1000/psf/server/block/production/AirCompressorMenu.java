@@ -31,10 +31,7 @@ public final class AirCompressorMenu extends AbstractContainerMenu {
         this.position = position.immutable();
         addStandardInventorySlots(inventory, 8, 84);
         
-        addSyncedInt(() -> inputAmount, value -> inputAmount = value);
-        addSyncedInt(() -> outputAmount, value -> outputAmount = value);
-        addSyncedInt(() -> active, value -> active = value);
-        if (!level.isClientSide()) updateValues();
+            if (!level.isClientSide()) updateValues();
     }
 
     private void updateValues() {
