@@ -74,16 +74,16 @@ public final class SpacecraftAssemblyValidator {
         if (structure.isValid() && !propulsion.hasPropulsion()) {
             errors.add("The assembly has no connected, operational thrusters.");
         }
-        return new FlightValidation(propulsion, errors);
+        return new PropulsionValidation(propulsion, errors);
     }
 
-    public record FlightValidation(SpacecraftPropulsion.Result propulsion, List<String> errors) {
+    public record PropulsionValidation(SpacecraftPropulsion.Result propulsion, List<String> errors) {
         public FlightValidation {
             errors = Collections.unmodifiableList(new ArrayList<>(errors));
         }
 
         public boolean isValid() {
-            return errors.isEmpty() && propulsion.isFlightCapable();
+            return errors.isEmpty() && propulsion.hasPropulsion();
         }
     }
 
