@@ -4,6 +4,9 @@ import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.gegy1000.psf.server.init.PSFFluids;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.List;
 
@@ -45,6 +48,61 @@ public final class SpacecraftFuelMass {
         }
 
         return new Result(tankCount, keroseneAmount, oxygenAmount, additionalMass, true);
+    }
+
+    /**
+     * Atomically consumes a requested quantity of both propellants from the
+     * connected tanks. If either propellant is insufficient, no tank changes.
+     */
+    public static boolean consume(Level level, List<BlockPos> componentPositions,
+                                  int keroseneRequired, int oxygenRequired) {
+        if (level.isClientSide()) {
+            throw new IllegalArgumentException("Spacecraft fuel must be consumed on the logical server");
+        }
+        if (keroseneRequired < 0 || oxygenRequired < 0) {
+            throw new IllegalArgumentException("Fuel requirements cannot be negative");
+        }
+        if (keroseneRequired == 0 && oxygenRequired == 0) {
+            return true;
+        }
+
+        try (Transaction transaction = Transaction.openRoot()) {
+            int keroseneRemaining = keroseneRequired;
+            int oxygenRemaining = oxygenRequired;
+
+            for (BlockPos position : componentPositions) {
+                if (!level.hasChunkAt(position)) {
+                    return false;
+                }
+                BlockEntity blockEntity = level.getBlockEntity(position);
+                if (!(blockEntity instanceof ModuleBlockEntity module)
+                        || !ModuleBlockEntity.FUEL_TANK_MODULE_ID.equals(module.moduleId())) {
+                    continue;
+                }
+
+                var storage = module.fluidHandler();
+                if (storage == null) {
+                    continue;
+                }
+                if (keroseneRemaining > 0) {
+                    int extracted = storage.extract(0,
+                            FluidResource.of(PSFFluids.KEROSENE.get()),
+                            keroseneRemaining, transaction);
+                    keroseneRemaining -= extracted;
+                }
+                if (oxygenRemaining > 0) {
+                    int extracted = storage.extract(1,
+                            FluidResource.of(PSFFluids.LIQUID_OXYGEN.get()),
+                            oxygenRemaining, transaction);
+                    oxygenRemaining -= extracted;
+                }
+                if (keroseneRemaining == 0 && oxygenRemaining == 0) {
+                    transaction.commit();
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public record Result(int tankCount, int keroseneAmount, int liquidOxygenAmount,
