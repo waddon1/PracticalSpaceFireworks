@@ -1,0 +1,21 @@
+package net.gegy1000.psf;
+
+import com.mojang.logging.LogUtils;
+import net.gegy1000.psf.server.init.PSFBlocks;
+import net.gegy1000.psf.server.init.PSFItems;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+
+@Mod(PracticalSpaceFireworks.MOD_ID)
+public final class PracticalSpaceFireworks {
+    public static final String MOD_ID = "practicalspacefireworks";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public PracticalSpaceFireworks(IEventBus modEventBus, ModContainer modContainer) {
+        PSFBlocks.register(modEventBus);
+        PSFItems.register(modEventBus);
+        LOGGER.info("Practical Space Fireworks 26.4.1 port initialising");
+    }
+}
