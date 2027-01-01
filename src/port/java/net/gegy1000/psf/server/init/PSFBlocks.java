@@ -116,6 +116,8 @@ public final class PSFBlocks {
                     .mapColor(MapColor.METAL).strength(3.0F, 6.0F)));
 
     public static final DeferredBlock<Block> ENTITY_DETECTOR_SIMPLE = registerModule("entity_detector_simple");
+    public static final DeferredBlock<Block> ENTITY_DETECTOR_ADVANCED = registerModule("entity_detector_advanced");
+    public static final DeferredBlock<Block> ENTITY_DETECTOR_CUSTOM = registerModule("entity_detector_custom");
     public static final DeferredBlock<Block> ENTITY_MARKER = registerModule("entity_marker");
     public static final DeferredBlock<Block> TERRAIN_SCANNER = registerModule("terrain_scanner");
 
