@@ -4,6 +4,7 @@ import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.block.valve.FuelValveMenu;
 import net.gegy1000.psf.server.block.production.AirCompressorMenu;
 import net.gegy1000.psf.server.block.production.AirSeparatorMenu;
+import net.gegy1000.psf.server.block.production.KeroseneExtractorMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
@@ -25,6 +26,9 @@ public final class PSFMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<AirSeparatorMenu>> AIR_SEPARATOR =
             MENUS.register("air_separator", () -> IMenuTypeExtension.create(AirSeparatorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<KeroseneExtractorMenu>> KEROSENE_EXTRACTOR =
+            MENUS.register("kerosene_extractor", () -> IMenuTypeExtension.create(KeroseneExtractorMenu::new));
 
     public static void register(IEventBus modEventBus) {
         MENUS.register(modEventBus);
