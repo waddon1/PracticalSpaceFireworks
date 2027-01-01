@@ -3,6 +3,7 @@ package net.gegy1000.psf.server.block.controller;
 import net.gegy1000.psf.server.block.module.ModuleBlockEntity;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.spacecraft.SpacecraftStructureScanner;
+import net.gegy1000.psf.server.spacecraft.SpacecraftFuelMass;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -40,6 +41,15 @@ public final class ControllerBlockEntity extends BlockEntity {
             controller.nextStructureScan = gameTime + RESCAN_INTERVAL_TICKS;
         }
 
+    }
+
+    /** Returns the current connected assembly's propellant mass contribution. */
+    public SpacecraftFuelMass.Result fuelMass(Level level) {
+        return SpacecraftFuelMass.calculate(level, connectedComponents);
+    }
+
+    public List<BlockPos> connectedComponents() {
+        return connectedComponents;
     }
 
     private void refreshStructure(Level level) {
