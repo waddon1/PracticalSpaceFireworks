@@ -75,9 +75,24 @@ tasks.named('processResources', ProcessResources).configure {
     // references so blockstates, models, item definitions and textures resolve.
     from('src/main/resources/assets/psf') {
         into 'assets/practicalspacefireworks'
+        exclude 'textures/blocks/**'
+        exclude 'textures/items/**'
         filesMatching('**/*.json') {
-            filter { line -> line.replace('psf:', 'practicalspacefireworks:') }
+            filter { line ->
+                line.replace('psf:', 'practicalspacefireworks:')
+                    .replace(':blocks/', ':block/')
+                    .replace(':items/', ':item/')
+            }
         }
+    }
+    // Minecraft 1.13+ uses singular texture directories. The inherited 1.12
+    // assets use textures/blocks and textures/items, so relocate them in the
+    // modern namespace and keep the JSON resource locations in sync.
+    from('src/main/resources/assets/psf/textures/blocks') {
+        into 'assets/practicalspacefireworks/textures/block'
+    }
+    from('src/main/resources/assets/psf/textures/items') {
+        into 'assets/practicalspacefireworks/textures/item'
     }
     def replaceProperties = [
         mod_version: mod_version,
