@@ -2,6 +2,7 @@ package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.block.valve.FuelValveMenu;
+import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
 import net.gegy1000.psf.server.block.production.AirCompressorMenu;
 import net.gegy1000.psf.server.block.production.AirSeparatorMenu;
 import net.gegy1000.psf.server.block.production.KeroseneExtractorMenu;
@@ -17,6 +18,9 @@ public final class PSFMenuTypes {
 
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, PracticalSpaceFireworks.MOD_ID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SpacecraftComputerMenu>> SPACECRAFT_COMPUTER =
+            MENUS.register("spacecraft_computer", () -> IMenuTypeExtension.create(SpacecraftComputerMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<FuelValveMenu>> FUEL_VALVE =
             MENUS.register("fuel_valve", () -> IMenuTypeExtension.create(FuelValveMenu::new));
