@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "practicalspacefireworks:models/block/strut_slope.obj",
+  "textures": {
+    "slope": "practicalspacefireworks:block/strut_slope",
+    "cube": "practicalspacefireworks:block/strut_cube",
+    "particle": "practicalspacefireworks:block/strut_slope"
+  },
+  "automatic_culling": false
+}
