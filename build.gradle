@@ -88,7 +88,13 @@ tasks.named('processResources', ProcessResources).configure {
         // model resources live under models/block, so add the required path.
         filesMatching('blockstates/**/*.json') {
             filter { line ->
-                line.replace('"model": "practicalspacefireworks:', '"model": "practicalspacefireworks:block/')
+                line.replace('.obj"', '"')
+                    .replace('"model": "practicalspacefireworks:', '"model": "practicalspacefireworks:block/')
+            }
+        }
+        filesMatching('**/*.mtl') {
+            filter { line ->
+                line.replace('psf:blocks/', '#texture0')
             }
         }
     }
