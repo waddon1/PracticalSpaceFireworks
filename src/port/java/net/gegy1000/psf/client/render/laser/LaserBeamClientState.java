@@ -12,6 +12,7 @@ import net.gegy1000.psf.server.init.PSFSounds;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Client-only cache of server-authoritative beam transitions for rendering and audio. */
 public final class LaserBeamClientState {
@@ -46,11 +47,15 @@ public final class LaserBeamClientState {
                 if (visual.state() != SpaceLaserRuntime.BeamState.FIRING || visual.age() % 3 != 0) continue;
                 Vec3 emitter = visual.emitterPosition();
                 double spread = 0.65D;
-                level.addParticle(ParticleTypes.SMOKE, emitter.x + (level.random.nextDouble() - 0.5D) * spread,
-                        emitter.y + 0.9D, emitter.z + (level.random.nextDouble() - 0.5D) * spread,
+                level.addParticle(ParticleTypes.SMOKE,
+                        emitter.x + (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread,
+                        emitter.y + 0.9D,
+                        emitter.z + (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread,
                         0.0D, 0.015D, 0.0D);
-                level.addParticle(ParticleTypes.END_ROD, emitter.x + (level.random.nextDouble() - 0.5D) * 0.35D,
-                        emitter.y + 0.8D, emitter.z + (level.random.nextDouble() - 0.5D) * 0.35D,
+                level.addParticle(ParticleTypes.END_ROD,
+                        emitter.x + (ThreadLocalRandom.current().nextDouble() - 0.5D) * 0.35D,
+                        emitter.y + 0.8D,
+                        emitter.z + (ThreadLocalRandom.current().nextDouble() - 0.5D) * 0.35D,
                         0.0D, 0.025D, 0.0D);
             }
         }
