@@ -145,7 +145,8 @@ public final class BlockStrutSlope extends BlockModule {
         if (orientation.secondary.getAxis().isVertical()) {
             box = rotateToDirection(box, orientation.secondary.getOpposite());
         }
-        Direction facing = orientation.rotate(Direction.NORTH);
+        Direction facing = orientation.rotate(orientation.secondary == Direction.UP
+                ? Direction.SOUTH : Direction.NORTH);
         return rotateToDirection(box, facing);
     }
 
