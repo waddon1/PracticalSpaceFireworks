@@ -2,6 +2,7 @@ package net.gegy1000.psf.server.init;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.server.block.controller.BlockController;
+import net.gegy1000.psf.server.block.control.BlockSpacecraftComputer;
 import net.gegy1000.psf.server.block.module.BlockModule;
 import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.gegy1000.psf.server.block.module.BlockFuelTank;
@@ -33,6 +34,11 @@ public final class PSFBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(3.0F, 6.0F))
     );
+
+    public static final DeferredBlock<Block> REMOTE_CONTROL_SYSTEM = BLOCKS.register(
+            "remote_control_system", id -> new BlockSpacecraftComputer(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(3.0F, 6.0F)));
 
     public static final DeferredBlock<Block> STRUT_CUBE = BLOCKS.register(
             "strut_cube",
