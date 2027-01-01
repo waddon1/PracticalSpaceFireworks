@@ -6,6 +6,7 @@ import net.gegy1000.psf.server.init.PSFFluids;
 import net.gegy1000.psf.server.init.PSFBlockEntities;
 import net.gegy1000.psf.server.init.PSFItems;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
+import net.gegy1000.psf.server.init.PSFCreativeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
