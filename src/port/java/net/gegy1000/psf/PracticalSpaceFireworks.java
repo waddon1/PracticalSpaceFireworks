@@ -27,7 +27,7 @@ public final class PracticalSpaceFireworks {
         PSFBlockEntities.register(modEventBus);
         PSFItems.register(modEventBus);
         PSFMenuTypes.register(modEventBus);
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             PSFClientRegistries.register(modEventBus);
         }
         modEventBus.addListener(this::registerCapabilities);
