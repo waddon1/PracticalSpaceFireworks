@@ -59,7 +59,7 @@ public final class BlockController extends BaseEntityBlock {
 
         SpacecraftLaunchService.LaunchResult result =
                 SpacecraftLaunchService.launch(serverLevel, position);
-        player.displayClientMessage(Component.literal(result.message()), true);
+        player.sendSystemMessage(Component.literal(result.message()));
         return result.launched() ? InteractionResult.CONSUME : InteractionResult.FAIL;
     }
 
