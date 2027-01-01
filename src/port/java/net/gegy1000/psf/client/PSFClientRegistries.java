@@ -2,6 +2,8 @@ package net.gegy1000.psf.client;
 
 import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.client.gui.FuelValveScreen;
+import net.gegy1000.psf.client.gui.AirCompressorScreen;
+import net.gegy1000.psf.client.gui.AirSeparatorScreen;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -17,6 +19,8 @@ public final class PSFClientRegistries {
 
     static {
         MENU_SCREENS.registerScreen(PSFMenuTypes.FUEL_VALVE, FuelValveScreen::new);
+        MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_COMPRESSOR, AirCompressorScreen::new);
+        MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_SEPARATOR, AirSeparatorScreen::new);
     }
 
     private PSFClientRegistries() {}
