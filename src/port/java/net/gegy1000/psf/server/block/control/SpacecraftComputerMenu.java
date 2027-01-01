@@ -82,7 +82,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
                     "message.practicalspacefireworks.spacecraft_selected", selected.name()));
             ResourceKey<net.minecraft.world.level.Level> dimension =
                     ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
-            var targetLevel = serverPlayer.serverLevel().getServer().getLevel(dimension);
+            var targetLevel = serverPlayer.level().getServer().getLevel(dimension);
             if (targetLevel == null) {
                 PacketDistributor.sendToPlayer(serverPlayer, TerrainScanPayload.empty(selected.id()));
                 return true;
