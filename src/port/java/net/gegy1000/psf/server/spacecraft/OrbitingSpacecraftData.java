@@ -471,6 +471,10 @@ public final class OrbitingSpacecraftData extends SavedData {
             BlockPos orbitPosition = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
             int originChunkX = orbitPosition.getX() >> 4;
             int originChunkZ = orbitPosition.getZ() >> 4;
+            SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
+                    updated, level.registryAccess(), 100_000);
+            if (energy.energyExtracted() != 100_000) continue;
+
             CompoundTag scanData;
             try {
                 scanData = TerrainScanData.scan(level, originChunkX, originChunkZ);
@@ -480,10 +484,6 @@ public final class OrbitingSpacecraftData extends SavedData {
                         record.id(), part.relativePosition(), exception);
                 continue;
             }
-
-            SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
-                    updated, level.registryAccess(), 100_000);
-            if (energy.energyExtracted() != 100_000) continue;
 
             TerrainScanData.writeToBlockEntity(blockEntityData, scanData);
             updated = energy.snapshot().withBlockEntityData(
