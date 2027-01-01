@@ -30,5 +30,6 @@
   "block.practicalspacefireworks.air_separator": "Air Separator",
   "item.practicalspacefireworks.air_separator": "Air Separator",
   "gui.psf.air_compressor": "Air Compressor",
-  "gui.psf.air_separator": "Air Separator"
+  "gui.psf.air_separator": "Air Separator",
+  "gui.psf.kerosene_extractor": "Kerosene Extractor"
 }

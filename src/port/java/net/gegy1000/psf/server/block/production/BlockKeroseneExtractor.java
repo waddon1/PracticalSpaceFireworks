@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -61,6 +62,15 @@ public final class BlockKeroseneExtractor extends BaseEntityBlock {
                 ? null
                 : createTickerHelper(type, PSFBlockEntities.KEROSENE_EXTRACTOR.get(),
                         KeroseneExtractorBlockEntity::serverTick);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos position,
+                                               Player player, BlockHitResult hit) {
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(new KeroseneExtractorMenuProvider(level, position));
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

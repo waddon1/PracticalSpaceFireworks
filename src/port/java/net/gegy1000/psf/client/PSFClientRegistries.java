@@ -4,6 +4,7 @@ import net.gegy1000.psf.PracticalSpaceFireworks;
 import net.gegy1000.psf.client.gui.FuelValveScreen;
 import net.gegy1000.psf.client.gui.AirCompressorScreen;
 import net.gegy1000.psf.client.gui.AirSeparatorScreen;
+import net.gegy1000.psf.client.gui.KeroseneExtractorScreen;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -21,6 +22,7 @@ public final class PSFClientRegistries {
         MENU_SCREENS.registerScreen(PSFMenuTypes.FUEL_VALVE, FuelValveScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_COMPRESSOR, AirCompressorScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_SEPARATOR, AirSeparatorScreen::new);
+        MENU_SCREENS.registerScreen(PSFMenuTypes.KEROSENE_EXTRACTOR, KeroseneExtractorScreen::new);
     }
 
     private PSFClientRegistries() {}
