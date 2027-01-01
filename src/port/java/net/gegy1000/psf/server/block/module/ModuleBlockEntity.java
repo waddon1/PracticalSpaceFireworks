@@ -21,7 +21,8 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  * expose energy storage through this block entity.</p>
  */
 public final class ModuleBlockEntity extends BlockEntity {
-    public static final String SOLAR_PANEL_MODULE_ID = "practicalspacefireworks:solar_panel_small";
+    public static final String SOLAR_PANEL_SMALL_MODULE_ID = "practicalspacefireworks:solar_panel_small";
+    public static final String SOLAR_PANEL_LARGE_MODULE_ID = "practicalspacefireworks:solar_panel_large";
     public static final String THRUSTER_MODULE_ID = "practicalspacefireworks:thruster_simple";
     private static final double SIMPLE_THRUSTER_THRUST = 150_000.0D;
     private static final int SIMPLE_THRUSTER_FUEL_DRAIN = 125;
@@ -120,6 +121,22 @@ public final class ModuleBlockEntity extends BlockEntity {
         }
         return (fuelAmount(0) / (double) FUEL_TANK_CAPACITY) * KEROSENE_DENSITY * 0.4D
                 + (fuelAmount(1) / (double) FUEL_TANK_CAPACITY) * LIQUID_OXYGEN_DENSITY * 0.4D;
+    }
+
+    public SolarPanelStats solarPanelStats() {
+        if (SOLAR_PANEL_SMALL_MODULE_ID.equals(moduleId)) {
+            return new SolarPanelStats(8);
+        }
+        if (SOLAR_PANEL_LARGE_MODULE_ID.equals(moduleId)) {
+            return new SolarPanelStats(20);
+        }
+        return null;
+    }
+
+    public record SolarPanelStats(int energyPerTick) {
+        public SolarPanelStats {
+            if (energyPerTick <= 0) throw new IllegalArgumentException("Solar output must be positive");
+        }
     }
 
     public ThrusterStats thrusterStats() {
