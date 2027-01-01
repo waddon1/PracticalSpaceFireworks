@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 /**
  * Server-side state machine for the original orbital space laser.
@@ -153,11 +154,12 @@ public final class SpaceLaserRuntime {
      * landingTarget is the resolved surface-height position for the selected
      * target. Returned events must be applied by the owning orbital runtime.
      */
-    public List<Event> tick(int energyExtracted, BlockPos landingTarget) {
+    public List<Event> tick(int energyExtracted, BlockPos landingTarget, Random random) {
         if (energyExtracted < 0 || energyExtracted > ENERGY_PER_TICK) {
             throw new IllegalArgumentException("Extracted laser energy must be between 0 and 250");
         }
         if (target == null) return List.of();
+        Objects.requireNonNull(random, "random");
 
         List<Event> events = new ArrayList<>(9);
         if (storedCharge < strength.requiredEnergy()) {
@@ -174,6 +176,12 @@ public final class SpaceLaserRuntime {
         }
 
         if (fireTicks < FIRE_DELAY_TICKS) {
+            if (FIRE_DELAY_TICKS - fireTicks < 30
+                    && random.nextInt((int) (5.0D / strength.multiplier())) == 0) {
+                int offsetX = random.nextInt(7) - 3;
+                int offsetZ = random.nextInt(7) - 3;
+                events.add(new ExplosionEvent(landingTarget.offset(offsetX, 1, offsetZ), 1.0F));
+            }
             fireTicks++;
             return List.copyOf(events);
         }
