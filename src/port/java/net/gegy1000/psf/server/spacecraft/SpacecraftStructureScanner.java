@@ -71,19 +71,26 @@ public final class SpacecraftStructureScanner {
 
             if (node.distance() >= MAX_DISTANCE) {
                 for (Direction direction : Direction.values()) {
+                    if (!canConnect(currentState, direction)) {
+                        continue;
+                    }
                     BlockPos adjacent = node.position().relative(direction);
                     if (!level.hasChunkAt(adjacent)) {
                         incomplete = true;
-                    } else if (isComponent(level.getBlockState(adjacent)) && !visited.contains(adjacent)) {
-                        limitReached = true;
+                    } else {
+                        BlockState adjacentState = level.getBlockState(adjacent);
+                        if (isComponent(adjacentState)
+                                && !adjacentState.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                                && !visited.contains(adjacent)) {
+                            limitReached = true;
+                        }
                     }
                 }
                 continue;
             }
 
             for (Direction direction : Direction.values()) {
-                if (currentState.getBlock() instanceof BlockModule
-                        && currentState.getValue(BlockModule.FACING) != direction) {
+                if (!canConnect(currentState, direction)) {
                     continue;
                 }
 
@@ -119,6 +126,11 @@ public final class SpacecraftStructureScanner {
 
         return new Result(positions, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ),
                 incomplete || limitReached || !pending.isEmpty());
+    }
+
+    private static boolean canConnect(BlockState state, Direction direction) {
+        return !(state.getBlock() instanceof BlockModule)
+                || state.getValue(BlockModule.FACING) == direction;
     }
 
     private static boolean isComponent(BlockState state) {
