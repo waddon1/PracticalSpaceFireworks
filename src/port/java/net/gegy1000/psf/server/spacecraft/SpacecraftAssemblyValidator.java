@@ -78,7 +78,7 @@ public final class SpacecraftAssemblyValidator {
     }
 
     public record PropulsionValidation(SpacecraftPropulsion.Result propulsion, List<String> errors) {
-        public FlightValidation {
+        public PropulsionValidation {
             errors = Collections.unmodifiableList(new ArrayList<>(errors));
         }
 
