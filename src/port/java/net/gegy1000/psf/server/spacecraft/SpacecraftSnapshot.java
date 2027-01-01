@@ -1,7 +1,11 @@
 package net.gegy1000.psf.server.spacecraft;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -9,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -65,7 +70,8 @@ public final class SpacecraftSnapshot {
             BlockEntity blockEntity = level.getBlockEntity(worldPosition);
             CompoundTag blockEntityData = blockEntity == null
                     ? null
-                    : blockEntity.saveWithFullMetadata(level.registryAccess()).copy();
+                    : normalizeBlockEntityData(
+                            blockEntity.saveWithFullMetadata(level.registryAccess()), relative);
 
             parts.add(new Part(relative, state, blockEntityData));
         }
@@ -112,12 +118,107 @@ public final class SpacecraftSnapshot {
             BlockEntity blockEntity = level.getBlockEntity(worldPosition);
             CompoundTag currentData = blockEntity == null
                     ? null
-                    : blockEntity.saveWithFullMetadata(level.registryAccess());
+                    : normalizeBlockEntityData(
+                            blockEntity.saveWithFullMetadata(level.registryAccess()), part.relativePosition());
             if (!Objects.equals(part.blockEntityData(), currentData)) {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * Serialises every spacecraft component into a self-contained NBT payload.
+     * Block-entity coordinates are relative to the snapshot origin so the
+     * saved craft can be reconstructed without depending on its former world
+     * position.
+     */
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("min_x", minimum.getX());
+        tag.putInt("min_y", minimum.getY());
+        tag.putInt("min_z", minimum.getZ());
+        tag.putInt("max_x", maximum.getX());
+        tag.putInt("max_y", maximum.getY());
+        tag.putInt("max_z", maximum.getZ());
+
+        ListTag partList = new ListTag();
+        for (Part part : parts) {
+            CompoundTag partTag = new CompoundTag();
+            partTag.putInt("x", part.relativePosition().getX());
+            partTag.putInt("y", part.relativePosition().getY());
+            partTag.putInt("z", part.relativePosition().getZ());
+            partTag.put("state", NbtUtils.writeBlockState(part.state()));
+            CompoundTag blockEntityData = part.blockEntityData();
+            if (blockEntityData != null) {
+                partTag.put("block_entity", blockEntityData);
+            }
+            partList.add(partTag);
+        }
+        tag.put("parts", partList);
+        return tag;
+    }
+
+    /**
+     * Reconstructs the immutable snapshot using the world's current block
+     * registry. Unknown or malformed block states are rejected rather than
+     * silently replacing spacecraft components with air.
+     */
+    public static SpacecraftSnapshot load(CompoundTag tag, HolderLookup.Provider registries) {
+        BlockPos minimum = new BlockPos(
+                tag.getIntOr("min_x", 0),
+                tag.getIntOr("min_y", 0),
+                tag.getIntOr("min_z", 0));
+        BlockPos maximum = new BlockPos(
+                tag.getIntOr("max_x", 0),
+                tag.getIntOr("max_y", 0),
+                tag.getIntOr("max_z", 0));
+
+        List<Part> parts = new ArrayList<>();
+        ListTag partList = tag.getListOrEmpty("parts");
+        for (int index = 0; index < partList.size(); index++) {
+            CompoundTag partTag = partList.getCompoundOrEmpty(index);
+            BlockPos relative = new BlockPos(
+                    partTag.getIntOr("x", 0),
+                    partTag.getIntOr("y", 0),
+                    partTag.getIntOr("z", 0));
+            CompoundTag stateTag = partTag.getCompoundOrEmpty("state");
+            BlockState state = NbtUtils.readBlockState(
+                    registries.lookupOrThrow(Registries.BLOCK), stateTag);
+            CompoundTag blockEntityData = partTag.getCompound("block_entity")
+                    .map(CompoundTag::copy)
+                    .orElse(null);
+            parts.add(new Part(relative, state, blockEntityData));
+        }
+
+        if (parts.isEmpty()) {
+            throw new IllegalArgumentException("Saved spacecraft snapshot contains no components");
+        }
+        return new SpacecraftSnapshot(minimum, maximum, parts);
+    }
+
+    /**
+     * Returns a new snapshot with updated block-entity payloads. Keys are
+     * relative positions; components omitted from the map remain unchanged.
+     */
+    public SpacecraftSnapshot withBlockEntityData(Map<BlockPos, CompoundTag> updates) {
+        if (updates.isEmpty()) return this;
+        List<Part> updated = new ArrayList<>(parts.size());
+        for (Part part : parts) {
+            CompoundTag data = updates.get(part.relativePosition());
+            updated.add(data == null
+                    ? part
+                    : new Part(part.relativePosition(), part.state(), data));
+        }
+        return new SpacecraftSnapshot(minimum, maximum, updated);
+    }
+
+    private static CompoundTag normalizeBlockEntityData(CompoundTag original, BlockPos relativePosition) {
+        CompoundTag normalized = original.copy();
+        normalized.putInt("x", relativePosition.getX());
+        normalized.putInt("y", relativePosition.getY());
+        normalized.putInt("z", relativePosition.getZ());
+        return normalized;
     }
 
     public record Part(BlockPos relativePosition, BlockState state, CompoundTag blockEntityData) {
