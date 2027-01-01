@@ -9,7 +9,10 @@ import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.gegy1000.psf.client.PSFClientRegistries;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
@@ -24,6 +27,9 @@ public final class PracticalSpaceFireworks {
         PSFBlockEntities.register(modEventBus);
         PSFItems.register(modEventBus);
         PSFMenuTypes.register(modEventBus);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            PSFClientRegistries.register(modEventBus);
+        }
         modEventBus.addListener(this::registerCapabilities);
         LOGGER.info("Practical Space Fireworks 26.4.1 port initialising");
     }
