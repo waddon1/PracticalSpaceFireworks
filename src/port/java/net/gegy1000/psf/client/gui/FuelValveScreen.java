@@ -4,12 +4,13 @@ import net.gegy1000.psf.server.block.valve.FuelValveMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.util.List;
 
 public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu> {
-    private static final int TANK_X = 61;
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("psf", "textures/gui/fuel_valve.png");\n    private static final int TEXTURE_WIDTH = 256;\n    private static final int TEXTURE_HEIGHT = 256;\n    private static final int TANK_X = 61;
     private static final int TANK_Y = 13;
     private static final int TANK_WIDTH = 20;
     private static final int TANK_HEIGHT = 63;
@@ -24,9 +25,9 @@ public final class FuelValveScreen extends AbstractContainerScreen<FuelValveMenu
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        super.extractBackground(graphics);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF252A30);
-        graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF343B43);
+        graphics.blit(TEXTURE, leftPos, topPos, leftPos + imageWidth, topPos + imageHeight,
+                0.0F, imageWidth / (float) TEXTURE_WIDTH,
+                0.0F, imageHeight / (float) TEXTURE_HEIGHT);
     }
 
     @Override
