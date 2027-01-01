@@ -28,6 +28,11 @@ public final class PSFCreativeTabs {
                         output.accept(PSFItems.SOLAR_PANEL_SMALL.get());
                         output.accept(PSFItems.SOLAR_PANEL_LARGE.get());
                         output.accept(PSFItems.LASER.get());
+                        output.accept(PSFItems.ENTITY_DETECTOR_SIMPLE.get());
+                        output.accept(PSFItems.ENTITY_DETECTOR_ADVANCED.get());
+                        output.accept(PSFItems.ENTITY_DETECTOR_CUSTOM.get());
+                        output.accept(PSFItems.ENTITY_MARKER.get());
+                        output.accept(PSFItems.TERRAIN_SCANNER.get());
                         output.accept(PSFItems.FUEL_TANK.get());
                         output.accept(PSFItems.FUEL_VALVE.get());
                         output.accept(PSFItems.KEROSENE_EXTRACTOR.get());

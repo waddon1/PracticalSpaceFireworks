@@ -497,21 +497,30 @@ public final class OrbitingSpacecraftData extends SavedData {
         long gameTime = level.getGameTime();
         SpacecraftSnapshot updated = snapshot;
 
+        Set<BlockPos> activeDetectorPositions = new HashSet<>();
         for (SpacecraftSnapshot.Part part : updated.parts()) {
-            if (!part.state().is(PSFBlocks.ENTITY_DETECTOR_SIMPLE.get())) continue;
+            int range = entityDetectorRange(part.state(), part.blockEntityData());
+            if (range < 0) continue;
+
+            BlockPos modulePosition = part.relativePosition();
+            activeDetectorPositions.add(modulePosition);
+            CompoundTag moduleData = part.blockEntityData();
+            if (moduleData != null && !moduleData.getBooleanOr("psf_entity_detector_enabled", true)) {
+                craftDetections.put(modulePosition, List.of());
+                continue;
+            }
             if (Math.floorMod(gameTime, 200L) != 0L) continue;
 
             SpacecraftPower.SnapshotEnergy energy = SpacecraftPower.extractExactFromBatteries(
                     updated, level.registryAccess(), 6_000);
             if (energy.energyExtracted() != 6_000) {
-                craftDetections.put(part.relativePosition(), List.of());
+                craftDetections.put(modulePosition, List.of());
                 continue;
             }
             updated = energy.snapshot();
 
             int satelliteChunkX = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getX() >> 4;
             int satelliteChunkZ = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ()).getZ() >> 4;
-            int range = 1;
             int minX = (satelliteChunkX - range) * 16;
             int maxX = (satelliteChunkX + range + 1) * 16;
             int minZ = (satelliteChunkZ - range) * 16;
@@ -523,8 +532,9 @@ public final class OrbitingSpacecraftData extends SavedData {
                                     && Math.abs((entity.getBlockX() >> 4) - satelliteChunkX) <= range
                                     && Math.abs((entity.getBlockZ() >> 4) - satelliteChunkZ) <= range)
                     .stream().map(LivingEntity::getUUID).toList();
-            craftDetections.put(part.relativePosition(), found);
+            craftDetections.put(modulePosition, found);
         }
+        craftDetections.keySet().removeIf(position -> !activeDetectorPositions.contains(position));
 
         if (Math.floorMod(gameTime, 40L) == 0L) {
             List<UUID> candidates = craftDetections.values().stream().flatMap(Collection::stream).distinct().toList();
@@ -580,6 +590,17 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         return updated;
+    }
+
+    private static int entityDetectorRange(net.minecraft.world.level.block.state.BlockState state,
+                                            CompoundTag moduleData) {
+        if (state.is(PSFBlocks.ENTITY_DETECTOR_SIMPLE.get())) return 1;
+        if (state.is(PSFBlocks.ENTITY_DETECTOR_ADVANCED.get())) return 5;
+        if (state.is(PSFBlocks.ENTITY_DETECTOR_CUSTOM.get())) {
+            int configured = moduleData == null ? 5 : moduleData.getIntOr("psf_entity_detector_range", 5);
+            return Math.clamp(configured, 1, 16);
+        }
+        return -1;
     }
 
     /** Converts a snapshot-relative module position to its world-space block centre. */
