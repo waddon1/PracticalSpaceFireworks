@@ -34,6 +34,10 @@ public final class PSFItems {
             "strut_cube", PSFBlocks.STRUT_CUBE
     );
 
+    public static final DeferredItem<BlockItem> STRUT_SLOPE = ITEMS.registerSimpleBlockItem(
+            "strut_slope", PSFBlocks.STRUT_SLOPE
+    );
+
     public static final DeferredItem<BlockItem> FUEL_TANK = ITEMS.registerSimpleBlockItem(
             "fuel_tank", PSFBlocks.FUEL_TANK
     );

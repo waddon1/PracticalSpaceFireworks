@@ -1,18 +1,57 @@
 {
-  "forge_marker": 1,
   "variants": {
-    "orientation=north_down": { "model": "psf:strut_slope.obj", "x": 270, "y": 90 },
-    "orientation=north_up": { "model": "psf:strut_slope.obj", "x": 90, "y": 90 },
-    "orientation=north_west": { "model": "psf:strut_slope.obj", "y": 90 },
-    "orientation=north_east": { "model": "psf:strut_slope.obj", "y": 180 },
-    "orientation=south_down": { "model": "psf:strut_slope.obj", "x": 270, "y": 270 },
-    "orientation=south_up": { "model": "psf:strut_slope.obj", "x": 90, "y": 270 },
-    "orientation=south_west": { "model": "psf:strut_slope.obj" },
-    "orientation=south_east": { "model": "psf:strut_slope.obj", "y": 270 },
-    "orientation=west_down": { "model": "psf:strut_slope.obj", "x": 270 },
-    "orientation=west_up": { "model": "psf:strut_slope.obj", "x": 90 },
-    "orientation=east_down": { "model": "psf:strut_slope.obj", "x": 270, "y": 180 },
-    "orientation=east_up": { "model": "psf:strut_slope.obj", "x": 90, "y": 180 },
-    "inventory": { "model": "psf:strut_slope.obj", "transform": "forge:default-block" }
+    "orientation=north_down": {
+      "model": "psf:block/strut_slope",
+      "x": 270,
+      "y": 90
+    },
+    "orientation=north_up": {
+      "model": "psf:block/strut_slope",
+      "x": 90,
+      "y": 90
+    },
+    "orientation=north_west": {
+      "model": "psf:block/strut_slope",
+      "y": 90
+    },
+    "orientation=north_east": {
+      "model": "psf:block/strut_slope",
+      "y": 180
+    },
+    "orientation=south_down": {
+      "model": "psf:block/strut_slope",
+      "x": 270,
+      "y": 270
+    },
+    "orientation=south_up": {
+      "model": "psf:block/strut_slope",
+      "x": 90,
+      "y": 270
+    },
+    "orientation=south_west": {
+      "model": "psf:block/strut_slope"
+    },
+    "orientation=south_east": {
+      "model": "psf:block/strut_slope",
+      "y": 270
+    },
+    "orientation=west_down": {
+      "model": "psf:block/strut_slope",
+      "x": 270
+    },
+    "orientation=west_up": {
+      "model": "psf:block/strut_slope",
+      "x": 90
+    },
+    "orientation=east_down": {
+      "model": "psf:block/strut_slope",
+      "x": 270,
+      "y": 180
+    },
+    "orientation=east_up": {
+      "model": "psf:block/strut_slope",
+      "x": 90,
+      "y": 180
+    }
   }
 }
