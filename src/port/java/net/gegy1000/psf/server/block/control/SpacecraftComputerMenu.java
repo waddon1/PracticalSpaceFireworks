@@ -52,7 +52,8 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
         if (buttonId == 1024) {
             if (selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
             CraftEntry selected = crafts.get(selectedIndex);
-            for (ItemStack stack : player.getInventory().items) {
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
                 if (ItemSpacecraftRemote.bind(stack, selected.id(), selected.dimension())) {
                     if (player instanceof ServerPlayer serverPlayer) {
                         serverPlayer.sendSystemMessage(Component.translatable(
