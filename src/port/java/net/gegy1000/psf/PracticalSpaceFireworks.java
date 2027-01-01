@@ -40,7 +40,7 @@ public final class PracticalSpaceFireworks {
         event.registerBlockEntity(
                 Capabilities.Energy.BLOCK,
                 PSFBlockEntities.AIR_INTAKE.get(),
-                (intake, side) -> intake.energyHandler()
+                (intake, side) -> intake.energyHandler(side)
         );
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
@@ -50,7 +50,7 @@ public final class PracticalSpaceFireworks {
         event.registerBlockEntity(
                 Capabilities.Energy.BLOCK,
                 PSFBlockEntities.AIR_COMPRESSOR.get(),
-                (compressor, side) -> compressor.energyHandler()
+                (compressor, side) -> compressor.energyHandler(side)
         );
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
