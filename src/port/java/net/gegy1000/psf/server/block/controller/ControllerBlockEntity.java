@@ -39,13 +39,59 @@ public final class ControllerBlockEntity extends BlockEntity {
 
         long gameTime = level.getGameTime();
         if (gameTime >= controller.nextStructureScan) {
-            SpacecraftStructureScanner.Result result =
-                    SpacecraftStructureScanner.scan(level, position);
-            controller.connectedComponents = result.positions();
+            controller.refreshStructure(level);
             controller.nextStructureScan = gameTime + RESCAN_INTERVAL_TICKS;
         }
 
         controller.transferSolarEnergy(level);
+    }
+
+    private void refreshStructure(Level level) {
+        releaseConnectedModules(level);
+
+        SpacecraftStructureScanner.Result result =
+                SpacecraftStructureScanner.scan(level, getBlockPos());
+        List<BlockPos> claimedComponents = new ArrayList<>();
+
+        for (BlockPos componentPosition : result.positions()) {
+            if (componentPosition.equals(getBlockPos())) {
+                claimedComponents.add(componentPosition);
+                continue;
+            }
+
+            BlockEntity component = level.getBlockEntity(componentPosition);
+            if (component instanceof ModuleBlockEntity module
+                    && module.claimController(getBlockPos())) {
+                claimedComponents.add(componentPosition);
+            }
+        }
+
+        connectedComponents = List.copyOf(claimedComponents);
+    }
+
+    private void releaseConnectedModules(Level level) {
+        BlockPos controllerPosition = getBlockPos();
+        for (BlockPos componentPosition : connectedComponents) {
+            if (componentPosition.equals(controllerPosition)
+                    || !level.hasChunkAt(componentPosition)) {
+                continue;
+            }
+
+            BlockEntity component = level.getBlockEntity(componentPosition);
+            if (component instanceof ModuleBlockEntity module) {
+                module.releaseController(controllerPosition);
+            }
+        }
+        connectedComponents = List.of();
+    }
+
+    @Override
+    public void setRemoved() {
+        Level level = getLevel();
+        if (level != null && !level.isClientSide()) {
+            releaseConnectedModules(level);
+        }
+        super.setRemoved();
     }
 
     private void transferSolarEnergy(Level level) {
