@@ -84,7 +84,10 @@ public class BlockModule extends BaseEntityBlock {
 
         BlockPos supportPosition = position.relative(facing.getOpposite());
         BlockState support = level.getBlockState(supportPosition);
-        if (isStructuralModule() || attachmentRule != AttachmentRule.STRUCTURAL) {
+        if (attachmentRule != AttachmentRule.STRUCTURAL) {
+            return support.isFaceSturdy(level, supportPosition, facing);
+        }
+        if (isStructuralModule()) {
             return isStructuralSupport(support)
                     || support.isFaceSturdy(level, supportPosition, facing);
         }
@@ -111,7 +114,10 @@ public class BlockModule extends BaseEntityBlock {
         }
         BlockPos supportPosition = position.relative(facing.getOpposite());
         BlockState support = level.getBlockState(supportPosition);
-        if (isStructuralModule() || attachmentRule != AttachmentRule.STRUCTURAL) {
+        if (attachmentRule != AttachmentRule.STRUCTURAL) {
+            return support.isFaceSturdy(level, supportPosition, facing);
+        }
+        if (isStructuralModule()) {
             return isStructuralSupport(support)
                     || support.isFaceSturdy(level, supportPosition, facing);
         }
