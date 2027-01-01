@@ -65,6 +65,10 @@ public final class PSFItems {
             "solar_panel_large", PSFBlocks.SOLAR_PANEL_LARGE
     );
 
+    public static final DeferredItem<BlockItem> LASER = ITEMS.registerSimpleBlockItem(
+            "laser", PSFBlocks.LASER
+    );
+
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
     }
