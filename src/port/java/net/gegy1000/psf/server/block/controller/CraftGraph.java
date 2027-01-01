@@ -1,6 +1,7 @@
 package net.gegy1000.psf.server.block.controller;
 
 import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.block.module.BlockLaser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -87,8 +88,7 @@ public final class CraftGraph {
                 }
 
                 BlockState neighborState = level.getBlockState(neighborPosition);
-                if (!exposesConnection(state, direction)
-                        || !exposesConnection(neighborState, direction.getOpposite())) {
+                if (!canConnect(state, neighborState, direction)) {
                     continue;
                 }
 
@@ -100,7 +100,36 @@ public final class CraftGraph {
         return new CraftGraph(adjacency);
     }
 
-    private static boolean exposesConnection(BlockState state, Direction direction) {
+    private static boolean canConnect(BlockState state, BlockState adjacent, Direction direction) {
+        if (state.getBlock() instanceof BlockLaser) {
+            Direction facing = state.getValue(BlockModule.FACING);
+            boolean dummy = state.getValue(BlockLaser.DUMMY);
+            if (dummy) {
+                return direction == facing.getOpposite()
+                        && adjacent.getBlock() instanceof BlockLaser
+                        && !adjacent.getValue(BlockLaser.DUMMY)
+                        && adjacent.getValue(BlockModule.FACING) == facing;
+            }
+            if (direction == facing) {
+                return adjacent.getBlock() instanceof BlockLaser
+                        && adjacent.getValue(BlockLaser.DUMMY)
+                        && adjacent.getValue(BlockModule.FACING) == facing;
+            }
+            return direction == facing.getOpposite()
+                    && exposesGenericConnection(adjacent, direction.getOpposite());
+        }
+
+        if (adjacent.getBlock() instanceof BlockLaser) {
+            if (adjacent.getValue(BlockLaser.DUMMY)) return false;
+            return direction == adjacent.getValue(BlockModule.FACING)
+                    && exposesGenericConnection(state, direction);
+        }
+
+        return exposesGenericConnection(state, direction)
+                && exposesGenericConnection(adjacent, direction.getOpposite());
+    }
+
+    private static boolean exposesGenericConnection(BlockState state, Direction direction) {
         return !(state.getBlock() instanceof BlockModule module)
                 || !module.isDirectional()
                 || state.getValue(BlockModule.FACING) == direction.getOpposite();
