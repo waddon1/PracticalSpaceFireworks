@@ -6,6 +6,8 @@ import net.gegy1000.psf.client.gui.AirCompressorScreen;
 import net.gegy1000.psf.client.gui.AirSeparatorScreen;
 import net.gegy1000.psf.client.gui.KeroseneExtractorScreen;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
+import net.gegy1000.psf.server.init.PSFEntities;
+import net.gegy1000.psf.client.render.spacecraft.SpacecraftFlightRenderer;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -17,18 +19,22 @@ import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 public final class PSFClientRegistries {
     private static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
             DependentDeferredRegister.createMenuScreens(PracticalSpaceFireworks.MOD_ID);
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
+            DependentDeferredRegister.createEntityRenderers(PracticalSpaceFireworks.MOD_ID);
 
     static {
         MENU_SCREENS.registerScreen(PSFMenuTypes.FUEL_VALVE, FuelValveScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_COMPRESSOR, AirCompressorScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_SEPARATOR, AirSeparatorScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.KEROSENE_EXTRACTOR, KeroseneExtractorScreen::new);
+        ENTITY_RENDERERS.registerRenderer(PSFEntities.SPACECRAFT_FLIGHT, SpacecraftFlightRenderer::new);
     }
 
     private PSFClientRegistries() {}
 
     public static void register(IEventBus modEventBus) {
         MENU_SCREENS.register(modEventBus);
+        ENTITY_RENDERERS.register(modEventBus);
         modEventBus.addListener(PSFClientRegistries::registerFluidModels);
     }
 

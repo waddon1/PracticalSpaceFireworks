@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -35,6 +36,9 @@ public final class OrbitingSpacecraftData extends SavedData {
                     Codec.INT.fieldOf("anchor_x").forGetter(CraftRecord::anchorX),
                     Codec.INT.fieldOf("anchor_y").forGetter(CraftRecord::anchorY),
                     Codec.INT.fieldOf("anchor_z").forGetter(CraftRecord::anchorZ),
+                    Codec.DOUBLE.optionalFieldOf("orbit_x", 0.0D).forGetter(CraftRecord::orbitX),
+                    Codec.DOUBLE.optionalFieldOf("orbit_y", 1000.0D).forGetter(CraftRecord::orbitY),
+                    Codec.DOUBLE.optionalFieldOf("orbit_z", 0.0D).forGetter(CraftRecord::orbitZ),
                     CompoundTag.CODEC.fieldOf("snapshot").forGetter(CraftRecord::snapshot)
             ).apply(instance, CraftRecord::new));
 
@@ -72,11 +76,17 @@ public final class OrbitingSpacecraftData extends SavedData {
      * snapshot is copied into the save record so later mutations cannot alter
      * the caller's construction snapshot.
      */
-    public void add(UUID id, String name, BlockPos anchor, SpacecraftSnapshot snapshot) {
+    public void add(UUID id, String name, BlockPos anchor,
+                    Vec3 orbitPosition, SpacecraftSnapshot snapshot) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(anchor, "anchor");
+        Objects.requireNonNull(orbitPosition, "orbitPosition");
         Objects.requireNonNull(snapshot, "snapshot");
+        if (!Double.isFinite(orbitPosition.x) || !Double.isFinite(orbitPosition.y)
+                || !Double.isFinite(orbitPosition.z)) {
+            throw new IllegalArgumentException("Orbit position must be finite");
+        }
         if (snapshot.size() == 0) {
             throw new IllegalArgumentException("Cannot register an empty spacecraft");
         }
@@ -87,9 +97,18 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         crafts.put(key, new CraftRecord(key, name,
-                anchor.getX(), anchor.getY(), anchor.getZ(), snapshot.save()));
+                anchor.getX(), anchor.getY(), anchor.getZ(),
+                orbitPosition.x, orbitPosition.y, orbitPosition.z, snapshot.save()));
         malformedCrafts.remove(key);
         setDirty();
+    }
+
+    /**
+     * Backward-compatible registration for callers that predate orbital
+     * coordinates. New launches should supply the actual flight position.
+     */
+    public void add(UUID id, String name, BlockPos anchor, SpacecraftSnapshot snapshot) {
+        add(id, name, anchor, new Vec3(anchor.getX() + 0.5D, 1000.0D, anchor.getZ() + 0.5D), snapshot);
     }
 
     public boolean remove(UUID id) {
@@ -170,10 +189,12 @@ public final class OrbitingSpacecraftData extends SavedData {
         return angle + (eased - angle) / 3.0D;
     }
 
-    public record CraftInfo(UUID id, String name, BlockPos anchor, CompoundTag snapshot) {
+    public record CraftInfo(UUID id, String name, BlockPos anchor,
+                            Vec3 orbitPosition, CompoundTag snapshot) {
         public CraftInfo {
             Objects.requireNonNull(id);
             Objects.requireNonNull(name);
+            Objects.requireNonNull(orbitPosition);
             anchor = anchor.immutable();
             snapshot = snapshot.copy();
         }
@@ -185,10 +206,13 @@ public final class OrbitingSpacecraftData extends SavedData {
     }
 
     private record CraftRecord(String id, String name, int anchorX, int anchorY, int anchorZ,
-                               CompoundTag snapshot) {
+                               double orbitX, double orbitY, double orbitZ, CompoundTag snapshot) {
         private CraftRecord {
             Objects.requireNonNull(id);
             Objects.requireNonNull(name);
+            if (!Double.isFinite(orbitX) || !Double.isFinite(orbitY) || !Double.isFinite(orbitZ)) {
+                throw new IllegalArgumentException("Invalid saved orbit position");
+            }
             snapshot = snapshot.copy();
         }
 
@@ -198,12 +222,14 @@ public final class OrbitingSpacecraftData extends SavedData {
         }
 
         private CraftRecord withSnapshot(CompoundTag updatedSnapshot) {
-            return new CraftRecord(id, name, anchorX, anchorY, anchorZ, updatedSnapshot);
+            return new CraftRecord(id, name, anchorX, anchorY, anchorZ,
+                    orbitX, orbitY, orbitZ, updatedSnapshot);
         }
 
         private CraftInfo toInfo() {
             return new CraftInfo(UUID.fromString(id), name,
-                    new BlockPos(anchorX, anchorY, anchorZ), snapshot);
+                    new BlockPos(anchorX, anchorY, anchorZ),
+                    new Vec3(orbitX, orbitY, orbitZ), snapshot);
         }
     }
 }
