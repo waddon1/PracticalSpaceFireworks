@@ -2,6 +2,7 @@
   "gui.psf.fuel_valve": "Fuel Valve",
   "gui.practicalspacefireworks.spacecraft_computer": "Spacecraft Control Computer",
   "gui.practicalspacefireworks.spacecraft_count": "Registered spacecraft: %s",
+  "gui.practicalspacefireworks.component_count": "Components: %s",
   "gui.practicalspacefireworks.no_spacecraft": "No orbiting spacecraft registered.",
   "gui.practicalspacefireworks.more_spacecraft": "%s more spacecraft available.",
   "message.practicalspacefireworks.spacecraft_selected": "Selected spacecraft: %s",
