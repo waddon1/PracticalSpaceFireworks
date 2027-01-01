@@ -1,6 +1,7 @@
 package net.gegy1000.psf.client.gui;
 
 import net.gegy1000.psf.server.block.production.KeroseneExtractorMenu;
+import net.gegy1000.psf.server.block.production.KeroseneExtractorBlockEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
