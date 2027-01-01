@@ -141,6 +141,52 @@ public final class OrbitingSpacecraftData extends SavedData {
     }
 
     /**
+     * Returns the installed master laser modules and their persisted operating
+     * state for a registered spacecraft. The relative positions are the stable
+     * identifiers used by remote-control requests.
+     */
+    public List<LaserInfo> lasers(ServerLevel level, UUID craftId) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(craftId, "craftId");
+        CraftRecord record = crafts.get(craftId.toString());
+        if (record == null || malformedCrafts.contains(record.id())) return List.of();
+
+        final SpacecraftSnapshot snapshot;
+        try {
+            snapshot = SpacecraftSnapshot.load(record.snapshot(), level.registryAccess());
+        } catch (RuntimeException exception) {
+            malformedCrafts.add(record.id());
+            PracticalSpaceFireworks.LOGGER.error("Cannot inspect lasers on malformed spacecraft {}", record.id(), exception);
+            return List.of();
+        }
+
+        List<LaserInfo> result = new ArrayList<>();
+        for (SpacecraftSnapshot.Part part : snapshot.parts()) {
+            if (!part.state().is(PSFBlocks.LASER.get())
+                    || part.state().getValue(BlockLaser.DUMMY)
+                    || part.blockEntityData() == null) continue;
+            CompoundTag runtimeTag = part.blockEntityData().getCompound("psf_laser")
+                    .orElseGet(CompoundTag::new);
+            SpaceLaserRuntime runtime = SpaceLaserRuntime.load(runtimeTag);
+            result.add(new LaserInfo(part.relativePosition(), runtime.strength(),
+                    runtime.target(), runtime.storedCharge(), runtime.strength().requiredEnergy(),
+                    runtime.fireTicks(), runtime.isActive()));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Read-only laser state exposed to the remote-control interface. */
+    public record LaserInfo(BlockPos relativePosition, SpaceLaserRuntime.Strength strength,
+                            BlockPos target, int storedCharge, int requiredEnergy,
+                            int fireTicks, boolean active) {
+        public LaserInfo {
+            relativePosition = Objects.requireNonNull(relativePosition).immutable();
+            Objects.requireNonNull(strength);
+            target = target == null ? null : target.immutable();
+        }
+    }
+
+    /**
      * Activates a laser mounted at a relative spacecraft position against a
      * world-space target. The request is accepted only for a registered craft
      * and a master laser module contained in its immutable snapshot.
@@ -175,6 +221,10 @@ public final class OrbitingSpacecraftData extends SavedData {
             SpaceLaserRuntime runtime = SpaceLaserRuntime.load(runtimeTag);
             BlockPos craftBlock = BlockPos.containing(record.orbitX(), record.orbitY(), record.orbitZ());
             BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, craftBlock);
+            // Reject an out-of-range request without disturbing an existing shot.
+            if (surface.distSqr(target) > SpaceLaserRuntime.MAX_TARGET_DISTANCE_SQUARED) {
+                return false;
+            }
             runtime.activate(surface, target);
             data.put("psf_laser", runtime.save());
             SpacecraftSnapshot updated = snapshot.withBlockEntityData(Map.of(part.relativePosition(), data));
