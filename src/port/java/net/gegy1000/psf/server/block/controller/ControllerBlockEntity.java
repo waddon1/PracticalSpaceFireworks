@@ -57,7 +57,7 @@ public final class ControllerBlockEntity extends BlockEntity {
         int solarPanelCount = 0;
 
         for (BlockPos componentPosition : connectedComponents) {
-            if (componentPosition.equals(worldPosition)) {
+            if (componentPosition.equals(getBlockPos())) {
                 continue;
             }
 
