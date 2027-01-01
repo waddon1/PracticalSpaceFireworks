@@ -16,7 +16,30 @@ import java.util.List;
  * batteries.</p>
  */
 public final class SpacecraftPower {
+    private static final LogisticCurve DOWN_CURVE = new LogisticCurve(-0.9D, 0.0D, -80.0D);
+    private static final LogisticCurve UP_CURVE = new LogisticCurve(0.9D, 0.0D, -80.0D);
+
     private SpacecraftPower() {}
+
+    /**
+     * Reproduces the original solar-panel celestial-angle response curve.
+     * The supplied angle is the world's normalized celestial angle [0, 1].
+     */
+    public static double solarMultiplier(double celestialAngle) {
+        if (!Double.isFinite(celestialAngle) || celestialAngle < 0.0D || celestialAngle > 1.0D) {
+            throw new IllegalArgumentException("Celestial angle must be finite and within [0, 1]");
+        }
+        if (celestialAngle <= 0.5D) {
+            return 1.0D + DOWN_CURVE.value(celestialAngle - 0.25D);
+        }
+        return 0.1D + UP_CURVE.value(celestialAngle - 0.75D);
+    }
+
+    private record LogisticCurve(double capacity, double a, double b) {
+        private double value(double x) {
+            return capacity / (1.0D + Math.exp(a + b * x));
+        }
+    }
 
     public static Result inspect(Level level, List<BlockPos> componentPositions) {
         if (level.isClientSide()) {
@@ -82,6 +105,21 @@ public final class SpacecraftPower {
 
         public boolean hasStorage() {
             return complete && batteryCapacity > 0;
+        }
+
+        /**
+         * Calculates this assembly's instantaneous solar output using the
+         * original per-panel ceiling operation. This is still a prediction;
+         * the orbit tick must distribute the returned energy to batteries.
+         */
+        public int generationAtCelestialAngle(double celestialAngle) {
+            if (!complete) return 0;
+            double multiplier = solarMultiplier(celestialAngle);
+            int smallOutput = (int) Math.ceil(8.0D * multiplier);
+            int largeOutput = (int) Math.ceil(20.0D * multiplier);
+            return Math.addExact(
+                    Math.multiplyExact(smallSolarPanels, smallOutput),
+                    Math.multiplyExact(largeSolarPanels, largeOutput));
         }
     }
 }
