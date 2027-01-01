@@ -15,6 +15,7 @@ import net.gegy1000.psf.client.render.laser.LaserBeamClientState;
 import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
+import net.gegy1000.psf.server.network.CraftPreviewPayload;
 import net.gegy1000.psf.server.init.PSFFluids;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
