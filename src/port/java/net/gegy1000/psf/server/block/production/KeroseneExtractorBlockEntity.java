@@ -96,10 +96,16 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
 
     private boolean beginBatch() {
         ItemResource resource = items.getResource(0);
-        if (resource.isEmpty()) return false;
+        if (resource.isEmpty()) {
+            totalOutput = -1;
+            return false;
+        }
 
         int yield = fuelYield(resource);
-        if (yield <= 0 || kerosene.getAmountAsInt(0) + yield > TANK_CAPACITY) return false;
+        if (yield <= 0 || kerosene.getAmountAsInt(0) + yield > TANK_CAPACITY) {
+            totalOutput = -1;
+            return false;
+        }
 
         try (Transaction transaction = Transaction.openRoot()) {
             if (items.extract(0, resource, 1, transaction) != 1) return false;
