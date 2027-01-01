@@ -13,6 +13,6 @@
     "P": { "item": "#IRON_PLATE" }
   },
   "result": {
-    "id": "psf:entity_detector_advanced"
+    "item": "psf:entity_detector_advanced"
   }
 }
