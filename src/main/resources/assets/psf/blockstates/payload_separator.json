@@ -1,30 +1,25 @@
 {
-  "forge_marker": 1,
-  "variants": {
-    "secure=false": {
-      "model": "forge:multi-layer",
-      "custom": {
-        "base": "psf:payload_separator#block",
-        "Solid": "psf:payload_separator#block",
-        "Cutout": "psf:payload_separator#light"
+  "multipart": [
+    {
+      "apply": {
+        "model": "psf:payload_separator"
       }
     },
-    "secure=true": {
-      "model": "forge:multi-layer",
-      "custom": {
-        "base": "psf:payload_separator#block",
-        "Solid": "psf:payload_separator#block",
-        "Cutout": "psf:payload_separator#light_secure"
+    {
+      "when": {
+        "secure": "false"
+      },
+      "apply": {
+        "model": "psf:payload_separator_light"
       }
     },
-    "block": {
-      "model": "psf:payload_separator"
-    },
-    "light": {
-      "model": "psf:payload_separator_light"
-    },
-    "light_secure": {
-      "model": "psf:payload_separator_light_secure"
+    {
+      "when": {
+        "secure": "true"
+      },
+      "apply": {
+        "model": "psf:payload_separator_light_secure"
+      }
     }
-  }
+  ]
 }
