@@ -1,0 +1,9 @@
+{
+  "loader": "neoforge:obj",
+  "model": "practicalspacefireworks:models/block/entity_detector_simple.obj",
+  "textures": {
+    "texture0": "practicalspacefireworks:block/entity_detector_simple",
+    "particle": "practicalspacefireworks:block/entity_detector_simple"
+  },
+  "automatic_culling": false
+}
