@@ -2,9 +2,9 @@ package net.gegy1000.psf.server.spacecraft;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.gegy1000.psf.server.init.PSFBlocks;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -112,9 +112,11 @@ public final class SpacecraftStructureScanner {
     }
 
     private static boolean isComponent(BlockState state) {
-        if (state.isAir()) return false;
-        return "practicalspacefireworks".equals(
-                BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
+        // Do not absorb every block from this mod namespace (for example,
+        // decorative or future utility blocks). Only explicitly approved
+        // spacecraft structure blocks participate in the assembly scan.
+        return state.is(PSFBlocks.CONTROLLER_SIMPLE.get())
+                || state.is(PSFBlocks.STRUT_CUBE.get());
     }
 
     private record Node(BlockPos position, int distance) {}
