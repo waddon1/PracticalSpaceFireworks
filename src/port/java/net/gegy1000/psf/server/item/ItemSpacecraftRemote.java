@@ -53,7 +53,7 @@ public final class ItemSpacecraftRemote extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResultHolder.success(stack);
-        if (!(player instanceof ServerPlayer serverPlayer)) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel currentLevel)) {
             return InteractionResultHolder.pass(stack);
         }
 
@@ -65,7 +65,7 @@ public final class ItemSpacecraftRemote extends Item {
         }
 
         Binding target = binding.get();
-        ServerLevel targetLevel = serverPlayer.server.getAllLevels().stream()
+        ServerLevel targetLevel = currentLevel.getServer().getAllLevels().stream()
                 .filter(candidate -> candidate.dimension().toString().equals(target.dimension()))
                 .findFirst().orElse(null);
         if (targetLevel == null) {
