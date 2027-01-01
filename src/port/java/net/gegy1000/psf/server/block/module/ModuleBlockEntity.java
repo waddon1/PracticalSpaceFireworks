@@ -7,6 +7,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
+import net.gegy1000.psf.server.block.controller.ControllerBlockEntity;
+import java.util.ArrayList;
+import java.util.List;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -28,6 +32,7 @@ public final class ModuleBlockEntity extends BlockEntity {
     private static final double SIMPLE_THRUSTER_THRUST = 150_000.0D;
     private static final int SIMPLE_THRUSTER_FUEL_DRAIN = 125;
     public static final String FUEL_TANK_MODULE_ID = "practicalspacefireworks:fuel_tank";
+    public static final String FUEL_VALVE_MODULE_ID = "practicalspacefireworks:fuel_valve";
     private static final String BATTERY_MODULE_ID = "practicalspacefireworks:battery_simple";
     private static final int FUEL_TANK_CAPACITY = 500;
     private static final double KEROSENE_DENSITY = 810.0D;
@@ -106,7 +111,32 @@ public final class ModuleBlockEntity extends BlockEntity {
     }
 
     public ResourceHandler<FluidResource> fluidHandler() {
-        return FUEL_TANK_MODULE_ID.equals(moduleId) ? fuelStorage : null;
+        if (FUEL_TANK_MODULE_ID.equals(moduleId)) {
+            return fuelStorage;
+        }
+        if (!FUEL_VALVE_MODULE_ID.equals(moduleId) || level == null || ownerController == null
+                || level.isClientSide() || !level.hasChunkAt(ownerController)) {
+            return null;
+        }
+
+        BlockEntity controllerEntity = level.getBlockEntity(ownerController);
+        if (!(controllerEntity instanceof ControllerBlockEntity controller)) {
+            return null;
+        }
+
+        List<ResourceHandler<FluidResource>> connectedTanks = new ArrayList<>();
+        for (BlockPos position : controller.connectedComponents()) {
+            if (position.equals(getBlockPos()) || !level.hasChunkAt(position)) {
+                continue;
+            }
+            BlockEntity connectedEntity = level.getBlockEntity(position);
+            if (connectedEntity instanceof ModuleBlockEntity tank
+                    && FUEL_TANK_MODULE_ID.equals(tank.moduleId())) {
+                connectedTanks.add(tank.fuelStorage);
+            }
+        }
+
+        return connectedTanks.isEmpty() ? null : new CombinedResourceHandler<>(connectedTanks);
     }
 
     /** Fills both original propellants, used only for creative-mode placement. */
