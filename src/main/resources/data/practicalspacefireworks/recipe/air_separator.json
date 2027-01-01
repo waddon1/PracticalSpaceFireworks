@@ -6,10 +6,10 @@
     "IBI"
   ],
   "key": {
-    "I": { "tag": "c:ingots/iron" },
-    "P": { "tag": "c:plates/iron" },
-    "R": { "item": "minecraft:redstone" },
-    "B": { "item": "minecraft:iron_bars" }
+    "I": "#c:ingots/iron",
+    "P": "#c:plates/iron",
+    "R": "minecraft:redstone",
+    "B": "minecraft:iron_bars"
   },
   "result": {
     "id": "practicalspacefireworks:air_separator"
