@@ -105,7 +105,6 @@ public final class AirCompressorBlockEntity extends BlockEntity {
             transaction.commit();
         }
     }
-    }
 
     private void changeMode(Mode next, long now) {
         mode = next;
