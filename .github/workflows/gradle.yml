@@ -9,7 +9,7 @@ on:
       - 26.4.1-dev
 
 concurrency:
-  group: psf-26.4.1-${{ github.ref }}
+  group: psf-26.4.1-${{ github.sha }}
   cancel-in-progress: false
 
 permissions:
