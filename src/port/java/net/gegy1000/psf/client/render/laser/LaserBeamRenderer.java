@@ -104,7 +104,9 @@ public final class LaserBeamRenderer {
         }
     }
 
-    private record RenderFrame(Vec3 cameraPosition, List<BeamVisual> beams) {}\n\n    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 position,
+    private record RenderFrame(Vec3 cameraPosition, List<BeamVisual> beams) {}
+
+    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 position,
                                float red, float green, float blue, float alpha) {
         buffer.addVertex(pose, (float) position.x, (float) position.y, (float) position.z)
                 .setColor(red, green, blue, alpha);
