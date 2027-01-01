@@ -236,7 +236,7 @@ public final class OrbitingSpacecraftData extends SavedData {
 
                 BlockPos target = runtime.target();
                 BlockPos landing = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, target);
-                for (SpaceLaserRuntime.Event event : runtime.tick(energyExtracted, landing, level.random)) {
+                for (SpaceLaserRuntime.Event event : runtime.tick(energyExtracted, landing, new java.util.Random())) {
                     if (event instanceof SpaceLaserRuntime.ExplosionEvent explosion) {
                         BlockPos position = explosion.position();
                         level.explode(null, position.getX() + 0.5D, position.getY(),
