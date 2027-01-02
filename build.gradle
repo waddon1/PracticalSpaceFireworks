@@ -71,14 +71,17 @@ tasks.named('jar', Jar).configure {
 tasks.named('processResources', ProcessResources).configure {
     // The migrated registries use the full mod id, while the inherited 1.12
     // assets are stored under the historical `psf` namespace. Mirror the
-    // complete asset pack into the registered namespace and rewrite resource
-    // references so blockstates, models, item definitions and textures resolve.
+    // model and texture assets into the registered namespace and rewrite
+    // resource references so they resolve.
     from('src/main/resources/assets/psf') {
         into 'assets/practicalspacefireworks'
+        // Modern blockstates and item definitions are authored directly in
+        // the registered namespace. Exclude their legacy counterparts here
+        // to avoid copying the same destination paths twice.
+        exclude 'blockstates/**'
+        exclude 'items/**'
         exclude 'textures/blocks/**'
         exclude 'textures/items/**'
-        // The laser has a modern dummy-state blockstate authored separately.
-        exclude 'blockstates/laser.json'
         filesMatching('**/*.json') {
             filter { line ->
                 line.replace('psf:', 'practicalspacefireworks:')

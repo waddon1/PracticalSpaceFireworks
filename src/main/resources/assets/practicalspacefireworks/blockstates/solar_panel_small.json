@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "psf:block/solar_panel_small", "x": 180, "uvlock": true },
+    "facing=up": { "model": "psf:block/solar_panel_small" },
+    "facing=north": { "model": "psf:block/solar_panel_small", "x": 90 },
+    "facing=south": { "model": "psf:block/solar_panel_small", "x": 90, "y": 180 },
+    "facing=west": { "model": "psf:block/solar_panel_small", "x": 90, "y": 270 },
+    "facing=east": { "model": "psf:block/solar_panel_small", "x": 90, "y": 90 }
+  }
+}

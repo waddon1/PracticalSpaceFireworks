@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "active=false,facing=north": { "model": "psf:block/kerosene_extractor" },
+    "active=false,facing=east": { "model": "psf:block/kerosene_extractor", "y": 90 },
+    "active=false,facing=south": { "model": "psf:block/kerosene_extractor", "y": 180 },
+    "active=false,facing=west": { "model": "psf:block/kerosene_extractor", "y": 270 },
+    "active=true,facing=north": { "model": "psf:block/kerosene_extractor" },
+    "active=true,facing=east": { "model": "psf:block/kerosene_extractor", "y": 90 },
+    "active=true,facing=south": { "model": "psf:block/kerosene_extractor", "y": 180 },
+    "active=true,facing=west": { "model": "psf:block/kerosene_extractor", "y": 270 }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "psf:block/entity_marker",
+      "x": 180
+    },
+    "facing=up": {
+      "model": "psf:block/entity_marker"
+    },
+    "facing=north": {
+      "model": "psf:block/entity_marker",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "psf:block/entity_marker",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "psf:block/entity_marker",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "psf:block/entity_marker",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

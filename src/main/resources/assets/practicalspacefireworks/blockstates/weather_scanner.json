@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "psf:block/weather_scanner", "x": 180 },
+    "facing=up": { "model": "psf:block/weather_scanner" },
+    "facing=north": { "model": "psf:block/weather_scanner", "x": 90 },
+    "facing=south": { "model": "psf:block/weather_scanner", "x": 90, "y": 180 },
+    "facing=east": { "model": "psf:block/weather_scanner", "x": 90, "y": 90 },
+    "facing=west": { "model": "psf:block/weather_scanner", "x": 90, "y": 270 }
+  }
+}

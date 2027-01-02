@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "psf:block/controller_simple", "x": 90 },
+    "facing=up": { "model": "psf:block/controller_simple", "x": 270 },
+    "facing=north": { "model": "psf:block/controller_simple" },
+    "facing=south": { "model": "psf:block/controller_simple", "y": 180 },
+    "facing=west": { "model": "psf:block/controller_simple", "y": 270 },
+    "facing=east": { "model": "psf:block/controller_simple", "y": 90 }
+  }
+}

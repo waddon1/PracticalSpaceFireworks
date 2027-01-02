@@ -1,8 +1,8 @@
 {
   "loader": "neoforge:obj",
-  "model": "practicalspacefireworks:models/block/laser.obj",
+  "model": "psf:models/block/laser.obj",
   "textures": {
-    "texture0": "practicalspacefireworks:block/laser",
+    "texture0": "psf:blocks/laser",
     "particle": "minecraft:block/stone"
   },
   "automatic_culling": false
