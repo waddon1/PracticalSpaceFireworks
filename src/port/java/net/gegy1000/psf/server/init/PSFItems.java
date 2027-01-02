@@ -28,6 +28,17 @@ public final class PSFItems {
                     .setId(ResourceKey.create(Registries.ITEM, id)))
     );
 
+    // Legacy metadata-based crafting materials are separate modern items.
+    public static final DeferredItem<Item> MIRROR = ITEMS.register(
+            "mirror", id -> new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
+    );
+
+    public static final DeferredItem<Item> LIGHT_FILAMENT = ITEMS.register(
+            "light_filament", id -> new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
+    );
+
     public static final DeferredItem<BlockItem> CONTROLLER_SIMPLE = ITEMS.registerSimpleBlockItem(
             "controller_simple", PSFBlocks.CONTROLLER_SIMPLE
     );
