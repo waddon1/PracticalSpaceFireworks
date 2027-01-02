@@ -82,8 +82,12 @@ public final class TerrainScanPreviewRenderer
         float height = maxY - minY + 1.0F;
         float depth = maxZ - minZ + 1.0F;
         float largestDimension = Math.max(width, Math.max(height, depth));
-        float scale = Math.min(8.0F, 72.0F / largestDimension);
+        // Fit the complete assembly into the preview and centre it on all
+        // three axes. Using minY here anchors tall spacecraft at the bottom
+        // of the picture instead of centring them in the available viewport.
+        float scale = Math.min(10.0F, 90.0F / largestDimension);
         double centerX = (minX + maxX + 1.0D) / 2.0D;
+        double centerY = (minY + maxY + 1.0D) / 2.0D;
         double centerZ = (minZ + maxZ + 1.0D) / 2.0D;
 
         poseStack.pushPose();
@@ -91,7 +95,7 @@ public final class TerrainScanPreviewRenderer
             poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotationDegrees(-18.0F)));
             poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(state.rotationDegrees())));
             poseStack.scale(-scale, -scale, -scale);
-            poseStack.translate(-centerX, -minY, -centerZ);
+            poseStack.translate(-centerX, -centerY, -centerZ);
 
             BlockModelResolver resolver = Minecraft.getInstance().getBlockModelResolver();
             for (var part : parts) {

@@ -42,6 +42,8 @@ public final class SpacecraftFlightRenderer
     @Override
     public void extractRenderState(SpacecraftFlightEntity entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        // Spacecraft are rendered as a block assembly. Their individual block
+        // models are submitted with the normal (zero) damage overlay below.
         state.parts = entity.visualParts();
         state.flightYaw = entity.getYRot(partialTick);
         state.minimum = minimum(state.parts);

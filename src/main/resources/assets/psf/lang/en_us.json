@@ -84,5 +84,9 @@
   "message.practicalspacefireworks.deorbit.success": "Deorbit initiated for %s.",
   "message.practicalspacefireworks.deorbit.unavailable": "That spacecraft is no longer available.",
   "message.practicalspacefireworks.deorbit.invalid": "The saved spacecraft structure is invalid; deorbit was cancelled.",
-  "message.practicalspacefireworks.deorbit.failed": "Could not create the deorbiting spacecraft entity."
+  "message.practicalspacefireworks.deorbit.failed": "Could not create the deorbiting spacecraft entity.",
+  "gui.practicalspacefireworks.rename_spacecraft": "Spacecraft name",
+  "gui.practicalspacefireworks.rename": "Rename",
+  "message.practicalspacefireworks.rename.success": "Spacecraft renamed to %s.",
+  "message.practicalspacefireworks.rename.invalid": "That spacecraft name is invalid or the spacecraft no longer exists."
 }
