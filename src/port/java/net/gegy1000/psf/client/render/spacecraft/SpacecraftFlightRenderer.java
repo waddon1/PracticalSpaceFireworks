@@ -42,6 +42,7 @@ public final class SpacecraftFlightRenderer
     public void extractRenderState(SpacecraftFlightEntity entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.parts = entity.visualParts();
+        state.flightYaw = entity.getYRot(partialTick);
         state.minimum = minimum(state.parts);
         state.maximum = maximum(state.parts);
     }
@@ -61,7 +62,7 @@ public final class SpacecraftFlightRenderer
             // Entity yaw is updated by the server during powered ascent. Apply
             // it around the craft centre so the visible block assembly follows
             // the same orientation instead of rotating only the entity AABB.
-            poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-state.flightYaw));
             for (SpacecraftFlightEntity.VisualPart part : state.parts) {
                 BlockPos relative = part.relativePosition();
                 poseStack.pushPose();
@@ -114,5 +115,6 @@ public final class SpacecraftFlightRenderer
         private List<SpacecraftFlightEntity.VisualPart> parts = List.of();
         private BlockPos minimum = BlockPos.ZERO;
         private BlockPos maximum = BlockPos.ZERO;
+        private float flightYaw;
     }
 }
