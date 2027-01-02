@@ -74,8 +74,6 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             @Override public int get() { return customDetectorCount; }
             @Override public void set(int value) { customDetectorCount = value; }
         });
-    }
-
         addDataSlot(new DataSlot() {
             @Override public int get() { return laserStrengthOrdinal; }
             @Override public void set(int value) { laserStrengthOrdinal = Math.clamp(value, 0, 2); }
@@ -84,6 +82,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             @Override public int get() { return hasLaser; }
             @Override public void set(int value) { hasLaser = value; }
         });
+    }
 
     public int laserStrengthOrdinal() { return laserStrengthOrdinal; }
     public boolean hasLaser() { return hasLaser != 0; }
