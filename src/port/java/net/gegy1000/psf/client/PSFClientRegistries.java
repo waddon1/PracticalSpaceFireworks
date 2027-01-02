@@ -25,7 +25,6 @@ import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -41,6 +40,8 @@ public final class PSFClientRegistries {
             DependentDeferredRegister.createMenuScreens(PracticalSpaceFireworks.MOD_ID);
     private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
             DependentDeferredRegister.createEntityRenderers(PracticalSpaceFireworks.MOD_ID);
+    private static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS =
+            DependentDeferredRegister.createParticleProviders(PracticalSpaceFireworks.MOD_ID);
 
     static {
         MENU_SCREENS.registerScreen(PSFMenuTypes.SPACECRAFT_COMPUTER, SpacecraftComputerScreen::new);
@@ -49,6 +50,8 @@ public final class PSFClientRegistries {
         MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_SEPARATOR, AirSeparatorScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.KEROSENE_EXTRACTOR, KeroseneExtractorScreen::new);
         ENTITY_RENDERERS.registerRenderer(PSFEntities.SPACECRAFT_FLIGHT, SpacecraftFlightRenderer::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(
+                PSFParticleTypes.ROCKET_PLUME, RocketPlumeParticle.Provider::new);
     }
 
     private PSFClientRegistries() {}
@@ -56,8 +59,8 @@ public final class PSFClientRegistries {
     public static void register(IEventBus modEventBus) {
         MENU_SCREENS.register(modEventBus);
         ENTITY_RENDERERS.register(modEventBus);
+        PARTICLE_PROVIDERS.register(modEventBus);
         modEventBus.addListener(PSFClientRegistries::registerFluidModels);
-        modEventBus.addListener(PSFClientRegistries::registerParticleProviders);
         modEventBus.addListener(PSFClientRegistries::registerPictureInPictureRenderers);
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LaserBeamClientState.tick());
@@ -65,10 +68,6 @@ public final class PSFClientRegistries {
         NeoForge.EVENT_BUS.addListener(SpacecraftCameraShake::computeCameraAngles);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::extract);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::submit);
-    }
-
-    private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(PSFParticleTypes.ROCKET_PLUME.get(), RocketPlumeParticle.Provider::new);
     }
 
     private static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {

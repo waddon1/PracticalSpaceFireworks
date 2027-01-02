@@ -6,6 +6,7 @@ import net.gegy1000.psf.server.spacecraft.SpacecraftFlightRuntime;
 import net.gegy1000.psf.server.spacecraft.SpacecraftFuelMass;
 import net.gegy1000.psf.server.spacecraft.SpacecraftPropulsion;
 import net.gegy1000.psf.server.spacecraft.SpacecraftSnapshot;
+import net.gegy1000.psf.server.init.PSFParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
