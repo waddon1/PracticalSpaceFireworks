@@ -1,10 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": ["QGQ", "GLG", "QGQ"],
+  "pattern": [
+    "QPQ",
+    "PLP",
+    "PGP"
+  ],
   "key": {
-    "Q": {"item": "minecraft:quartz"},
-    "G": {"item": "minecraft:glass_pane"},
-    "L": {"item": "minecraft:redstone_lamp"}
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "P": {
+      "item": "minecraft:glass_pane"
+    },
+    "L": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
   },
-  "result": {"id": "practicalspacefireworks:light_filament"}
+  "result": {
+    "id": "practicalspacefireworks:light_filament"
+  }
 }
