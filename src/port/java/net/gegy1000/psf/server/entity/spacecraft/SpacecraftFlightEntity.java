@@ -234,7 +234,7 @@ public final class SpacecraftFlightEntity extends Entity {
             double nozzleZ = getZ() + relative.getZ() - depth / 2.0D + 0.5D;
             AABB exhaust = new AABB(
                     nozzleX - 0.25D, nozzleY - 1.0D - exhaustLength, nozzleZ - 0.25D,
-                    nozzleX + 0.25D, nozzleY - 1.0D, nozzleZ + 0.25D);
+                    nozzleX + 0.25D, nozzleY, nozzleZ + 0.25D);
 
             for (LivingEntity target : serverLevel.getEntitiesOfClass(
                     LivingEntity.class, exhaust, candidate -> candidate.isAlive())) {
