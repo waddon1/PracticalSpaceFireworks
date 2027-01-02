@@ -149,6 +149,12 @@ public final class SpacecraftFuelMass {
      * entities and returns a new snapshot containing the updated tank data.
      * On insufficient supply, the original snapshot remains unchanged.
      */
+    /**
+     * Mirrors the legacy launch state: it checked that both propellants had
+     * some fluid available, then attempted to drain the force-scaled amount.
+     * A short tank could therefore supply a partial drain while the launch
+     * curve still applied its full calculated thrust for that tick.
+     */
     public static SnapshotConsumption consume(SpacecraftSnapshot snapshot,
                                               HolderLookup.Provider registries,
                                               int keroseneRequired, int oxygenRequired) {
@@ -158,11 +164,10 @@ public final class SpacecraftFuelMass {
         if (keroseneRequired < 0 || oxygenRequired < 0) {
             throw new IllegalArgumentException("Fuel requirements cannot be negative");
         }
-        if (keroseneRequired == 0 && oxygenRequired == 0) {
-            return new SnapshotConsumption(snapshot, true);
-        }
 
         Map<BlockPos, ModuleBlockEntity> tanks = new HashMap<>();
+        int availableKerosene = 0;
+        int availableOxygen = 0;
         for (SpacecraftSnapshot.Part part : snapshot.parts()) {
             CompoundTag blockEntityData = part.blockEntityData();
             if (blockEntityData == null) continue;
@@ -172,13 +177,23 @@ public final class SpacecraftFuelMass {
             if (blockEntity instanceof ModuleBlockEntity module
                     && ModuleBlockEntity.FUEL_TANK_MODULE_ID.equals(module.moduleId())) {
                 tanks.put(part.relativePosition(), module);
+                availableKerosene = Math.addExact(availableKerosene, module.fuelAmount(0));
+                availableOxygen = Math.addExact(availableOxygen, module.fuelAmount(1));
             }
         }
 
-        int keroseneRemaining = keroseneRequired;
-        int oxygenRemaining = oxygenRequired;
+        // The original preview-drain check required both fluids to be
+        // non-empty, not to contain the entire requested amount.
+        if (availableKerosene <= 0 || availableOxygen <= 0) {
+            return new SnapshotConsumption(snapshot, false);
+        }
+
+        Map<BlockPos, CompoundTag> changed = new HashMap<>();
         try (Transaction transaction = Transaction.openRoot()) {
-            for (ModuleBlockEntity tank : tanks.values()) {
+            int keroseneRemaining = keroseneRequired;
+            int oxygenRemaining = oxygenRequired;
+            for (Map.Entry<BlockPos, ModuleBlockEntity> entry : tanks.entrySet()) {
+                ModuleBlockEntity tank = entry.getValue();
                 var storage = tank.fluidHandler();
                 if (storage == null) continue;
                 if (keroseneRemaining > 0) {
@@ -193,16 +208,18 @@ public final class SpacecraftFuelMass {
                             oxygenRemaining, transaction);
                     oxygenRemaining -= extracted;
                 }
-                if (keroseneRemaining == 0 && oxygenRemaining == 0) {
-                    transaction.commit();
-                    Map<BlockPos, CompoundTag> changed = new HashMap<>();
-                    tanks.forEach((position, module) ->
-                            changed.put(position, module.saveWithFullMetadata(registries)));
-                    return new SnapshotConsumption(snapshot.withBlockEntityData(changed), true);
-                }
+                if (keroseneRemaining == 0 && oxygenRemaining == 0) break;
             }
+
+            // Commit whatever the old handler could actually drain. A
+            // zero-amount force-curve tick still succeeds if both tanks were
+            // non-empty, exactly as the legacy preview/execute pair did.
+            transaction.commit();
         }
-        return new SnapshotConsumption(snapshot, false);
+
+        tanks.forEach((position, module) ->
+                changed.put(position, module.saveWithFullMetadata(registries)));
+        return new SnapshotConsumption(snapshot.withBlockEntityData(changed), true);
     }
 
     public record SnapshotConsumption(SpacecraftSnapshot snapshot, boolean consumed) {
