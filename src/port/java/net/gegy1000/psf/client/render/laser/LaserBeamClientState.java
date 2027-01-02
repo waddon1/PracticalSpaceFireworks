@@ -79,19 +79,46 @@ public final class LaserBeamClientState {
         }
         if (level != null) {
             for (BeamVisual visual : BEAMS.values()) {
-                if (visual.state() != SpaceLaserRuntime.BeamState.FIRING || visual.age() % 3 != 0) continue;
+                boolean charging = visual.state() == SpaceLaserRuntime.BeamState.CHARGING;
+                boolean firing = visual.state() == SpaceLaserRuntime.BeamState.FIRING;
+                if ((!charging && !firing) || visual.age() % (charging ? 4 : 2) != 0) continue;
+
                 Vec3 emitter = visual.emitterPosition();
-                double spread = 0.65D;
-                level.addParticle(ParticleTypes.SMOKE,
-                        emitter.x + (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread,
-                        emitter.y + 0.9D,
-                        emitter.z + (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread,
-                        0.0D, 0.015D, 0.0D);
-                level.addParticle(ParticleTypes.END_ROD,
-                        emitter.x + (ThreadLocalRandom.current().nextDouble() - 0.5D) * 0.35D,
-                        emitter.y + 0.8D,
-                        emitter.z + (ThreadLocalRandom.current().nextDouble() - 0.5D) * 0.35D,
-                        0.0D, 0.025D, 0.0D);
+                Vec3 target = Vec3.atCenterOf(visual.target());
+                Vec3 direction = target.subtract(emitter);
+                double length = direction.length();
+                if (length < 1.0D) continue;
+                Vec3 unit = direction.scale(1.0D / length);
+
+                // Vanilla particles provide a reliable visible fallback even
+                // if the custom geometry render pass is unavailable.
+                int samples = charging ? 3 : 8;
+                for (int i = 0; i < samples; i++) {
+                    double progress = (i + ThreadLocalRandom.current().nextDouble()) / samples;
+                    Vec3 point = emitter.add(direction.scale(progress));
+                    double spread = charging ? 0.10D : 0.22D;
+                    double offsetX = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
+                    double offsetY = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
+                    double offsetZ = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
+                    level.addParticle(charging ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK,
+                            point.x + offsetX, point.y + offsetY, point.z + offsetZ,
+                            unit.x * (charging ? 0.01D : 0.08D),
+                            unit.y * (charging ? 0.01D : 0.08D),
+                            unit.z * (charging ? 0.01D : 0.08D));
+                }
+
+                // Keep a visible energy build-up at the emitter while charging.
+                if (charging) {
+                    level.addParticle(ParticleTypes.END_ROD,
+                            emitter.x, emitter.y + 0.85D, emitter.z,
+                            0.0D, 0.025D, 0.0D);
+                } else {
+                    level.addParticle(ParticleTypes.SMOKE,
+                            emitter.x + (ThreadLocalRandom.current().nextDouble() - 0.5D) * 0.35D,
+                            emitter.y + 0.9D,
+                            emitter.z + (ThreadLocalRandom.current().nextDouble() - 0.5D) * 0.35D,
+                            0.0D, 0.015D, 0.0D);
+                }
             }
         }
         BEAMS.replaceAll((key, visual) -> new BeamVisual(
