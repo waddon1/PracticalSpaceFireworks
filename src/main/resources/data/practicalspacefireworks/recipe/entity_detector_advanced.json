@@ -1,28 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "RGR",
-    "SES",
-    "PPP"
-  ],
+  "pattern": ["RGR", "SES", "PPP"],
   "key": {
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "S": {
-      "item": "practicalspacefireworks:entity_detector_simple"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
-    },
-    "P": {
-      "item": "minecraft:heavy_weighted_pressure_plate"
-    }
+    "R": "minecraft:redstone",
+    "G": "minecraft:gold_ingot",
+    "S": "practicalspacefireworks:entity_detector_simple",
+    "E": "minecraft:ender_eye",
+    "P": "minecraft:heavy_weighted_pressure_plate"
   },
-  "result": {
-    "id": "practicalspacefireworks:entity_detector_advanced"
-  }
+  "result": {"id": "practicalspacefireworks:entity_detector_advanced"}
 }
