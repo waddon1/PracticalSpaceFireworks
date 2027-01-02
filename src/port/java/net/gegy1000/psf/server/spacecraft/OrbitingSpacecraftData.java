@@ -55,7 +55,7 @@ public final class OrbitingSpacecraftData extends SavedData {
                     Codec.DOUBLE.optionalFieldOf("orbit_x", 0.0D).forGetter(CraftRecord::orbitX),
                     Codec.DOUBLE.optionalFieldOf("orbit_y", 1000.0D).forGetter(CraftRecord::orbitY),
                     Codec.DOUBLE.optionalFieldOf("orbit_z", 0.0D).forGetter(CraftRecord::orbitZ),
-                    Codec.FLOAT.optionalFieldOf("orbit_yaw", 0.0F).forGetter(CraftRecord::yaw),
+                    Codec.FLOAT.optionalFieldOf("orbit_yaw", 180.0F).forGetter(CraftRecord::yaw),
                     Codec.FLOAT.optionalFieldOf("orbit_pitch", 0.0F).forGetter(CraftRecord::pitch),
                     CompoundTag.CODEC.fieldOf("snapshot").forGetter(CraftRecord::snapshot)
             ).apply(instance, CraftRecord::new));
@@ -99,7 +99,7 @@ public final class OrbitingSpacecraftData extends SavedData {
      */
     public void add(UUID id, String name, BlockPos anchor,
                     Vec3 orbitPosition, SpacecraftSnapshot snapshot) {
-        add(id, name, anchor, orbitPosition, 0.0F, 0.0F, snapshot);
+        add(id, name, anchor, orbitPosition, 180.0F, 0.0F, snapshot);
     }
 
     /** Adds a spacecraft with its final flight orientation for recovery. */
