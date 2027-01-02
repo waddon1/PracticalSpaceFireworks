@@ -1,18 +1,11 @@
 {
-  "result": {
-    "item": "psf:crafting_material",
-    "data": 1
-  },
-  "pattern": [
-    "QPQ",
-    "PLP",
-    "PGP"
-  ],
   "type": "minecraft:crafting_shaped",
+  "pattern": ["QPQ", "PLP", "PGP"],
   "key": {
-    "Q": { "item": "#QUARTZ" },
-    "P": { "item": "#GLASS_PANE_COLORLESS" },
-    "L": { "item": "minecraft:redstone_lamp" },
-    "G": { "item": "#GOLD_INGOT" }
-  }
+    "Q": {"item": "minecraft:quartz"},
+    "P": {"item": "minecraft:glass_pane"},
+    "L": {"item": "minecraft:redstone_lamp"},
+    "G": {"item": "minecraft:gold_ingot"}
+  },
+  "result": {"id": "psf:light_filament"}
 }
