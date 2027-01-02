@@ -202,9 +202,23 @@ public final class SpacecraftFlightEntity extends Entity {
         Vec3 desiredMovement = tick.position().subtract(previousPosition);
         move(MoverType.SELF, desiredMovement);
         setDeltaMovement(tick.velocity());
+
+        // The original craft gradually pitches/yaws as upward velocity builds.
+        // Keep the rotation server-authoritative so the rendered structure and
+        // later recovery orientation follow the same flight state.
+        if (flight.stage() == SpacecraftFlightRuntime.Stage.LAUNCH) {
+            setYRot(getYRot() + (float) (Math.max(tick.velocity().y, 0.0D) * 0.5D));
+        }
         setCraftBoundingBox();
 
-        if (verticalCollision && tick.velocity().y < -1.0D) {
+        if (verticalCollision && tick.velocity().y <= -1.0D) {
+            double impactSpeed = -tick.velocity().y;
+            double explosionStrength = Math.max(0.0D,
+                    Math.log10(Math.max(impactSpeed * dryMass, 1.0E-6D)) + 1.0D);
+            if (explosionStrength > 0.0D) {
+                serverLevel.explode(this, getX(), getBoundingBox().minY, getZ(),
+                        (float) explosionStrength, Level.ExplosionInteraction.TNT);
+            }
             flight.crash();
             discard();
             return;
