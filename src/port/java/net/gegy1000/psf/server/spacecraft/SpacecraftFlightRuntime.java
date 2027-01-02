@@ -126,6 +126,20 @@ public final class SpacecraftFlightRuntime {
                 launching ? launchAcceleration : 0.0D, false);
     }
 
+    /**
+     * Resolves contact with the launch pad while the engines are still
+     * building enough thrust to lift the craft. The world collision solver
+     * clips the entity's movement, so the simulation must be brought back
+     * to the actual grounded position instead of accumulating invisible
+     * downward velocity inside the flight runtime.
+     */
+    public void resolveLaunchGroundContact(Vec3 actualPosition) {
+        Objects.requireNonNull(actualPosition);
+        if (stage != Stage.LAUNCH) return;
+        position = actualPosition;
+        velocity = new Vec3(velocity.x, 0.0D, velocity.z);
+    }
+
     /** Marks a collision with the ground as a terminal crash. */
     public void crash() {
         stage = Stage.CRASHED;
