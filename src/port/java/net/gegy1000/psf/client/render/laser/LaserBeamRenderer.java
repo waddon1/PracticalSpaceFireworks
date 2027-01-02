@@ -80,10 +80,12 @@ public final class LaserBeamRenderer {
             drawTube(buffer, pose, start, end, rotatedSide, rotatedBasis.scale(-1.0D), 0.025D * beam.strength().multiplier(),
                     0.48F, 0.95F, 1.0F, 0.48F);
         } else {
-            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.19D * beam.strength().multiplier(),
-                    0.0F, 0.78F, 1.0F, 0.70F);
-            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.062D * beam.strength().multiplier(),
-                    0.86F, 0.98F, 1.0F, 1.0F);
+            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.42D * beam.strength().multiplier(),
+                    0.0F, 0.62F, 1.0F, 0.82F);
+            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.24D * beam.strength().multiplier(),
+                    0.12F, 0.82F, 1.0F, 0.94F);
+            drawTube(buffer, pose, start, end, rotatedBasis, rotatedSide, 0.085D * beam.strength().multiplier(),
+                    0.92F, 0.99F, 1.0F, 1.0F);
         }
     }
 
