@@ -28,6 +28,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button detectorSelectButton;
     private Button recoverButton;
     private Button deorbitButton;
+    private Button laserStrengthButton;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 320, 252);
@@ -82,7 +83,15 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
                  .bounds(leftPos + 12, topPos + 174, 140, 18).build();
         deorbitButton.active = menu.selectedIndex() >= 0;
+        laserStrengthButton.setMessage(Component.literal(laserStrengthLabel()));
+        laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
         addRenderableWidget(deorbitButton);
+
+        laserStrengthButton = Button.builder(Component.literal(laserStrengthLabel()),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1031))
+                .bounds(leftPos + 12, topPos + 194, 140, 18).build();
+        laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
+        addRenderableWidget(laserStrengthButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
@@ -138,6 +147,15 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         }) .bounds(leftPos + 238, topPos + 226, 70, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
+    }
+
+    private String laserStrengthLabel() {
+        if (!menu.hasLaser()) return "Laser: none installed";
+        return "Laser: " + switch (menu.laserStrengthOrdinal()) {
+            case 0 -> "LOW";
+            case 2 -> "HIGH";
+            default -> "NORMAL";
+        } + " (click to change)";
     }
 
     private String previewModeLabel() {

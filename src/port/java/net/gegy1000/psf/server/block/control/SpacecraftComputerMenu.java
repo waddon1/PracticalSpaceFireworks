@@ -36,6 +36,8 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
     private int hasCustomDetector;
     private int selectedDetectorIndex;
     private int customDetectorCount;
+    private int laserStrengthOrdinal;
+    private int hasLaser;
 
     private void setDetectorState(OrbitingSpacecraftData data, ServerLevel level, CraftEntry craft) {
         detectorRange = 0;
@@ -72,8 +74,18 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             @Override public int get() { return customDetectorCount; }
             @Override public void set(int value) { customDetectorCount = value; }
         });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return laserStrengthOrdinal; }
+            @Override public void set(int value) { laserStrengthOrdinal = Math.clamp(value, 0, 2); }
+        });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return hasLaser; }
+            @Override public void set(int value) { hasLaser = value; }
+        });
     }
 
+    public int laserStrengthOrdinal() { return laserStrengthOrdinal; }
+    public boolean hasLaser() { return hasLaser != 0; }
     public int detectorRange() { return detectorRange; }
     public boolean detectorEnabled() { return detectorEnabled != 0; }
     public boolean hasCustomDetector() { return hasCustomDetector != 0; }
@@ -110,8 +122,35 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
     public List<CraftEntry> crafts() { return crafts; }
     public int selectedIndex() { return selectedIndex; }
 
+    private void updateLaserState(OrbitingSpacecraftData data, ServerLevel level, CraftEntry craft) {
+        var lasers = data.lasers(level, craft.id());
+        hasLaser = lasers.isEmpty() ? 0 : 1;
+        if (!lasers.isEmpty()) laserStrengthOrdinal = lasers.getFirst().strength().ordinal();
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
+        if (buttonId == 1031) {
+            if (!(player instanceof ServerPlayer serverPlayer)
+                    || selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
+            CraftEntry selected = crafts.get(selectedIndex);
+            ResourceKey<net.minecraft.world.level.Level> dimension =
+                    ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
+            ServerLevel targetLevel = serverPlayer.level().getServer().getLevel(dimension);
+            if (targetLevel == null) return false;
+            OrbitingSpacecraftData data = OrbitingSpacecraftData.get(targetLevel);
+            var lasers = data.lasers(targetLevel, selected.id());
+            if (lasers.isEmpty()) {
+                updateLaserState(data, targetLevel, selected);
+                return false;
+            }
+            var laser = lasers.getFirst();
+            var strengths = net.gegy1000.psf.server.spacecraft.SpaceLaserRuntime.Strength.values();
+            var next = strengths[(laser.strength().ordinal() + 1) % strengths.length];
+            boolean updated = data.setLaserStrength(targetLevel, selected.id(), laser.relativePosition(), next);
+            updateLaserState(data, targetLevel, selected);
+            return updated;
+        }
         if (buttonId >= 1025 && buttonId <= 1028) {
             if (!(player instanceof ServerPlayer serverPlayer)
                     || selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
@@ -226,6 +265,7 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
             ServerLevel selectedLevel = serverPlayer.level().getServer().getLevel(selectedDimension);
             if (selectedLevel != null) {
                 setDetectorState(OrbitingSpacecraftData.get(selectedLevel), selectedLevel, selected);
+                updateLaserState(OrbitingSpacecraftData.get(selectedLevel), selectedLevel, selected);
             } else {
                 detectorRange = detectorEnabled = hasCustomDetector = customDetectorCount = selectedDetectorIndex = 0;
             }
