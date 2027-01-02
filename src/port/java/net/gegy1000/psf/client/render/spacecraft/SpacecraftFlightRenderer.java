@@ -1,6 +1,8 @@
 package net.gegy1000.psf.client.render.spacecraft;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import org.joml.Matrix4f;
 import net.gegy1000.psf.server.entity.spacecraft.SpacecraftFlightEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -41,6 +43,7 @@ public final class SpacecraftFlightRenderer
     public void extractRenderState(SpacecraftFlightEntity entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.parts = entity.visualParts();
+        state.flightYaw = entity.getYRot(partialTick);
         state.minimum = minimum(state.parts);
         state.maximum = maximum(state.parts);
     }
@@ -57,6 +60,10 @@ public final class SpacecraftFlightRenderer
         double depth = state.maximum.getZ() - state.minimum.getZ() + 1.0D;
         poseStack.pushPose();
         try {
+            // Entity yaw is updated by the server during powered ascent. Apply
+            // it around the craft centre so the visible block assembly follows
+            // the same orientation instead of rotating only the entity AABB.
+            poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(-state.flightYaw)));
             for (SpacecraftFlightEntity.VisualPart part : state.parts) {
                 BlockPos relative = part.relativePosition();
                 poseStack.pushPose();
@@ -109,5 +116,6 @@ public final class SpacecraftFlightRenderer
         private List<SpacecraftFlightEntity.VisualPart> parts = List.of();
         private BlockPos minimum = BlockPos.ZERO;
         private BlockPos maximum = BlockPos.ZERO;
+        private float flightYaw;
     }
 }
