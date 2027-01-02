@@ -100,7 +100,7 @@ public final class LaserBeamClientState {
                     double offsetX = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
                     double offsetY = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
                     double offsetZ = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
-                    level.addParticle(charging ? ParticleTypes.END_ROD : ParticleTypes.END_ROD,
+                    level.addParticle(ParticleTypes.END_ROD,
                             point.x + offsetX, point.y + offsetY, point.z + offsetZ,
                             unit.x * (charging ? 0.01D : 0.025D),
                             unit.y * (charging ? 0.01D : 0.025D),
