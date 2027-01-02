@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "IEI",
+    "PRP"
+  ],
+  "key": {
+    "S": "#c:slimeballs",
+    "I": "#c:ingots/iron",
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "P": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "practicalspacefireworks:terrain_scanner"
+  }
+}
