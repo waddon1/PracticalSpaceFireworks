@@ -111,6 +111,12 @@ public final class SpacecraftFlightEntity extends Entity {
         this.configured = true;
     }
 
+    /** Returns the legacy launch camera-shake contribution for nearby clients. */
+    public double launchCameraShake() {
+        if (!level().isClientSide() || getEntityData().get(LAUNCH_VISUAL_TICKS) < 0) return 0.0D;
+        return Math.max(0.0D, getEntityData().get(LAUNCH_VISUAL_FORCE)) * 5.0E-7D;
+    }
+
     public SpacecraftSnapshot spacecraftSnapshot() {
         return snapshot;
     }
