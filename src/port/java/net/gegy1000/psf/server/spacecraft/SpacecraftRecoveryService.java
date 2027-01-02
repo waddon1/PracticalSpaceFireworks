@@ -136,8 +136,14 @@ public final class SpacecraftRecoveryService {
     }
 
     private static Rotation blockRotation(float yaw) {
-        int rotationIndex = Math.floorMod(Math.round(yaw / 90.0F) + 2, 4);
-        return Rotation.values()[rotationIndex];
+        // Use explicit names: the Rotation enum declaration order changed
+        // between the legacy Forge version and modern Minecraft.
+        return switch (Math.floorMod(Math.round(yaw / 90.0F) + 2, 4)) {
+            case 0 -> Rotation.NONE;
+            case 1 -> Rotation.CLOCKWISE_90;
+            case 2 -> Rotation.CLOCKWISE_180;
+            default -> Rotation.COUNTERCLOCKWISE_90;
+        };
     }
 
     private static void rollback(ServerLevel level, List<BlockPos> placed) {
