@@ -1,17 +1,11 @@
 {
-  "result": {
-    "item": "psf:laser"
-  },
-  "pattern": [
-    " D ",
-    "LML",
-    "IMI"
-  ],
   "type": "minecraft:crafting_shaped",
+  "pattern": [" D ", "LML", "IMI"],
   "key": {
-    "D": { "item": "#DIAMOND" },
-    "L": { "item": "#LIGHT_SOURCE" },
-    "M": { "item": "#MIRROR" },
-    "I": { "item": "#IRON_INGOT" }
-  }
+    "D": {"item": "minecraft:diamond"},
+    "L": {"item": "psf:light_filament"},
+    "M": {"item": "psf:mirror"},
+    "I": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {"id": "psf:laser"}
 }
