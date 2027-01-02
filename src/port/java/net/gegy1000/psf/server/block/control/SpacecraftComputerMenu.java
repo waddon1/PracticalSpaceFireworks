@@ -6,6 +6,7 @@ import net.gegy1000.psf.server.network.CraftPreviewPayload;
 import net.gegy1000.psf.server.network.WeatherScanPayload;
 import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
 import net.gegy1000.psf.server.spacecraft.SpacecraftSnapshot;
+import net.gegy1000.psf.server.spacecraft.SpacecraftRecoveryService;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -141,6 +142,36 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
                     detector.relativePosition(), range, enabled);
             setDetectorState(data, targetLevel, selected);
             return updated;
+        }
+        if (buttonId == 1029) {
+            if (!(player instanceof ServerPlayer serverPlayer)
+                    || selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
+            CraftEntry selected = crafts.get(selectedIndex);
+            ResourceKey<net.minecraft.world.level.Level> dimension =
+                    ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
+            ServerLevel targetLevel = serverPlayer.level().getServer().getLevel(dimension);
+            if (targetLevel == null) {
+                serverPlayer.sendSystemMessage(Component.translatable(
+                        "message.practicalspacefireworks.recovery.unavailable"));
+                return false;
+            }
+
+            SpacecraftRecoveryService.Result result =
+                    SpacecraftRecoveryService.recover(targetLevel, selected.id());
+            String messageKey = switch (result) {
+                case SUCCESS -> "message.practicalspacefireworks.recovery.success";
+                case UNAVAILABLE -> "message.practicalspacefireworks.recovery.unavailable";
+                case INVALID_SNAPSHOT -> "message.practicalspacefireworks.recovery.invalid";
+                case CHUNKS_NOT_LOADED -> "message.practicalspacefireworks.recovery.unloaded";
+                case DESTINATION_OCCUPIED -> "message.practicalspacefireworks.recovery.occupied";
+                case PLACEMENT_FAILED, BLOCK_ENTITY_FAILED ->
+                        "message.practicalspacefireworks.recovery.failed";
+            };
+            serverPlayer.sendSystemMessage(Component.translatable(messageKey, selected.name()));
+            if (result == SpacecraftRecoveryService.Result.SUCCESS) {
+                serverPlayer.closeContainer();
+            }
+            return result == SpacecraftRecoveryService.Result.SUCCESS;
         }
         if (buttonId == 1024) {
             if (selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
