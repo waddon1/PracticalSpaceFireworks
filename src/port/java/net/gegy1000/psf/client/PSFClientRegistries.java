@@ -83,6 +83,8 @@ public final class PSFClientRegistries {
                 (payload, context) -> TerrainScanClientState.accept(payload));
         event.register(WeatherScanPayload.TYPE,
                 (payload, context) -> WeatherScanClientState.accept(payload));
+        event.register(CraftPreviewPayload.TYPE,
+                (payload, context) -> CraftPreviewClientState.accept(payload));
     }
 
     private static void registerFluidModels(RegisterFluidModelsEvent event) {
