@@ -1,4 +1,6 @@
 {
+  "subtitles.psf.entity.spacecraft.launch": "Spacecraft engines ignite",
+
   "gui.psf.fuel_valve": "Fuel Valve",
   "gui.practicalspacefireworks.spacecraft_computer": "Spacecraft Directory (%s)",
   "gui.practicalspacefireworks.spacecraft_count": "Registered spacecraft: %s",
