@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "IEI",
+    "PRP"
+  ],
+  "key": {
+    "L": "#c:gems/lapis",
+    "I": "#c:ingots/iron",
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "P": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "practicalspacefireworks:entity_detector_simple"
+  }
+}
