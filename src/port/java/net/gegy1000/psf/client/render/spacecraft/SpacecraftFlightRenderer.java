@@ -42,6 +42,10 @@ public final class SpacecraftFlightRenderer
     @Override
     public void extractRenderState(SpacecraftFlightEntity entity, State state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        // Spacecraft are rendered as a block assembly, not as a damageable
+        // living model. Suppress the generic entity hurt overlay so launch
+        // collisions or stale hurt timers cannot tint the entire craft red.
+        state.hasRedOverlay = false;
         state.parts = entity.visualParts();
         state.flightYaw = entity.getYRot(partialTick);
         state.minimum = minimum(state.parts);
