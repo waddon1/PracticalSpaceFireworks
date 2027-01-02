@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["QQQ", "III"],
+  "key": {
+    "Q": {"item": "minecraft:quartz"},
+    "I": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {"id": "practicalspacefireworks:mirror"}
+}
