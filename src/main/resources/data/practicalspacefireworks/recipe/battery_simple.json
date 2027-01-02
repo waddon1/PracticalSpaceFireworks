@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "RRR",
+    "III"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "minecraft:redstone",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "practicalspacefireworks:battery_simple"
+  }
+}
