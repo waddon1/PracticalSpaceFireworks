@@ -6,8 +6,11 @@ import net.gegy1000.psf.client.WeatherScanClientState;
 import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
 import net.gegy1000.psf.server.network.WeatherScanPayload;
+import net.gegy1000.psf.server.network.RenameSpacecraftPayload;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,6 +32,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button recoverButton;
     private Button deorbitButton;
     private Button laserStrengthButton;
+    private EditBox renameField;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 320, 252);
@@ -87,9 +91,30 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
         addRenderableWidget(deorbitButton);
 
+        renameField = new EditBox(font, leftPos + 12, topPos + 194, 96, 18,
+                Component.translatable("gui.practicalspacefireworks.rename_spacecraft"));
+        renameField.setMaxLength(32);
+        if (menu.selectedIndex() >= 0 && menu.selectedIndex() < menu.crafts().size()) {
+            renameField.setValue(menu.crafts().get(menu.selectedIndex()).name());
+        }
+        addRenderableWidget(renameField);
+        Button renameButton = Button.builder(Component.translatable("gui.practicalspacefireworks.rename"),
+                widget -> {
+                    int selected = menu.selectedIndex();
+                    if (selected < 0 || selected >= menu.crafts().size()) return;
+                    var craft = menu.crafts().get(selected);
+                    String newName = renameField.getValue().strip();
+                    if (!newName.isEmpty()) {
+                        ClientPacketDistributor.sendToServer(new RenameSpacecraftPayload(
+                                craft.id(), craft.dimension(), newName));
+                    }
+                }).bounds(leftPos + 110, topPos + 194, 42, 18).build();
+        renameButton.active = menu.selectedIndex() >= 0;
+        addRenderableWidget(renameButton);
+
         laserStrengthButton = Button.builder(Component.literal(laserStrengthLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1031))
-                .bounds(leftPos + 12, topPos + 194, 140, 18).build();
+                .bounds(leftPos + 12, topPos + 214, 140, 18).build();
         laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
         addRenderableWidget(laserStrengthButton);
 
