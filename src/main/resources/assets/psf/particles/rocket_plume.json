@@ -1,12 +1,12 @@
 {
   "textures": [
-    "practicalspacefireworks:particle/rocket_plume_0",
-    "practicalspacefireworks:particle/rocket_plume_1",
-    "practicalspacefireworks:particle/rocket_plume_2",
-    "practicalspacefireworks:particle/rocket_plume_3",
-    "practicalspacefireworks:particle/rocket_plume_4",
-    "practicalspacefireworks:particle/rocket_plume_5",
-    "practicalspacefireworks:particle/rocket_plume_6",
-    "practicalspacefireworks:particle/rocket_plume_7"
+    "practicalspacefireworks:rocket_plume_0",
+    "practicalspacefireworks:rocket_plume_1",
+    "practicalspacefireworks:rocket_plume_2",
+    "practicalspacefireworks:rocket_plume_3",
+    "practicalspacefireworks:rocket_plume_4",
+    "practicalspacefireworks:rocket_plume_5",
+    "practicalspacefireworks:rocket_plume_6",
+    "practicalspacefireworks:rocket_plume_7"
   ]
 }
