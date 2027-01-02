@@ -92,7 +92,7 @@ public final class LaserBeamClientState {
 
                 // Vanilla particles provide a reliable visible fallback even
                 // if the custom geometry render pass is unavailable.
-                int samples = charging ? 3 : 8;
+                int samples = charging ? 6 : 20;
                 for (int i = 0; i < samples; i++) {
                     double progress = (i + ThreadLocalRandom.current().nextDouble()) / samples;
                     Vec3 point = emitter.add(direction.scale(progress));
@@ -100,11 +100,16 @@ public final class LaserBeamClientState {
                     double offsetX = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
                     double offsetY = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
                     double offsetZ = (ThreadLocalRandom.current().nextDouble() - 0.5D) * spread;
-                    level.addParticle(charging ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK,
+                    level.addParticle(charging ? ParticleTypes.END_ROD : ParticleTypes.END_ROD,
                             point.x + offsetX, point.y + offsetY, point.z + offsetZ,
-                            unit.x * (charging ? 0.01D : 0.08D),
-                            unit.y * (charging ? 0.01D : 0.08D),
-                            unit.z * (charging ? 0.01D : 0.08D));
+                            unit.x * (charging ? 0.01D : 0.025D),
+                            unit.y * (charging ? 0.01D : 0.025D),
+                            unit.z * (charging ? 0.01D : 0.025D));
+                    if (!charging) {
+                        level.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                                point.x + offsetX, point.y + offsetY, point.z + offsetZ,
+                                unit.x * 0.10D, unit.y * 0.10D, unit.z * 0.10D);
+                    }
                 }
 
                 // Keep a visible energy build-up at the emitter while charging.
