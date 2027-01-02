@@ -27,6 +27,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button detectorRangeUpButton;
     private Button detectorSelectButton;
     private Button recoverButton;
+    private Button deorbitButton;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 300, 220);
@@ -75,7 +76,14 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
                 .bounds(leftPos + 136, topPos + 192, 62, 18).build();
         recoverButton.active = menu.selectedIndex() >= 0;
+        deorbitButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(recoverButton);
+
+        deorbitButton = Button.builder(Component.translatable("gui.practicalspacefireworks.deorbit_spacecraft"),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
+                .bounds(leftPos + 14, topPos + 173, 126, 18).build();
+        deorbitButton.active = menu.selectedIndex() >= 0;
+        addRenderableWidget(deorbitButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))

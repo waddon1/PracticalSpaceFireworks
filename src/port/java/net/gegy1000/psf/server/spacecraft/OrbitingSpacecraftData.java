@@ -57,6 +57,7 @@ public final class OrbitingSpacecraftData extends SavedData {
                     Codec.DOUBLE.optionalFieldOf("orbit_z", 0.0D).forGetter(CraftRecord::orbitZ),
                     Codec.FLOAT.optionalFieldOf("orbit_yaw", 180.0F).forGetter(CraftRecord::yaw),
                     Codec.FLOAT.optionalFieldOf("orbit_pitch", 0.0F).forGetter(CraftRecord::pitch),
+                    Codec.DOUBLE.optionalFieldOf("dry_mass", 1.0D).forGetter(CraftRecord::dryMass),
                     CompoundTag.CODEC.fieldOf("snapshot").forGetter(CraftRecord::snapshot)
             ).apply(instance, CraftRecord::new));
 
@@ -99,20 +100,21 @@ public final class OrbitingSpacecraftData extends SavedData {
      */
     public void add(UUID id, String name, BlockPos anchor,
                     Vec3 orbitPosition, SpacecraftSnapshot snapshot) {
-        add(id, name, anchor, orbitPosition, 180.0F, 0.0F, snapshot);
+        add(id, name, anchor, orbitPosition, 180.0F, 0.0F, 1.0D, snapshot);
     }
 
-    /** Adds a spacecraft with its final flight orientation for recovery. */
+    /** Adds a spacecraft with its final flight orientation and dry mass. */
     public void add(UUID id, String name, BlockPos anchor, Vec3 orbitPosition,
-                    float yaw, float pitch, SpacecraftSnapshot snapshot) {
+                    float yaw, float pitch, double dryMass, SpacecraftSnapshot snapshot) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(anchor, "anchor");
         Objects.requireNonNull(orbitPosition, "orbitPosition");
         Objects.requireNonNull(snapshot, "snapshot");
         if (!Double.isFinite(orbitPosition.x) || !Double.isFinite(orbitPosition.y)
-                || !Double.isFinite(orbitPosition.z) || !Float.isFinite(yaw) || !Float.isFinite(pitch)) {
-            throw new IllegalArgumentException("Orbit position and orientation must be finite");
+                || !Double.isFinite(orbitPosition.z) || !Float.isFinite(yaw) || !Float.isFinite(pitch)
+                || !Double.isFinite(dryMass) || dryMass <= 0.0D) {
+            throw new IllegalArgumentException("Orbit position, orientation and dry mass must be finite and valid");
         }
         if (snapshot.size() == 0) {
             throw new IllegalArgumentException("Cannot register an empty spacecraft");
@@ -125,7 +127,7 @@ public final class OrbitingSpacecraftData extends SavedData {
 
         crafts.put(key, new CraftRecord(key, name,
                 anchor.getX(), anchor.getY(), anchor.getZ(),
-                orbitPosition.x, orbitPosition.y, orbitPosition.z, yaw, pitch, snapshot.save()));
+                orbitPosition.x, orbitPosition.y, orbitPosition.z, yaw, pitch, dryMass, snapshot.save()));
         malformedCrafts.remove(key);
         setDirty();
     }
@@ -760,7 +762,7 @@ public final class OrbitingSpacecraftData extends SavedData {
     }
 
     public record CraftInfo(UUID id, String name, BlockPos anchor,
-                            Vec3 orbitPosition, float yaw, float pitch, CompoundTag snapshot) {
+                            Vec3 orbitPosition, float yaw, float pitch, double dryMass, CompoundTag snapshot) {
         public CraftInfo {
             Objects.requireNonNull(id);
             Objects.requireNonNull(name);
@@ -777,12 +779,13 @@ public final class OrbitingSpacecraftData extends SavedData {
 
     private record CraftRecord(String id, String name, int anchorX, int anchorY, int anchorZ,
                                double orbitX, double orbitY, double orbitZ,
-                               float yaw, float pitch, CompoundTag snapshot) {
+                               float yaw, float pitch, double dryMass, CompoundTag snapshot) {
         private CraftRecord {
             Objects.requireNonNull(id);
             Objects.requireNonNull(name);
             if (!Double.isFinite(orbitX) || !Double.isFinite(orbitY) || !Double.isFinite(orbitZ)
-                    || !Float.isFinite(yaw) || !Float.isFinite(pitch)) {
+                    || !Float.isFinite(yaw) || !Float.isFinite(pitch)
+                    || !Double.isFinite(dryMass) || dryMass <= 0.0D) {
                 throw new IllegalArgumentException("Invalid saved orbit position or orientation");
             }
             snapshot = snapshot.copy();
@@ -795,13 +798,13 @@ public final class OrbitingSpacecraftData extends SavedData {
 
         private CraftRecord withSnapshot(CompoundTag updatedSnapshot) {
             return new CraftRecord(id, name, anchorX, anchorY, anchorZ,
-                    orbitX, orbitY, orbitZ, yaw, pitch, updatedSnapshot);
+                    orbitX, orbitY, orbitZ, yaw, pitch, dryMass, updatedSnapshot);
         }
 
         private CraftInfo toInfo() {
             return new CraftInfo(UUID.fromString(id), name,
                     new BlockPos(anchorX, anchorY, anchorZ),
-                    new Vec3(orbitX, orbitY, orbitZ), yaw, pitch, snapshot);
+                    new Vec3(orbitX, orbitY, orbitZ), yaw, pitch, dryMass, snapshot);
         }
     }
 }

@@ -7,6 +7,7 @@ import net.gegy1000.psf.server.network.WeatherScanPayload;
 import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
 import net.gegy1000.psf.server.spacecraft.SpacecraftSnapshot;
 import net.gegy1000.psf.server.spacecraft.SpacecraftRecoveryService;
+import net.gegy1000.psf.server.spacecraft.SpacecraftDeorbitService;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -172,6 +173,30 @@ public final class SpacecraftComputerMenu extends AbstractContainerMenu {
                 serverPlayer.closeContainer();
             }
             return result == SpacecraftRecoveryService.Result.SUCCESS;
+        }
+        if (buttonId == 1030) {
+            if (!(player instanceof ServerPlayer serverPlayer)
+                    || selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
+            CraftEntry selected = crafts.get(selectedIndex);
+            ResourceKey<net.minecraft.world.level.Level> dimension =
+                    ResourceKey.create(Registries.DIMENSION, Identifier.parse(selected.dimension()));
+            ServerLevel targetLevel = serverPlayer.level().getServer().getLevel(dimension);
+            if (targetLevel == null) {
+                serverPlayer.sendSystemMessage(Component.translatable(
+                        "message.practicalspacefireworks.deorbit.unavailable"));
+                return false;
+            }
+            SpacecraftDeorbitService.Result result =
+                    SpacecraftDeorbitService.deorbit(targetLevel, selected.id());
+            String messageKey = switch (result) {
+                case SUCCESS -> "message.practicalspacefireworks.deorbit.success";
+                case UNAVAILABLE -> "message.practicalspacefireworks.deorbit.unavailable";
+                case INVALID_SNAPSHOT -> "message.practicalspacefireworks.deorbit.invalid";
+                case SPAWN_FAILED -> "message.practicalspacefireworks.deorbit.failed";
+            };
+            serverPlayer.sendSystemMessage(Component.translatable(messageKey, selected.name()));
+            if (result == SpacecraftDeorbitService.Result.SUCCESS) serverPlayer.closeContainer();
+            return result == SpacecraftDeorbitService.Result.SUCCESS;
         }
         if (buttonId == 1024) {
             if (selectedIndex < 0 || selectedIndex >= crafts.size()) return false;
