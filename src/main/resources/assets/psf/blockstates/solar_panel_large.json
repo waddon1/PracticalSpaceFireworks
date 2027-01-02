@@ -15,15 +15,14 @@
     },
     "facing=north,dummy=false": {
       "model": "psf:solar_panel_large",
-      "x": 90
+      "x": 270
     },
     "facing=north,dummy=true": {
       "model": "minecraft:block/air"
     },
     "facing=south,dummy=false": {
       "model": "psf:solar_panel_large",
-      "x": 90,
-      "y": 180
+      "x": 90
     },
     "facing=south,dummy=true": {
       "model": "minecraft:block/air"
