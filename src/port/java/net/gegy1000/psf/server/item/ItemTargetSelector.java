@@ -70,9 +70,9 @@ public final class ItemTargetSelector extends Item {
             return InteractionResult.FAIL;
         }
 
-        serverPlayer.displayClientMessage(Component.translatable(
+        serverPlayer.sendSystemMessage(Component.translatable(
                 "message.practicalspacefireworks.target_selector.activated",
-                craft.name(), target.getX(), target.getY(), target.getZ()), true);
+                craft.name(), target.getX(), target.getY(), target.getZ()));
         return InteractionResult.CONSUME;
     }
 }
