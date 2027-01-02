@@ -26,6 +26,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button detectorRangeValueButton;
     private Button detectorRangeUpButton;
     private Button detectorSelectButton;
+    private Button recoverButton;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 300, 220);
@@ -70,11 +71,11 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 .bounds(leftPos + 104, topPos + 192, 58, 18).build();
         addRenderableWidget(bind);
 
-        Button recover = Button.builder(Component.translatable("gui.practicalspacefireworks.recover_spacecraft"),
+        recoverButton = Button.builder(Component.translatable("gui.practicalspacefireworks.recover_spacecraft"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
                 .bounds(leftPos + 164, topPos + 192, 78, 18).build();
-        recover.active = menu.selectedIndex() >= 0;
-        addRenderableWidget(recover);
+        recoverButton.active = menu.selectedIndex() >= 0;
+        addRenderableWidget(recoverButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
@@ -155,6 +156,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     protected void containerTick() {
         super.containerTick();
         if (detectorEnabledButton == null) return;
+        recoverButton.active = menu.selectedIndex() >= 0;
         boolean present = menu.hasCustomDetector();
         detectorEnabledButton.setMessage(Component.literal(present
                 ? (menu.detectorEnabled() ? "Detector ON" : "Detector OFF") : "No detector"));
