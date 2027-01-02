@@ -1,6 +1,10 @@
 package net.gegy1000.psf.server.spacecraft;
 
+import net.gegy1000.psf.server.block.module.BlockFuelTank;
+import net.gegy1000.psf.server.block.module.BlockModule;
+import net.gegy1000.psf.server.init.PSFBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,11 +16,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Calculates spacecraft dry mass using the legacy PSF material densities.
  *
  * <p>Modern Minecraft no longer exposes the old block Material classification,
- * so map colours provide the closest built-in classification. Non-full shapes
- * retain the legacy 0.8 bounding-volume multiplier. This is an explicit
- * compatibility approximation for blocks whose map colour cannot uniquely
- * identify their old Material; the common legacy categories retain their
- * original density values.</p>
+ * so map colours provide the closest built-in classification. PSF modules are
+ * handled separately to preserve their legacy full-cube flags and bounding
+ * boxes, which are not equivalent to their modern collision shapes.</p>
  */
 public final class SpacecraftMass {
     private SpacecraftMass() {}
@@ -40,16 +42,19 @@ public final class SpacecraftMass {
             if (state.isAir()) continue;
 
             double density = density(state.getMapColor(level, position));
-            VoxelShape shape = state.getCollisionShape(level, position);
-            if (shape.isEmpty()) continue;
+            double occupiedVolume = legacyModuleVolume(state);
+            if (Double.isNaN(occupiedVolume)) {
+                VoxelShape shape = state.getCollisionShape(level, position);
+                if (shape.isEmpty()) continue;
 
-            double occupiedVolume = 1.0D;
-            if (!Block.isShapeFullBlock(shape)) {
-                AABB bounds = shape.bounds();
-                occupiedVolume = Math.max(0.0D,
-                        (bounds.maxX - bounds.minX)
-                                * (bounds.maxY - bounds.minY)
-                                * (bounds.maxZ - bounds.minZ)) * 0.8D;
+                occupiedVolume = 1.0D;
+                if (!Block.isShapeFullBlock(shape)) {
+                    AABB bounds = shape.bounds();
+                    occupiedVolume = Math.max(0.0D,
+                            (bounds.maxX - bounds.minX)
+                                    * (bounds.maxY - bounds.minY)
+                                    * (bounds.maxZ - bounds.minZ)) * 0.8D;
+                }
             }
             totalMass += density * occupiedVolume;
         }
@@ -58,6 +63,34 @@ public final class SpacecraftMass {
             return Result.incomplete();
         }
         return new Result(totalMass, true);
+    }
+
+    /**
+     * Reproduces BlockMassHandler's old state.isFullBlock() and
+     * state.getBoundingBox() behaviour for the migrated PSF modules.
+     */
+    private static double legacyModuleVolume(BlockState state) {
+        if (state.getBlock() instanceof BlockFuelTank) {
+            // The legacy fuel tank explicitly overrode isFullCube() to true.
+            return 1.0D;
+        }
+        if (state.is(PSFBlocks.THRUSTER_SIMPLE.get())) {
+            // Legacy BlockThruster used different bounds for wall and floor/ceiling mounting.
+            double boundsVolume = state.getValue(BlockModule.FACING).getAxis() == Direction.Axis.Y
+                    ? 0.875D * 0.875D * 0.875D
+                    : 0.875D * 0.875D * 0.6875D;
+            return boundsVolume * 0.8D;
+        }
+        if (state.is(PSFBlocks.SOLAR_PANEL_LARGE.get())) {
+            // Legacy BlockLargeSolarPanel occupied the middle half of the block.
+            return 0.5D * 0.8D;
+        }
+        if (state.getBlock() instanceof BlockModule) {
+            // BlockModule explicitly returned false from isFullCube(); its default
+            // bounding box fills the block, so BlockMassHandler applied 1.0 * 0.8.
+            return 0.8D;
+        }
+        return Double.NaN;
     }
 
     private static double density(MapColor color) {
