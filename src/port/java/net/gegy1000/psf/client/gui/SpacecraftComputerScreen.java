@@ -87,8 +87,6 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
                  .bounds(leftPos + 12, topPos + 174, 140, 18).build();
         deorbitButton.active = menu.selectedIndex() >= 0;
-        laserStrengthButton.setMessage(Component.literal(laserStrengthLabel()));
-        laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
         addRenderableWidget(deorbitButton);
 
         renameField = new EditBox(font, leftPos + 12, topPos + 194, 96, 18,
