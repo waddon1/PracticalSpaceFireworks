@@ -62,10 +62,10 @@ public final class SpacecraftMass {
         if (!Double.isFinite(totalMass) || totalMass <= 0.0D) {
             return Result.incomplete();
         }
-        // Slightly reduce calculated dry mass to make the original launch
-        // curve more forgiving for practical spacecraft builds.
-        // Fuel mass remains unchanged and still contributes to total mass.
-        return new Result(totalMass * 0.85D, true);
+        // Further reduce calculated dry mass so practical builds can reach
+        // orbit without requiring an excessive number of thrusters.
+        // Propellant mass and consumption remain unchanged.
+        return new Result(totalMass * 0.65D, true);
     }
 
     /**

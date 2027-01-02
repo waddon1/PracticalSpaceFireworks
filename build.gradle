@@ -112,6 +112,17 @@ tasks.named('processResources', ProcessResources).configure {
     from('src/main/resources/assets/psf/textures/items') {
         into 'assets/practicalspacefireworks/textures/item'
     }
+    // Modern-namespace blockstates and item definitions are maintained
+    // alongside the legacy source assets. Rewrite any remaining legacy
+    // resource references in those files too; otherwise they continue to
+    // resolve through the old psf namespace and plural texture directories.
+    filesMatching('assets/practicalspacefireworks/**/*.json') {
+        filter { line ->
+            line.replace('psf:', 'practicalspacefireworks:')
+                .replace(':blocks/', ':block/')
+                .replace(':items/', ':item/')
+        }
+    }
     def replaceProperties = [
         mod_version: mod_version,
         mod_name: mod_name
