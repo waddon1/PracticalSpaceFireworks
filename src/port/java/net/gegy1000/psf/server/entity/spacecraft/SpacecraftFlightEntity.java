@@ -29,7 +29,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundSource;
 
 import java.util.List;
 import java.util.Objects;
@@ -62,7 +61,7 @@ public final class SpacecraftFlightEntity extends Entity {
     private double dryMass;
     private boolean configured;
     private List<VisualPart> visualParts = List.of();
-    private boolean launchSoundPlayed;
+    private net.gegy1000.psf.client.sound.SpacecraftLaunchSound launchSound;
 
     public SpacecraftFlightEntity(EntityType<? extends SpacecraftFlightEntity> type, Level level) {
         super(type, level);
@@ -113,6 +112,10 @@ public final class SpacecraftFlightEntity extends Entity {
     }
 
     /** Returns the legacy launch camera-shake contribution for nearby clients. */
+    public boolean isLaunchSoundActive() {
+        return getEntityData().get(LAUNCH_VISUAL_TICKS) >= 0;
+    }
+
     public double launchCameraShake() {
         if (!level().isClientSide() || getEntityData().get(LAUNCH_VISUAL_TICKS) < 0) return 0.0D;
         return Math.max(0.0D, getEntityData().get(LAUNCH_VISUAL_FORCE)) * 5.0E-7D;
@@ -354,11 +357,9 @@ public final class SpacecraftFlightEntity extends Entity {
         int launchTicks = getEntityData().get(LAUNCH_VISUAL_TICKS);
         if (launchTicks < 0 || visualParts.isEmpty()) return;
 
-        if (!launchSoundPlayed) {
-            level().playLocalSound(getX(), getY(), getZ(),
-                    net.gegy1000.psf.server.init.PSFSounds.SPACECRAFT_LAUNCH.get(),
-                    SoundSource.AMBIENT, 1.0F, 1.0F, false);
-            launchSoundPlayed = true;
+        if (launchSound == null) {
+            launchSound = new net.gegy1000.psf.client.sound.SpacecraftLaunchSound(this);
+            net.minecraft.client.Minecraft.getInstance().getSoundManager().play(launchSound);
         }
 
         double width = visualParts.stream()
