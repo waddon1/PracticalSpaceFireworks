@@ -257,9 +257,19 @@ public final class SpacecraftFlightEntity extends Entity {
 
         for (SpacecraftPropulsion.Thruster thruster : propulsion.thrusters()) {
             BlockPos relative = thruster.relativePosition();
-            double nozzleX = getX() + relative.getX() - width / 2.0D + 0.5D;
+            // Rotate each nozzle around the craft centre exactly as the
+            // block assembly renderer does. Otherwise exhaust remains aligned
+            // to the launch heading while the spacecraft visibly yaws.
+            double localX = relative.getX() - width / 2.0D + 0.5D;
+            double localZ = relative.getZ() - depth / 2.0D + 0.5D;
+            double yawRadians = Math.toRadians(-getYRot());
+            double cosYaw = Math.cos(yawRadians);
+            double sinYaw = Math.sin(yawRadians);
+            double rotatedX = localX * cosYaw + localZ * sinYaw;
+            double rotatedZ = -localX * sinYaw + localZ * cosYaw;
+            double nozzleX = getX() + rotatedX;
             double nozzleY = getY() + relative.getY() + 0.5D;
-            double nozzleZ = getZ() + relative.getZ() - depth / 2.0D + 0.5D;
+            double nozzleZ = getZ() + rotatedZ;
             AABB exhaust = new AABB(
                     nozzleX - 0.25D, nozzleY - 1.0D - exhaustLength, nozzleZ - 0.25D,
                     nozzleX + 0.25D, nozzleY, nozzleZ + 0.25D);
