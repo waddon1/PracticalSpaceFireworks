@@ -14,6 +14,7 @@ import net.gegy1000.psf.client.render.spacecraft.SpacecraftFlightRenderer;
 import net.gegy1000.psf.client.render.laser.LaserBeamClientState;
 import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
 import net.gegy1000.psf.client.SpacecraftCameraShake;
+import net.gegy1000.psf.client.sound.SpacecraftLaunchSoundManager;
 import net.gegy1000.psf.client.particle.RocketPlumeParticle;
 import net.gegy1000.psf.server.init.PSFParticleTypes;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
@@ -65,6 +66,7 @@ public final class PSFClientRegistries {
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LaserBeamClientState.tick());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> SpacecraftCameraShake.tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> SpacecraftLaunchSoundManager.tick());
         NeoForge.EVENT_BUS.addListener(SpacecraftCameraShake::computeCameraAngles);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::extract);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::submit);
