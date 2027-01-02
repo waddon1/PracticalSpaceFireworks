@@ -61,7 +61,6 @@ public final class SpacecraftFlightEntity extends Entity {
     private double dryMass;
     private boolean configured;
     private List<VisualPart> visualParts = List.of();
-    private net.gegy1000.psf.client.sound.SpacecraftLaunchSound launchSound;
 
     public SpacecraftFlightEntity(EntityType<? extends SpacecraftFlightEntity> type, Level level) {
         super(type, level);
@@ -356,11 +355,6 @@ public final class SpacecraftFlightEntity extends Entity {
     private void spawnLaunchParticles() {
         int launchTicks = getEntityData().get(LAUNCH_VISUAL_TICKS);
         if (launchTicks < 0 || visualParts.isEmpty()) return;
-
-        if (launchSound == null) {
-            launchSound = new net.gegy1000.psf.client.sound.SpacecraftLaunchSound(this);
-            net.minecraft.client.Minecraft.getInstance().getSoundManager().play(launchSound);
-        }
 
         double width = visualParts.stream()
                 .mapToInt(part -> part.relativePosition().getX()).max().orElse(0)
