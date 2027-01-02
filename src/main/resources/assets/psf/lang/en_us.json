@@ -15,6 +15,7 @@
   "message.practicalspacefireworks.target_selector.out_of_range": "No laser on %s can reach that target.",
   "message.practicalspacefireworks.target_selector.activated": "Laser on %s targeting %s, %s, %s.",
   "gui.practicalspacefireworks.bind_remote": "Bind Remote",
+  "gui.practicalspacefireworks.bind_remote_short": "Bind",
   "gui.practicalspacefireworks.recover_spacecraft": "Recover",
   "message.practicalspacefireworks.recovery.success": "Recovered %s at its original assembly location.",
   "message.practicalspacefireworks.recovery.unavailable": "That spacecraft is no longer available.",
