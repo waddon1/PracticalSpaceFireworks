@@ -13,6 +13,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.damagesource.DamageSource;
@@ -191,6 +192,11 @@ public final class SpacecraftFlightEntity extends Entity {
             }
         }
 
+        if (flight.stage() == SpacecraftFlightRuntime.Stage.LAUNCH
+                && flight.launchTicks() >= 45 && appliedForce > 0.0D) {
+            applyThrusterExhaustDamage(serverLevel, appliedForce);
+        }
+
         Vec3 previousPosition = new Vec3(getX(), getY(), getZ());
         SpacecraftFlightRuntime.TickResult tick = flight.tick(acceleration, appliedForce);
         Vec3 desiredMovement = tick.position().subtract(previousPosition);
@@ -206,6 +212,43 @@ public final class SpacecraftFlightEntity extends Entity {
 
         if (tick.enteredOrbit()) {
             enterOrbit(serverLevel);
+        }
+    }
+
+    /**
+     * Applies the original thruster exhaust hazard during sustained ignition.
+     * Each thruster damages and ignites living entities directly beneath its
+     * nozzle; the reach scales with the currently applied launch force.
+     */
+    private void applyThrusterExhaustDamage(ServerLevel serverLevel, double force) {
+        if (propulsion == null || snapshot == null || force <= 0.0D) return;
+
+        double width = snapshot.maximum().getX() - snapshot.minimum().getX() + 1.0D;
+        double depth = snapshot.maximum().getZ() - snapshot.minimum().getZ() + 1.0D;
+        double exhaustLength = Math.max(0.25D, force / 5_000.0D);
+
+        for (SpacecraftPropulsion.Thruster thruster : propulsion.thrusters()) {
+            BlockPos relative = thruster.relativePosition();
+            double nozzleX = getX() + relative.getX() - width / 2.0D + 0.5D;
+            double nozzleY = getY() + relative.getY() + 0.5D;
+            double nozzleZ = getZ() + relative.getZ() - depth / 2.0D + 0.5D;
+            AABB exhaust = new AABB(
+                    nozzleX - 0.25D, nozzleY - 1.0D - exhaustLength, nozzleZ - 0.25D,
+                    nozzleX + 0.25D, nozzleY - 1.0D, nozzleZ + 0.25D);
+
+            for (LivingEntity target : serverLevel.getEntitiesOfClass(
+                    LivingEntity.class, exhaust, candidate -> candidate.isAlive())) {
+                double distance = (nozzleY - target.getY()) / (exhaustLength + 1.0D);
+                if (distance < 0.0D || distance > 1.0D) continue;
+
+                float damage = (float) ((1.0D - distance) * 10.0D);
+                if (damage > 0.0F) {
+                    target.hurtServer(serverLevel, serverLevel.damageSources().inFire(), damage);
+                }
+                target.setRemainingFireTicks(Math.max(
+                        target.getRemainingFireTicks(),
+                        (int) Math.ceil(distance * 5.0D) * 20));
+            }
         }
     }
 
