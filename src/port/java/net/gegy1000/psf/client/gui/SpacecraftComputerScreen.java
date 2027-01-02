@@ -7,7 +7,7 @@ import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
 import net.gegy1000.psf.server.network.WeatherScanPayload;
 import net.gegy1000.psf.server.network.RenameSpacecraftPayload;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -102,7 +102,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                     var craft = menu.crafts().get(selected);
                     String newName = renameField.getValue().strip();
                     if (!newName.isEmpty()) {
-                        PacketDistributor.sendToServer(new RenameSpacecraftPayload(
+                        ClientPacketDistributor.sendToServer(new RenameSpacecraftPayload(
                                 craft.id(), craft.dimension(), newName));
                     }
                 }).bounds(leftPos + 110, topPos + 194, 42, 18).build();
