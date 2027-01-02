@@ -15,9 +15,9 @@ import net.minecraft.world.entity.player.Inventory;
 /** Shared directory and terrain-preview view for the control terminal and remote. */
 public final class SpacecraftComputerScreen extends AbstractContainerScreen<SpacecraftComputerMenu> {
     private static final int PAGE_SIZE = 7;
-    private static final int PREVIEW_X = 150;
+    private static final int PREVIEW_X = 160;
     private static final int PREVIEW_Y = 36;
-    private static final int PREVIEW_WIDTH = 138;
+    private static final int PREVIEW_WIDTH = 148;
     private static final int PREVIEW_HEIGHT = 142;
     private int page;
     private int previewMode;
@@ -30,7 +30,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button deorbitButton;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 300, 220);
+        super(menu, inventory, title, 320, 252);
         titleLabelX = 12;
         titleLabelY = 10;
         inventoryLabelY = 1000;
@@ -42,7 +42,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         Button heading = Button.builder(
                 Component.translatable("gui.practicalspacefireworks.spacecraft_computer",
                         menu.crafts().size()), widget -> {})
-                .bounds(leftPos + 8, topPos + 8, 284, 20).build();
+                 .bounds(leftPos + 8, topPos + 8, 304, 20).build();
         heading.active = false;
         addRenderableWidget(heading);
 
@@ -52,7 +52,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         int end = Math.min(menu.crafts().size(), start + PAGE_SIZE);
         if (start == end) {
             Button empty = Button.builder(Component.translatable("gui.practicalspacefireworks.no_spacecraft"),
-                    widget -> {}).bounds(leftPos + 14, topPos + 42, 126, 20).build();
+                    widget -> {}) .bounds(leftPos + 12, topPos + 42, 140, 20).build();
             empty.active = false;
             addRenderableWidget(empty);
         }
@@ -63,30 +63,30 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
             String label = craft.name() + "  [" + craft.dimensionLabel() + "]";
             Button button = Button.builder(Component.literal(label),
                     widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, craftIndex))
-                    .bounds(leftPos + 14, topPos + 36 + (index - start) * 19, 126, 17).build();
+                     .bounds(leftPos + 12, topPos + 36 + (index - start) * 19, 140, 17).build();
             addRenderableWidget(button);
         }
 
         Button bind = Button.builder(Component.translatable("gui.practicalspacefireworks.bind_remote_short"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1024))
-                .bounds(leftPos + 78, topPos + 192, 56, 18).build();
+                 .bounds(leftPos + 84, topPos + 226, 56, 18).build();
         addRenderableWidget(bind);
 
         recoverButton = Button.builder(Component.translatable("gui.practicalspacefireworks.recover_spacecraft"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
-                .bounds(leftPos + 136, topPos + 192, 62, 18).build();
+                 .bounds(leftPos + 142, topPos + 226, 68, 18).build();
         recoverButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(recoverButton);
 
         deorbitButton = Button.builder(Component.translatable("gui.practicalspacefireworks.deorbit_spacecraft"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
-                .bounds(leftPos + 14, topPos + 173, 126, 18).build();
+                 .bounds(leftPos + 12, topPos + 174, 140, 18).build();
         deorbitButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(deorbitButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
-                .bounds(leftPos + 200, topPos + 158, 88, 18).build();
+                 .bounds(leftPos + PREVIEW_X, topPos + 182, PREVIEW_WIDTH, 18).build();
         detectorSelectButton.active = menu.customDetectorCount() > 1;
         addRenderableWidget(detectorSelectButton);
 
@@ -95,30 +95,30 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                         ? (menu.detectorEnabled() ? "Detector ON" : "Detector OFF")
                         : "No detector"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1025))
-                .bounds(leftPos + PREVIEW_X, topPos + 180, 60, 18).build();
+                 .bounds(leftPos + PREVIEW_X, topPos + 204, 70, 18).build();
         detectorEnabledButton.active = menu.hasCustomDetector();
         addRenderableWidget(detectorEnabledButton);
 
         detectorRangeDownButton = Button.builder(Component.literal("-"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1026))
-                .bounds(leftPos + PREVIEW_X + 62, topPos + 180, 18, 18).build();
+                 .bounds(leftPos + PREVIEW_X + 72, topPos + 204, 18, 18).build();
         addRenderableWidget(detectorRangeDownButton);
 
         detectorRangeValueButton = Button.builder(Component.literal(menu.hasCustomDetector()
                         ? menu.detectorRange() + " ch" : "--"),
-                widget -> {}).bounds(leftPos + PREVIEW_X + 82, topPos + 180, 36, 18).build();
+                widget -> {}) .bounds(leftPos + PREVIEW_X + 92, topPos + 204, 36, 18).build();
         detectorRangeValueButton.active = false;
         addRenderableWidget(detectorRangeValueButton);
 
         detectorRangeUpButton = Button.builder(Component.literal("+"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1027))
-                .bounds(leftPos + PREVIEW_X + 120, topPos + 180, 18, 18).build();
+                 .bounds(leftPos + PREVIEW_X + 130, topPos + 204, 18, 18).build();
         addRenderableWidget(detectorRangeUpButton);
 
         Button previewModeButton = Button.builder(Component.literal(previewModeLabel()), widget -> {
             previewMode = (previewMode + 1) % 3;
             rebuildWidgets();
-        }).bounds(leftPos + PREVIEW_X + PREVIEW_WIDTH - 48, topPos + PREVIEW_Y + 3, 44, 16).build();
+        }) .bounds(leftPos + PREVIEW_X + PREVIEW_WIDTH - 48, topPos + PREVIEW_Y + 3, 44, 16).build();
         addRenderableWidget(previewModeButton);
 
         Button previous = Button.builder(Component.literal("< Previous"), widget -> {
@@ -126,7 +126,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 page--;
                 rebuildWidgets();
             }
-        }).bounds(leftPos + 8, topPos + 192, 68, 18).build();
+        }) .bounds(leftPos + 8, topPos + 226, 72, 18).build();
         previous.active = page > 0;
         addRenderableWidget(previous);
 
@@ -135,7 +135,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 page++;
                 rebuildWidgets();
             }
-        }).bounds(leftPos + 222, topPos + 192, 70, 18).build();
+        }) .bounds(leftPos + 238, topPos + 226, 70, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
     }
@@ -194,7 +194,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         int selected = menu.selectedIndex();
         if (selected < 0 || selected >= menu.crafts().size()) {
-            graphics.text(font, Component.literal("Select a spacecraft"), PREVIEW_X + 8, PREVIEW_Y + 8,
+            graphics.text(font, Component.literal("Select a spacecraft"), PREVIEW_X + 8, PREVIEW_Y + 26,
                     0xFFB8C7CE, false);
             return;
         }
