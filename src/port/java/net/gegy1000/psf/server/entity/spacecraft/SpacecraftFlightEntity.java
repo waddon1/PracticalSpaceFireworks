@@ -27,6 +27,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.particles.ParticleTypes;
 
 import java.util.List;
 import java.util.Objects;
@@ -46,6 +47,10 @@ public final class SpacecraftFlightEntity extends Entity {
     private static final int MAX_SYNCED_VISUAL_DATA_CHARS = 32_000;
     private static final EntityDataAccessor<String> VISUAL_DATA =
             SynchedEntityData.defineId(SpacecraftFlightEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> LAUNCH_VISUAL_TICKS =
+            SynchedEntityData.defineId(SpacecraftFlightEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> LAUNCH_VISUAL_FORCE =
+            SynchedEntityData.defineId(SpacecraftFlightEntity.class, EntityDataSerializers.FLOAT);
 
     private String craftName = "Unnamed Craft";
     private BlockPos launchAnchor = BlockPos.ZERO;
@@ -131,7 +136,11 @@ public final class SpacecraftFlightEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide() || !configured || snapshot == null) {
+        if (level().isClientSide()) {
+            spawnLaunchParticles();
+            return;
+        }
+        if (!configured || snapshot == null) {
             return;
         }
         if (!(level() instanceof ServerLevel serverLevel)) {
@@ -202,6 +211,9 @@ public final class SpacecraftFlightEntity extends Entity {
         Vec3 desiredMovement = tick.position().subtract(previousPosition);
         move(MoverType.SELF, desiredMovement);
         setDeltaMovement(tick.velocity());
+        getEntityData().set(LAUNCH_VISUAL_TICKS,
+                flight.stage() == SpacecraftFlightRuntime.Stage.LAUNCH ? flight.launchTicks() : -1);
+        getEntityData().set(LAUNCH_VISUAL_FORCE, (float) appliedForce);
 
         // The original craft gradually pitches/yaws as upward velocity builds.
         // Keep the rotation server-authoritative so the rendered structure and
@@ -310,6 +322,73 @@ public final class SpacecraftFlightEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(VISUAL_DATA, "");
+        builder.define(LAUNCH_VISUAL_TICKS, -1);
+        builder.define(LAUNCH_VISUAL_FORCE, 0.0F);
+    }
+
+    /**
+     * Recreates the original launch's ignition sparks and sustained rocket
+     * exhaust on the client. Particle positions are derived from the synced
+     * block-only spacecraft snapshot, so no module inventories are exposed.
+     */
+    private void spawnLaunchParticles() {
+        int launchTicks = getEntityData().get(LAUNCH_VISUAL_TICKS);
+        if (launchTicks < 0 || visualParts.isEmpty()) return;
+
+        double width = visualParts.stream()
+                .mapToInt(part -> part.relativePosition().getX()).max().orElse(0)
+                - visualParts.stream()
+                .mapToInt(part -> part.relativePosition().getX()).min().orElse(0) + 1.0D;
+        double depth = visualParts.stream()
+                .mapToInt(part -> part.relativePosition().getZ()).max().orElse(0)
+                - visualParts.stream()
+                .mapToInt(part -> part.relativePosition().getZ()).min().orElse(0) + 1.0D;
+        int minimumX = visualParts.stream().mapToInt(part -> part.relativePosition().getX()).min().orElse(0);
+        int minimumY = visualParts.stream().mapToInt(part -> part.relativePosition().getY()).min().orElse(0);
+        int minimumZ = visualParts.stream().mapToInt(part -> part.relativePosition().getZ()).min().orElse(0);
+
+        for (VisualPart part : visualParts) {
+            if (!part.state().is(net.gegy1000.psf.server.init.PSFBlocks.THRUSTER_SIMPLE.get())) continue;
+            BlockPos relative = part.relativePosition();
+            double nozzleX = getX() + relative.getX() - minimumX - width / 2.0D + 0.5D;
+            double nozzleY = getY() + relative.getY() - minimumY + 0.5D;
+            double nozzleZ = getZ() + relative.getZ() - minimumZ - depth / 2.0D + 0.5D;
+
+            if (launchTicks < 45) {
+                if (getRandom().nextBoolean()) {
+                    level().addParticle(ParticleTypes.CRIT,
+                            nozzleX + getRandom().nextDouble() - 0.5D,
+                            nozzleY + getRandom().nextDouble() - 0.5D,
+                            nozzleZ + getRandom().nextDouble() - 0.5D,
+                            (getRandom().nextDouble() - 0.5D) * 0.1D,
+                            getRandom().nextDouble() * 0.05D,
+                            (getRandom().nextDouble() - 0.5D) * 0.1D);
+                }
+                continue;
+            }
+
+            int count = launchTicks == 45 ? 60 : 30;
+            float force = getEntityData().get(LAUNCH_VISUAL_FORCE);
+            for (int index = 0; index < count; index++) {
+                double motionX = (getRandom().nextDouble() * 2.0D - 1.0D)
+                        * (launchTicks == 45 ? 0.1D : 0.05D);
+                double motionY = launchTicks == 45
+                        ? -getRandom().nextDouble() * 0.2D
+                        : -Math.min(force / 1_000.0D, 1.0D) - getRandom().nextDouble() * 0.1D;
+                double motionZ = (getRandom().nextDouble() * 2.0D - 1.0D)
+                        * (launchTicks == 45 ? 0.1D : 0.05D);
+                double particleX = nozzleX + motionX;
+                double particleY = nozzleY + getRandom().nextDouble() * motionY;
+                double particleZ = nozzleZ + motionZ;
+                level().addParticle(ParticleTypes.FLAME,
+                        particleX, particleY, particleZ, motionX, motionY, motionZ);
+                if (index % 3 == 0) {
+                    level().addParticle(ParticleTypes.SMOKE,
+                            particleX, particleY, particleZ,
+                            motionX * 0.5D, motionY * 0.5D, motionZ * 0.5D);
+                }
+            }
+        }
     }
 
     @Override
