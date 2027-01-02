@@ -14,6 +14,8 @@ import net.gegy1000.psf.client.render.spacecraft.SpacecraftFlightRenderer;
 import net.gegy1000.psf.client.render.laser.LaserBeamClientState;
 import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
 import net.gegy1000.psf.client.SpacecraftCameraShake;
+import net.gegy1000.psf.client.particle.RocketPlumeParticle;
+import net.gegy1000.psf.server.init.PSFParticleTypes;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
 import net.gegy1000.psf.server.network.CraftPreviewPayload;
@@ -38,6 +40,8 @@ public final class PSFClientRegistries {
             DependentDeferredRegister.createMenuScreens(PracticalSpaceFireworks.MOD_ID);
     private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
             DependentDeferredRegister.createEntityRenderers(PracticalSpaceFireworks.MOD_ID);
+    private static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS =
+            DependentDeferredRegister.createParticleProviders(PracticalSpaceFireworks.MOD_ID);
 
     static {
         MENU_SCREENS.registerScreen(PSFMenuTypes.SPACECRAFT_COMPUTER, SpacecraftComputerScreen::new);
@@ -46,6 +50,8 @@ public final class PSFClientRegistries {
         MENU_SCREENS.registerScreen(PSFMenuTypes.AIR_SEPARATOR, AirSeparatorScreen::new);
         MENU_SCREENS.registerScreen(PSFMenuTypes.KEROSENE_EXTRACTOR, KeroseneExtractorScreen::new);
         ENTITY_RENDERERS.registerRenderer(PSFEntities.SPACECRAFT_FLIGHT, SpacecraftFlightRenderer::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(
+                PSFParticleTypes.ROCKET_PLUME, RocketPlumeParticle.Provider::new);
     }
 
     private PSFClientRegistries() {}
@@ -53,6 +59,7 @@ public final class PSFClientRegistries {
     public static void register(IEventBus modEventBus) {
         MENU_SCREENS.register(modEventBus);
         ENTITY_RENDERERS.register(modEventBus);
+        PARTICLE_PROVIDERS.register(modEventBus);
         modEventBus.addListener(PSFClientRegistries::registerFluidModels);
         modEventBus.addListener(PSFClientRegistries::registerPictureInPictureRenderers);
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);

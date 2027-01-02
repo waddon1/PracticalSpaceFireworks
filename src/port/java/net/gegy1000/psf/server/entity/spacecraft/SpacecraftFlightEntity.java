@@ -6,6 +6,7 @@ import net.gegy1000.psf.server.spacecraft.SpacecraftFlightRuntime;
 import net.gegy1000.psf.server.spacecraft.SpacecraftFuelMass;
 import net.gegy1000.psf.server.spacecraft.SpacecraftPropulsion;
 import net.gegy1000.psf.server.spacecraft.SpacecraftSnapshot;
+import net.gegy1000.psf.server.init.PSFParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -401,9 +402,9 @@ public final class SpacecraftFlightEntity extends Entity {
                 double particleX = nozzleX + motionX;
                 double particleY = nozzleY + getRandom().nextDouble() * motionY;
                 double particleZ = nozzleZ + motionZ;
-                level().addParticle(ParticleTypes.FLAME,
+                level().addParticle(PSFParticleTypes.ROCKET_PLUME.get(),
                         particleX, particleY, particleZ, motionX, motionY, motionZ);
-                if (index % 3 == 0) {
+                if (index % 4 == 0) {
                     level().addParticle(ParticleTypes.SMOKE,
                             particleX, particleY, particleZ,
                             motionX * 0.5D, motionY * 0.5D, motionZ * 0.5D);
