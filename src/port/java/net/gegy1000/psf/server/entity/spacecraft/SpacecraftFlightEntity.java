@@ -28,6 +28,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
 
 import java.util.List;
 import java.util.Objects;
@@ -60,6 +61,7 @@ public final class SpacecraftFlightEntity extends Entity {
     private double dryMass;
     private boolean configured;
     private List<VisualPart> visualParts = List.of();
+    private boolean launchSoundPlayed;
 
     public SpacecraftFlightEntity(EntityType<? extends SpacecraftFlightEntity> type, Level level) {
         super(type, level);
@@ -334,6 +336,13 @@ public final class SpacecraftFlightEntity extends Entity {
     private void spawnLaunchParticles() {
         int launchTicks = getEntityData().get(LAUNCH_VISUAL_TICKS);
         if (launchTicks < 0 || visualParts.isEmpty()) return;
+
+        if (!launchSoundPlayed) {
+            level().playLocalSound(getX(), getY(), getZ(),
+                    net.gegy1000.psf.server.init.PSFSounds.SPACECRAFT_LAUNCH.get(),
+                    SoundSource.AMBIENT, 1.0F, 1.0F, false);
+            launchSoundPlayed = true;
+        }
 
         double width = visualParts.stream()
                 .mapToInt(part -> part.relativePosition().getX()).max().orElse(0)
