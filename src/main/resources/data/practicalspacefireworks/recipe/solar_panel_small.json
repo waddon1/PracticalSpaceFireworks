@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "QQQ",
+    "IRI"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "Q": "minecraft:quartz",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "practicalspacefireworks:solar_panel_small"
+  }
+}
