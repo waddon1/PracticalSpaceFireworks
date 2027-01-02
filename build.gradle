@@ -77,6 +77,10 @@ tasks.named('processResources', ProcessResources).configure {
         into 'assets/practicalspacefireworks'
         exclude 'textures/blocks/**'
         exclude 'textures/items/**'
+        // Modern blockstates and item models are authored separately under the
+        // registered namespace. Do not copy their legacy duplicates.
+        exclude 'blockstates/**'
+        exclude 'items/**'
         // The migrated rocket plume definition and its eight animation frames
         // are supplied in the modern namespace; exclude their legacy copies.
         exclude 'particles/rocket_plume.json'
