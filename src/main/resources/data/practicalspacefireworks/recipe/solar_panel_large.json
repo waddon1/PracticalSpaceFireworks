@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " S ",
+    "III"
+  ],
+  "key": {
+    "S": {
+      "item": "practicalspacefireworks:solar_panel_small"
+    },
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "practicalspacefireworks:solar_panel_large"
+  }
+}
