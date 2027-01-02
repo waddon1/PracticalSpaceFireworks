@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,16 +36,23 @@ public final class SpacecraftRecoveryService {
             return Result.INVALID_SNAPSHOT;
         }
 
+        float snappedYaw = normalizeQuarterTurn(found.get().yaw());
+        float snappedPitch = Math.round(found.get().pitch() / 90.0F) * 90.0F;
+        Rotation blockRotation = blockRotation(snappedYaw);
         List<Placement> placements = new ArrayList<>(snapshot.size());
         for (SpacecraftSnapshot.Part part : snapshot.parts()) {
-            BlockPos position = snapshot.minimum().offset(part.relativePosition());
+            BlockPos position = rotatedPosition(
+                    snapshot, found.get().anchor(), part.relativePosition(), snappedYaw, snappedPitch);
             if (!level.hasChunkAt(position)) return Result.CHUNKS_NOT_LOADED;
             // Do not overwrite even replaceable blocks. Recovery must never
             // silently destroy plants, fluids, or player-placed components.
             if (!level.getBlockState(position).isAir() || level.getBlockEntity(position) != null) {
                 return Result.DESTINATION_OCCUPIED;
             }
-            placements.add(new Placement(position, part));
+            BlockState rotatedState = part.state().rotate(blockRotation);
+            SpacecraftSnapshot.Part rotatedPart = new SpacecraftSnapshot.Part(
+                    part.relativePosition(), rotatedState, part.blockEntityData());
+            placements.add(new Placement(position, rotatedPart));
         }
 
         List<BlockPos> placed = new ArrayList<>(placements.size());
@@ -89,6 +98,46 @@ public final class SpacecraftRecoveryService {
                 "Recovered spacecraft {} with {} components at {}",
                 found.get().name(), snapshot.size(), snapshot.minimum());
         return Result.SUCCESS;
+    }
+
+
+    /**
+     * The legacy spacecraft body rotates its local coordinates by
+     * Y(180 - yaw) followed by X(pitch), around the launch controller origin.
+     * Recovery keeps the original assembly location while applying the saved,
+     * quarter-turn-snapped flight orientation.
+     */
+    private static BlockPos rotatedPosition(SpacecraftSnapshot snapshot, BlockPos anchor,
+                                            BlockPos relativePosition, float yaw, float pitch) {
+        BlockPos absolute = snapshot.minimum().offset(relativePosition);
+        double x = absolute.getX() - anchor.getX();
+        double y = absolute.getY() - anchor.getY();
+        double z = absolute.getZ() - anchor.getZ();
+
+        double pitchRadians = Math.toRadians(pitch);
+        double pitchCos = Math.cos(pitchRadians);
+        double pitchSin = Math.sin(pitchRadians);
+        double pitchedY = y * pitchCos - z * pitchSin;
+        double pitchedZ = y * pitchSin + z * pitchCos;
+
+        double yawRadians = Math.toRadians(180.0D - yaw);
+        double yawCos = Math.cos(yawRadians);
+        double yawSin = Math.sin(yawRadians);
+        double rotatedX = x * yawCos + pitchedZ * yawSin;
+        double rotatedZ = -x * yawSin + pitchedZ * yawCos;
+
+        return anchor.offset((int) Math.round(rotatedX),
+                (int) Math.round(pitchedY), (int) Math.round(rotatedZ));
+    }
+
+    private static float normalizeQuarterTurn(float angle) {
+        int quarterTurns = Math.floorMod(Math.round(angle / 90.0F), 4);
+        return quarterTurns * 90.0F;
+    }
+
+    private static Rotation blockRotation(float yaw) {
+        int rotationIndex = Math.floorMod(Math.round(yaw / 90.0F) + 2, 4);
+        return Rotation.values()[rotationIndex];
     }
 
     private static void rollback(ServerLevel level, List<BlockPos> placed) {
