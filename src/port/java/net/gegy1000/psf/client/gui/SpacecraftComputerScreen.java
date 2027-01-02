@@ -31,6 +31,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button detectorSelectButton;
     private Button recoverButton;
     private Button deorbitButton;
+    private Button laserStrengthButton;
     private EditBox renameField;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
@@ -86,6 +87,8 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
                  .bounds(leftPos + 12, topPos + 174, 140, 18).build();
         deorbitButton.active = menu.selectedIndex() >= 0;
+        laserStrengthButton.setMessage(Component.literal(laserStrengthLabel()));
+        laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
         addRenderableWidget(deorbitButton);
 
         renameField = new EditBox(font, leftPos + 12, topPos + 194, 96, 18,
@@ -108,6 +111,12 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 }).bounds(leftPos + 110, topPos + 194, 42, 18).build();
         renameButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(renameButton);
+
+        laserStrengthButton = Button.builder(Component.literal(laserStrengthLabel()),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1031))
+                .bounds(leftPos + 12, topPos + 214, 140, 18).build();
+        laserStrengthButton.active = menu.selectedIndex() >= 0 && menu.hasLaser();
+        addRenderableWidget(laserStrengthButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
@@ -163,6 +172,15 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         }) .bounds(leftPos + 238, topPos + 226, 70, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
+    }
+
+    private String laserStrengthLabel() {
+        if (!menu.hasLaser()) return "Laser: none installed";
+        return "Laser: " + switch (menu.laserStrengthOrdinal()) {
+            case 0 -> "LOW";
+            case 2 -> "HIGH";
+            default -> "NORMAL";
+        } + " (click to change)";
     }
 
     private String previewModeLabel() {
