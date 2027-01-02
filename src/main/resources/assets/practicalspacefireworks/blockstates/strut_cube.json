@@ -1,0 +1,31 @@
+{
+  "multipart": [
+    {
+      "apply": { "model": "psf:block/strut_cube" }
+    },
+    {
+      "when": { "down": true },
+      "apply": { "model": "psf:block/strut_cube_side", "x": 90, "uvlock": true }
+    },
+    {
+      "when": { "up": true },
+      "apply": { "model": "psf:block/strut_cube_side", "x": 270, "uvlock": true }
+    },
+    {
+      "when": { "north": true },
+      "apply": { "model": "psf:block/strut_cube_side" }
+    },
+    {
+      "when": { "south": true },
+      "apply": { "model": "psf:block/strut_cube_side", "y": 180, "uvlock": true }
+    },
+    {
+      "when": { "west": true },
+      "apply": { "model": "psf:block/strut_cube_side", "y": 270, "uvlock": true }
+    },
+    {
+      "when": { "east": true },
+      "apply": { "model": "psf:block/strut_cube_side", "y": 90, "uvlock": true }
+    }
+  ]
+}

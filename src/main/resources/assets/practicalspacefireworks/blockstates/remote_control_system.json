@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "psf:block/remote_control_system" },
+    "facing=west": { "model": "psf:block/remote_control_system", "y": 270 },
+    "facing=south": { "model": "psf:block/remote_control_system", "y": 180 },
+    "facing=east": { "model": "psf:block/remote_control_system", "y": 90 }
+  }
+}

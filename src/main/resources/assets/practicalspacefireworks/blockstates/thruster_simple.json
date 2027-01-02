@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "psf:block/thruster_simple" },
+    "facing=up": { "model": "psf:block/thruster_simple" },
+    "facing=north": { "model": "psf:block/thruster_simple_wall" },
+    "facing=east": { "model": "psf:block/thruster_simple_wall", "y": 90 },
+    "facing=south": { "model": "psf:block/thruster_simple_wall", "y": 180 },
+    "facing=west": { "model": "psf:block/thruster_simple_wall", "y": 270 }
+  }
+}

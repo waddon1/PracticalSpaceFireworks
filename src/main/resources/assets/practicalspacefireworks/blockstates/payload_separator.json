@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "psf:block/payload_separator"
+      }
+    },
+    {
+      "when": {
+        "secure": "false"
+      },
+      "apply": {
+        "model": "psf:block/payload_separator_light"
+      }
+    },
+    {
+      "when": {
+        "secure": "true"
+      },
+      "apply": {
+        "model": "psf:block/payload_separator_light_secure"
+      }
+    }
+  ]
+}

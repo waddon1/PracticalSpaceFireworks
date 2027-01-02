@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,facing=down": { "model": "psf:block/air_intake", "x": 90 },
+    "active=false,facing=up": { "model": "psf:block/air_intake", "x": 270 },
+    "active=false,facing=north": { "model": "psf:block/air_intake" },
+    "active=false,facing=east": { "model": "psf:block/air_intake", "y": 90 },
+    "active=false,facing=south": { "model": "psf:block/air_intake", "y": 180 },
+    "active=false,facing=west": { "model": "psf:block/air_intake", "y": 270 },
+    "active=true,facing=down": { "model": "psf:block/air_intake", "x": 90 },
+    "active=true,facing=up": { "model": "psf:block/air_intake", "x": 270 },
+    "active=true,facing=north": { "model": "psf:block/air_intake" },
+    "active=true,facing=east": { "model": "psf:block/air_intake", "y": 90 },
+    "active=true,facing=south": { "model": "psf:block/air_intake", "y": 180 },
+    "active=true,facing=west": { "model": "psf:block/air_intake", "y": 270 }
+  }
+}

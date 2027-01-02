@@ -1,16 +1,16 @@
 {
   "variants": {
-    "facing=down,dummy=false": {"model":"practicalspacefireworks:block/laser","x":180},
-    "facing=up,dummy=false": {"model":"practicalspacefireworks:block/laser"},
-    "facing=north,dummy=false": {"model":"practicalspacefireworks:block/laser","x":90},
-    "facing=south,dummy=false": {"model":"practicalspacefireworks:block/laser","x":90,"y":180},
-    "facing=east,dummy=false": {"model":"practicalspacefireworks:block/laser","x":90,"y":90},
-    "facing=west,dummy=false": {"model":"practicalspacefireworks:block/laser","x":90,"y":270},
-    "facing=down,dummy=true": {"model":"practicalspacefireworks:block/laser","x":180},
-    "facing=up,dummy=true": {"model":"practicalspacefireworks:block/laser"},
-    "facing=north,dummy=true": {"model":"practicalspacefireworks:block/laser","x":90},
-    "facing=south,dummy=true": {"model":"practicalspacefireworks:block/laser","x":90,"y":180},
-    "facing=east,dummy=true": {"model":"practicalspacefireworks:block/laser","x":90,"y":90},
-    "facing=west,dummy=true": {"model":"practicalspacefireworks:block/laser","x":90,"y":270}
+    "facing=down,dummy=false": {"model":"psf:block/laser","x":180},
+    "facing=up,dummy=false": {"model":"psf:block/laser"},
+    "facing=north,dummy=false": {"model":"psf:block/laser","x":90},
+    "facing=south,dummy=false": {"model":"psf:block/laser","x":90,"y":180},
+    "facing=east,dummy=false": {"model":"psf:block/laser","x":90,"y":90},
+    "facing=west,dummy=false": {"model":"psf:block/laser","x":90,"y":270},
+    "facing=down,dummy=true": {"model":"psf:block/laser","x":180},
+    "facing=up,dummy=true": {"model":"psf:block/laser"},
+    "facing=north,dummy=true": {"model":"psf:block/laser","x":90},
+    "facing=south,dummy=true": {"model":"psf:block/laser","x":90,"y":180},
+    "facing=east,dummy=true": {"model":"psf:block/laser","x":90,"y":90},
+    "facing=west,dummy=true": {"model":"psf:block/laser","x":90,"y":270}
   }
 }
