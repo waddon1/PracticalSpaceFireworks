@@ -1,6 +1,7 @@
 package net.gegy1000.psf.client.render.spacecraft;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.gegy1000.psf.server.entity.spacecraft.SpacecraftFlightEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -57,6 +58,10 @@ public final class SpacecraftFlightRenderer
         double depth = state.maximum.getZ() - state.minimum.getZ() + 1.0D;
         poseStack.pushPose();
         try {
+            // Entity yaw is updated by the server during powered ascent. Apply
+            // it around the craft centre so the visible block assembly follows
+            // the same orientation instead of rotating only the entity AABB.
+            poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
             for (SpacecraftFlightEntity.VisualPart part : state.parts) {
                 BlockPos relative = part.relativePosition();
                 poseStack.pushPose();
