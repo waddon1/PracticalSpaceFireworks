@@ -1,6 +1,5 @@
 {
   "subtitles.psf.entity.spacecraft.launch": "Spacecraft engines ignite",
-
   "gui.psf.fuel_valve": "Fuel Valve",
   "gui.practicalspacefireworks.spacecraft_computer": "Spacecraft Directory (%s)",
   "gui.practicalspacefireworks.spacecraft_count": "Registered spacecraft: %s",
@@ -80,5 +79,10 @@
   "block.practicalspacefireworks.terrain_scanner": "Terrain Scanner",
   "item.practicalspacefireworks.terrain_scanner": "Terrain Scanner",
   "block.practicalspacefireworks.weather_scanner": "Weather Scanner",
-  "item.practicalspacefireworks.weather_scanner": "Weather Scanner"
+  "item.practicalspacefireworks.weather_scanner": "Weather Scanner",
+  "gui.practicalspacefireworks.deorbit_spacecraft": "Deorbit",
+  "message.practicalspacefireworks.deorbit.success": "Deorbit initiated for %s.",
+  "message.practicalspacefireworks.deorbit.unavailable": "That spacecraft is no longer available.",
+  "message.practicalspacefireworks.deorbit.invalid": "The saved spacecraft structure is invalid; deorbit was cancelled.",
+  "message.practicalspacefireworks.deorbit.failed": "Could not create the deorbiting spacecraft entity."
 }

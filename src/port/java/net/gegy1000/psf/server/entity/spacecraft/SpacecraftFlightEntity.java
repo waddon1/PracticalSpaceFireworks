@@ -110,6 +110,43 @@ public final class SpacecraftFlightEntity extends Entity {
         this.configured = true;
     }
 
+    /**
+     * Reconstitutes an orbiting spacecraft as a powerless falling entity.
+     * The flight runtime keeps its normal gravity, collision and impact
+     * handling, but the launch/thrust phase is permanently stopped.
+     */
+    public void configureForDeorbit(String name, BlockPos controllerPosition,
+                                    SpacecraftSnapshot capturedSnapshot, double measuredDryMass,
+                                    Vec3 orbitPosition, float yaw, float pitch) {
+        if (level().isClientSide()) {
+            throw new IllegalStateException("Spacecraft deorbit must be configured server-side");
+        }
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(controllerPosition, "controllerPosition");
+        Objects.requireNonNull(capturedSnapshot, "capturedSnapshot");
+        Objects.requireNonNull(orbitPosition, "orbitPosition");
+        if (!Double.isFinite(measuredDryMass) || measuredDryMass <= 0.0D
+                || !Double.isFinite(orbitPosition.x) || !Double.isFinite(orbitPosition.y)
+                || !Double.isFinite(orbitPosition.z) || !Float.isFinite(yaw) || !Float.isFinite(pitch)) {
+            throw new IllegalArgumentException("Invalid spacecraft deorbit state");
+        }
+
+        this.craftName = name.isBlank() ? "Unnamed Craft" : name;
+        this.launchAnchor = controllerPosition.immutable();
+        this.snapshot = capturedSnapshot;
+        this.dryMass = measuredDryMass;
+        this.propulsion = SpacecraftPropulsion.inspect(snapshot, level().registryAccess());
+        setPos(orbitPosition);
+        setRot(yaw, pitch);
+        syncVisualData();
+
+        this.flight = new SpacecraftFlightRuntime(
+                SpacecraftFlightRuntime.Stage.LAUNCH, orbitPosition, Vec3.ZERO, 0, 0.0D);
+        flight.stop();
+        setCraftBoundingBox();
+        this.configured = true;
+    }
+
     /** Returns the legacy launch camera-shake contribution for nearby clients. */
     public boolean isLaunchSoundActive() {
         return getEntityData().get(LAUNCH_VISUAL_TICKS) >= 0;
@@ -306,7 +343,7 @@ public final class SpacecraftFlightEntity extends Entity {
         }
         try {
             OrbitingSpacecraftData.get(serverLevel).add(
-                    getUUID(), craftName, launchAnchor, position(), getYRot(), getXRot(), snapshot);
+                    getUUID(), craftName, launchAnchor, position(), getYRot(), getXRot(), dryMass, snapshot);
             discard();
             PracticalSpaceFireworks.LOGGER.info(
                     "Spacecraft {} entered orbit at {}", craftName, position());
