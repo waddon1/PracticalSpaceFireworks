@@ -68,18 +68,18 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
 
         Button bind = Button.builder(Component.translatable("gui.practicalspacefireworks.bind_remote_short"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1024))
-                .bounds(leftPos + 80, topPos + 192, 58, 18).build();
+                .bounds(leftPos + 78, topPos + 192, 56, 18).build();
         addRenderableWidget(bind);
 
         recoverButton = Button.builder(Component.translatable("gui.practicalspacefireworks.recover_spacecraft"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
-                .bounds(leftPos + 140, topPos + 192, 78, 18).build();
+                .bounds(leftPos + 136, topPos + 192, 62, 18).build();
         recoverButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(recoverButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
-                .bounds(leftPos + 200, topPos + 200, 88, 18).build();
+                .bounds(leftPos + 200, topPos + 158, 88, 18).build();
         detectorSelectButton.active = menu.customDetectorCount() > 1;
         addRenderableWidget(detectorSelectButton);
 
@@ -119,7 +119,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 page--;
                 rebuildWidgets();
             }
-        }).bounds(leftPos + 8, topPos + 192, 70, 18).build();
+        }).bounds(leftPos + 8, topPos + 192, 68, 18).build();
         previous.active = page > 0;
         addRenderableWidget(previous);
 
@@ -128,7 +128,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 page++;
                 rebuildWidgets();
             }
-        }).bounds(leftPos + 220, topPos + 192, 72, 18).build();
+        }).bounds(leftPos + 222, topPos + 192, 70, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
     }
