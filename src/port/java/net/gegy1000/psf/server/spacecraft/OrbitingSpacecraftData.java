@@ -167,6 +167,22 @@ public final class OrbitingSpacecraftData extends SavedData {
         return crafts.values().stream().map(CraftRecord::toInfo).toList();
     }
 
+    /** Renames a registered spacecraft and persists the updated directory entry. */
+    public boolean rename(UUID id, String requestedName) {
+        Objects.requireNonNull(id, "id");
+        if (requestedName == null) return false;
+        String name = requestedName.strip();
+        if (name.isEmpty() || name.length() > 32 || name.codePoints().anyMatch(Character::isISOControl)) {
+            return false;
+        }
+        String key = id.toString();
+        CraftRecord record = crafts.get(key);
+        if (record == null) return false;
+        crafts.put(key, record.withName(name));
+        setDirty();
+        return true;
+    }
+
     public int size() {
         return crafts.size();
     }
@@ -800,6 +816,11 @@ public final class OrbitingSpacecraftData extends SavedData {
         @Override
         public CompoundTag snapshot() {
             return snapshot.copy();
+        }
+
+        private CraftRecord withName(String updatedName) {
+            return new CraftRecord(id, updatedName, anchorX, anchorY, anchorZ,
+                    orbitX, orbitY, orbitZ, yaw, pitch, dryMass, snapshot);
         }
 
         private CraftRecord withSnapshot(CompoundTag updatedSnapshot) {
