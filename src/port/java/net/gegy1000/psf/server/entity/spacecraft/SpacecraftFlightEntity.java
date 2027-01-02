@@ -343,16 +343,12 @@ public final class SpacecraftFlightEntity extends Entity {
                 .mapToInt(part -> part.relativePosition().getZ()).max().orElse(0)
                 - visualParts.stream()
                 .mapToInt(part -> part.relativePosition().getZ()).min().orElse(0) + 1.0D;
-        int minimumX = visualParts.stream().mapToInt(part -> part.relativePosition().getX()).min().orElse(0);
-        int minimumY = visualParts.stream().mapToInt(part -> part.relativePosition().getY()).min().orElse(0);
-        int minimumZ = visualParts.stream().mapToInt(part -> part.relativePosition().getZ()).min().orElse(0);
-
         for (VisualPart part : visualParts) {
             if (!part.state().is(net.gegy1000.psf.server.init.PSFBlocks.THRUSTER_SIMPLE.get())) continue;
             BlockPos relative = part.relativePosition();
-            double nozzleX = getX() + relative.getX() - minimumX - width / 2.0D + 0.5D;
-            double nozzleY = getY() + relative.getY() - minimumY + 0.5D;
-            double nozzleZ = getZ() + relative.getZ() - minimumZ - depth / 2.0D + 0.5D;
+            double nozzleX = getX() + relative.getX() - width / 2.0D + 0.5D;
+            double nozzleY = getY() + relative.getY() + 0.5D;
+            double nozzleZ = getZ() + relative.getZ() - depth / 2.0D + 0.5D;
 
             if (launchTicks < 45) {
                 if (getRandom().nextBoolean()) {
