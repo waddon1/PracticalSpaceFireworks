@@ -22,6 +22,18 @@ public final class PSFItems {
                     .setId(ResourceKey.create(Registries.ITEM, id)))
     );
 
+    // The legacy metadata-based crafting material is represented by two
+    // distinct registry items in modern Minecraft.
+    public static final DeferredItem<Item> MIRROR = ITEMS.register(
+            "mirror", id -> new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
+    );
+
+    public static final DeferredItem<Item> LIGHT_FILAMENT = ITEMS.register(
+            "light_filament", id -> new Item(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id)))
+    );
+
     public static final DeferredItem<BlockItem> CONTROLLER_SIMPLE = ITEMS.registerSimpleBlockItem(
             "controller_simple", PSFBlocks.CONTROLLER_SIMPLE
     );
