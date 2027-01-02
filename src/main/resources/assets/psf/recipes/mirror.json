@@ -1,15 +1,9 @@
 {
-  "result": {
-    "item": "psf:crafting_material",
-    "data": 0
-  },
-  "pattern": [
-    "QQQ",
-    "III"
-  ],
   "type": "minecraft:crafting_shaped",
+  "pattern": ["QQQ", "III"],
   "key": {
-    "Q": { "item": "#QUARTZ" },
-    "I": { "item": "#IRON_INGOT" }
-  }
+    "Q": {"item": "minecraft:quartz"},
+    "I": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {"id": "psf:mirror"}
 }
