@@ -13,6 +13,7 @@ import net.gegy1000.psf.server.init.PSFEntities;
 import net.gegy1000.psf.client.render.spacecraft.SpacecraftFlightRenderer;
 import net.gegy1000.psf.client.render.laser.LaserBeamClientState;
 import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
+import net.gegy1000.psf.client.SpacecraftCameraShake;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
 import net.gegy1000.psf.server.network.CraftPreviewPayload;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
@@ -55,6 +57,8 @@ public final class PSFClientRegistries {
         modEventBus.addListener(PSFClientRegistries::registerPictureInPictureRenderers);
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LaserBeamClientState.tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> SpacecraftCameraShake.tick());
+        NeoForge.EVENT_BUS.addListener(SpacecraftCameraShake::computeCameraAngles);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::extract);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::submit);
     }
