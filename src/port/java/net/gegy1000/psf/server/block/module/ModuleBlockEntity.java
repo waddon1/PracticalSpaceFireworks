@@ -22,7 +22,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 /**
  * Shared persisted identity for the first migrated PSF modules.
  *
- * <p>The registered simple battery retains its original 100,000-unit capacity and
+ * <p>The registered simple battery retains its original 125,000-unit capacity and
  * exposes NeoForge's transactional energy capability. Other modules do not
  * expose energy storage through this block entity.</p>
  */
@@ -41,7 +41,7 @@ public final class ModuleBlockEntity extends BlockEntity {
     private static final int FUEL_TANK_CAPACITY = 500;
     private static final double KEROSENE_DENSITY = 810.0D;
     private static final double LIQUID_OXYGEN_DENSITY = 1141.0D;
-    public static final int SIMPLE_BATTERY_CAPACITY = 100_000;
+    public static final int SIMPLE_BATTERY_CAPACITY = 125_000;
 
     private String moduleId;
 
