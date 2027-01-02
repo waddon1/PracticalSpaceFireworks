@@ -103,6 +103,12 @@ public final class OrbitingSpacecraftData extends SavedData {
         add(id, name, anchor, orbitPosition, 180.0F, 0.0F, 1.0D, snapshot);
     }
 
+    /** Backward-compatible registration for callers that already supply orientation. */
+    public void add(UUID id, String name, BlockPos anchor, Vec3 orbitPosition,
+                    float yaw, float pitch, SpacecraftSnapshot snapshot) {
+        add(id, name, anchor, orbitPosition, yaw, pitch, 1.0D, snapshot);
+    }
+
     /** Adds a spacecraft with its final flight orientation and dry mass. */
     public void add(UUID id, String name, BlockPos anchor, Vec3 orbitPosition,
                     float yaw, float pitch, double dryMass, SpacecraftSnapshot snapshot) {

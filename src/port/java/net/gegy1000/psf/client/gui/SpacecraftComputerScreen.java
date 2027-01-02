@@ -76,7 +76,6 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
                 .bounds(leftPos + 136, topPos + 192, 62, 18).build();
         recoverButton.active = menu.selectedIndex() >= 0;
-        deorbitButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(recoverButton);
 
         deorbitButton = Button.builder(Component.translatable("gui.practicalspacefireworks.deorbit_spacecraft"),
@@ -165,6 +164,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         super.containerTick();
         if (detectorEnabledButton == null) return;
         recoverButton.active = menu.selectedIndex() >= 0;
+        deorbitButton.active = menu.selectedIndex() >= 0;
         boolean present = menu.hasCustomDetector();
         detectorEnabledButton.setMessage(Component.literal(present
                 ? (menu.detectorEnabled() ? "Detector ON" : "Detector OFF") : "No detector"));
