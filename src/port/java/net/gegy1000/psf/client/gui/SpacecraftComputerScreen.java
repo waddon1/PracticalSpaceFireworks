@@ -6,8 +6,11 @@ import net.gegy1000.psf.client.WeatherScanClientState;
 import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
 import net.gegy1000.psf.server.network.WeatherScanPayload;
+import net.gegy1000.psf.server.network.RenameSpacecraftPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,6 +31,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private Button detectorSelectButton;
     private Button recoverButton;
     private Button deorbitButton;
+    private EditBox renameField;
 
     public SpacecraftComputerScreen(SpacecraftComputerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 320, 252);
@@ -82,7 +86,32 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
                  .bounds(leftPos + 12, topPos + 174, 140, 18).build();
         deorbitButton.active = menu.selectedIndex() >= 0;
+        if (!renameField.isFocused() && menu.selectedIndex() >= 0
+                && menu.selectedIndex() < menu.crafts().size()) {
+            renameField.setValue(menu.crafts().get(menu.selectedIndex()).name());
+        }
         addRenderableWidget(deorbitButton);
+
+        renameField = new EditBox(font, leftPos + 12, topPos + 194, 96, 18,
+                Component.translatable("gui.practicalspacefireworks.rename_spacecraft"));
+        renameField.setMaxLength(32);
+        if (menu.selectedIndex() >= 0 && menu.selectedIndex() < menu.crafts().size()) {
+            renameField.setValue(menu.crafts().get(menu.selectedIndex()).name());
+        }
+        addRenderableWidget(renameField);
+        Button renameButton = Button.builder(Component.translatable("gui.practicalspacefireworks.rename"),
+                widget -> {
+                    int selected = menu.selectedIndex();
+                    if (selected < 0 || selected >= menu.crafts().size()) return;
+                    var craft = menu.crafts().get(selected);
+                    String newName = renameField.getValue().strip();
+                    if (!newName.isEmpty()) {
+                        PacketDistributor.sendToServer(new RenameSpacecraftPayload(
+                                craft.id(), craft.dimension(), newName));
+                    }
+                }).bounds(leftPos + 110, topPos + 194, 42, 18).build();
+        renameButton.active = menu.selectedIndex() >= 0;
+        addRenderableWidget(renameButton);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
