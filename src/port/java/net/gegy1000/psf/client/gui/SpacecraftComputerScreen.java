@@ -67,8 +67,14 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
 
         Button bind = Button.builder(Component.translatable("gui.practicalspacefireworks.bind_remote"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1024))
-                .bounds(leftPos + 104, topPos + 192, 92, 18).build();
+                .bounds(leftPos + 104, topPos + 192, 58, 18).build();
         addRenderableWidget(bind);
+
+        Button recover = Button.builder(Component.translatable("gui.practicalspacefireworks.recover_spacecraft"),
+                widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
+                .bounds(leftPos + 164, topPos + 192, 78, 18).build();
+        recover.active = menu.selectedIndex() >= 0;
+        addRenderableWidget(recover);
 
         detectorSelectButton = Button.builder(Component.literal(detectorLabel()),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1028))
