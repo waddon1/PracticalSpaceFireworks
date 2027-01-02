@@ -271,7 +271,15 @@ public final class SpacecraftFlightEntity extends Entity {
         }
         setCraftBoundingBox();
 
-        if (verticalCollision && tick.velocity().y <= -1.0D) {
+        if (verticalCollision && tick.velocity().y < 0.0D
+                && flight.stage() == SpacecraftFlightRuntime.Stage.LAUNCH) {
+            // A launch vehicle can rest against its launch pad while the
+            // original thrust curve spools up. Collision clipping must not
+            // let the detached flight simulation accumulate downward speed
+            // through the pad and mistake that for a destructive impact.
+            flight.resolveLaunchGroundContact(new Vec3(getX(), getY(), getZ()));
+            setDeltaMovement(getDeltaMovement().x, 0.0D, getDeltaMovement().z);
+        } else if (verticalCollision && tick.velocity().y <= -1.0D) {
             double impactSpeed = -tick.velocity().y;
             double explosionStrength = Math.max(0.0D,
                     Math.log10(Math.max(impactSpeed * dryMass, 1.0E-6D)) + 1.0D);
