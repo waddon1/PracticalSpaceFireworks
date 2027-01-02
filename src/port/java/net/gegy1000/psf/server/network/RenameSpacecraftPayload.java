@@ -44,6 +44,9 @@ public record RenameSpacecraftPayload(UUID craftId, String dimension, String nam
                             renamed ? "message.practicalspacefireworks.rename.success"
                                     : "message.practicalspacefireworks.rename.invalid",
                             payload.name()));
+                    // The open directory is an immutable snapshot. Close it after
+                    // a successful rename so reopening it displays the persisted name.
+                    if (renamed) player.closeContainer();
                 }));
     }
 
