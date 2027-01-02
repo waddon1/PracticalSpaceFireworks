@@ -9,6 +9,8 @@
   "block.practicalspacefireworks.remote_control_system": "Spacecraft Control Computer",
   "item.practicalspacefireworks.remote_control_system": "Spacecraft Control Computer",
   "item.practicalspacefireworks.spacecraft_remote": "Spacecraft Remote",
+  "item.practicalspacefireworks.mirror": "Mirror",
+  "item.practicalspacefireworks.light_filament": "Light Filament",
   "gui.practicalspacefireworks.bind_remote": "Bind Remote",
   "message.practicalspacefireworks.remote_unbound": "This remote is not bound to a spacecraft. Select a spacecraft at a control computer and bind it.",
   "message.practicalspacefireworks.remote_unavailable": "The bound spacecraft is no longer available.",
