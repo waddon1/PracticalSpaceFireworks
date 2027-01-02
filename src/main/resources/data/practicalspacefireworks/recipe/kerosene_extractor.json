@@ -1,16 +1,10 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "II ",
-    "IIR",
-    "SSS"
-  ],
+  "pattern": ["II ", "IIR", "SSS"],
   "key": {
     "I": "#c:ingots/iron",
     "R": "minecraft:redstone",
-    "S": "#c:stone"
+    "S": ["minecraft:stone", "minecraft:cobblestone"]
   },
-  "result": {
-    "id": "practicalspacefireworks:kerosene_extractor"
-  }
+  "result": {"id": "practicalspacefireworks:kerosene_extractor"}
 }
