@@ -2,8 +2,10 @@ package net.gegy1000.psf.client.gui;
 
 import net.gegy1000.psf.client.TerrainScanClientState;
 import net.gegy1000.psf.client.CraftPreviewClientState;
+import net.gegy1000.psf.client.WeatherScanClientState;
 import net.gegy1000.psf.client.render.terrain.TerrainScanPreviewRenderState;
 import net.gegy1000.psf.server.block.control.SpacecraftComputerMenu;
+import net.gegy1000.psf.server.network.WeatherScanPayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -18,7 +20,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
     private static final int PREVIEW_WIDTH = 138;
     private static final int PREVIEW_HEIGHT = 142;
     private int page;
-    private boolean mapMode = true;
+    private int previewMode;
     private Button detectorEnabledButton;
     private Button detectorRangeDownButton;
     private Button detectorRangeValueButton;
@@ -99,11 +101,11 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 .bounds(leftPos + PREVIEW_X + 120, topPos + 180, 18, 18).build();
         addRenderableWidget(detectorRangeUpButton);
 
-        Button previewMode = Button.builder(Component.literal(mapMode ? "M" : "C"), widget -> {
-            mapMode = !mapMode;
+        Button previewModeButton = Button.builder(Component.literal(previewModeLabel()), widget -> {
+            previewMode = (previewMode + 1) % 3;
             rebuildWidgets();
-        }).bounds(leftPos + PREVIEW_X + PREVIEW_WIDTH - 24, topPos + PREVIEW_Y + 3, 20, 16).build();
-        addRenderableWidget(previewMode);
+        }).bounds(leftPos + PREVIEW_X + PREVIEW_WIDTH - 48, topPos + PREVIEW_Y + 3, 44, 16).build();
+        addRenderableWidget(previewModeButton);
 
         Button previous = Button.builder(Component.literal("< Previous"), widget -> {
             if (page > 0) {
@@ -122,6 +124,19 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         }).bounds(leftPos + 204, topPos + 192, 88, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
+    }
+
+    private String previewModeLabel() {
+        return switch (previewMode) {
+            case 1 -> "CRAFT";
+            case 2 -> "WEATHER";
+            default -> "MAP";
+        };
+    }
+
+    private static String formatTicks(int ticks) {
+        int seconds = Math.max(0, ticks) / 20;
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
     }
 
     private String detectorLabel() {
@@ -175,7 +190,39 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
         float ticks = minecraft.player == null ? 0.0F
                 : minecraft.player.tickCount + graphics.partialTicks();
         float rotation = ticks % 360.0F;
-        if (mapMode) {
+        if (previewMode == 2) {
+            var readings = WeatherScanClientState.get(craft.id());
+            if (readings == null) {
+                graphics.text(font, Component.literal("Receiving weather report..."), PREVIEW_X + 6, PREVIEW_Y + 24,
+                        0xFFB8C7CE, false);
+                return;
+            }
+            if (readings.isEmpty()) {
+                graphics.text(font, Component.literal("No weather scanner data available"),
+                        PREVIEW_X + 6, PREVIEW_Y + 24, 0xFFB8C7CE, false);
+                return;
+            }
+            int shown = Math.min(3, readings.size());
+            for (int i = 0; i < shown; i++) {
+                WeatherScanPayload.ScannerReading reading = readings.get(i);
+                int y = PREVIEW_Y + 24 + i * 38;
+                graphics.text(font, Component.literal(String.format(java.util.Locale.ROOT,
+                        "Scanner %d (%d, %d, %d)", i + 1, reading.x(), reading.y(), reading.z())),
+                        PREVIEW_X + 6, y, 0xFFFFFFFF, false);
+                graphics.text(font, Component.literal("Clear  " + formatTicks(reading.clearWeatherTicks())),
+                        PREVIEW_X + 8, y + 10, 0xFFB8C7CE, false);
+                graphics.text(font, Component.literal("Rain   " + formatTicks(reading.rainTicks())),
+                        PREVIEW_X + 8, y + 19, 0xFFB8C7CE, false);
+                graphics.text(font, Component.literal("Thunder " + formatTicks(reading.thunderTicks())),
+                        PREVIEW_X + 8, y + 28, 0xFFB8C7CE, false);
+            }
+            if (readings.size() > shown) {
+                graphics.text(font, Component.literal("+ " + (readings.size() - shown) + " more scanners"),
+                        PREVIEW_X + 6, PREVIEW_Y + PREVIEW_HEIGHT - 12, 0xFFB8C7CE, false);
+            }
+            return;
+        }
+        if (previewMode == 0) {
             TerrainScanClientState.Survey survey = TerrainScanClientState.get(craft.id());
             if (survey == null) {
                 graphics.text(font, Component.literal("Receiving survey..."), PREVIEW_X + 6, PREVIEW_Y + 20,
