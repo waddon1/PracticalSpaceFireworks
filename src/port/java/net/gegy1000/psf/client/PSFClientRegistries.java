@@ -14,6 +14,8 @@ import net.gegy1000.psf.client.render.spacecraft.SpacecraftFlightRenderer;
 import net.gegy1000.psf.client.render.laser.LaserBeamClientState;
 import net.gegy1000.psf.client.render.laser.LaserBeamRenderer;
 import net.gegy1000.psf.client.SpacecraftCameraShake;
+import net.gegy1000.psf.client.particle.RocketPlumeParticle;
+import net.gegy1000.psf.server.init.PSFParticleTypes;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
 import net.gegy1000.psf.server.network.TerrainScanPayload;
 import net.gegy1000.psf.server.network.CraftPreviewPayload;
@@ -23,6 +25,7 @@ import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -54,6 +57,7 @@ public final class PSFClientRegistries {
         MENU_SCREENS.register(modEventBus);
         ENTITY_RENDERERS.register(modEventBus);
         modEventBus.addListener(PSFClientRegistries::registerFluidModels);
+        modEventBus.addListener(PSFClientRegistries::registerParticleProviders);
         modEventBus.addListener(PSFClientRegistries::registerPictureInPictureRenderers);
         modEventBus.addListener(PSFClientRegistries::registerPayloadHandlers);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LaserBeamClientState.tick());
@@ -61,6 +65,10 @@ public final class PSFClientRegistries {
         NeoForge.EVENT_BUS.addListener(SpacecraftCameraShake::computeCameraAngles);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::extract);
         NeoForge.EVENT_BUS.addListener(LaserBeamRenderer::submit);
+    }
+
+    private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(PSFParticleTypes.ROCKET_PLUME.get(), RocketPlumeParticle.Provider::new);
     }
 
     private static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {

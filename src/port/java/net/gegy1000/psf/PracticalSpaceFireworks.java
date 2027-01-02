@@ -8,6 +8,7 @@ import net.gegy1000.psf.server.init.PSFItems;
 import net.gegy1000.psf.server.init.PSFMenuTypes;
 import net.gegy1000.psf.server.init.PSFEntities;
 import net.gegy1000.psf.server.init.PSFSounds;
+import net.gegy1000.psf.server.init.PSFParticleTypes;
 import net.gegy1000.psf.server.init.PSFCreativeTabs;
 import net.gegy1000.psf.server.spacecraft.OrbitingSpacecraftData;
 import net.gegy1000.psf.server.network.LaserBeamPayload;
@@ -42,6 +43,7 @@ public final class PracticalSpaceFireworks {
         PSFMenuTypes.register(modEventBus);
         PSFEntities.register(modEventBus);
         PSFSounds.register(modEventBus);
+        PSFParticleTypes.register(modEventBus);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             PSFClientRegistries.register(modEventBus);
         }
