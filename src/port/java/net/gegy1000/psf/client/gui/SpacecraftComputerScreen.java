@@ -66,14 +66,14 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
             addRenderableWidget(button);
         }
 
-        Button bind = Button.builder(Component.translatable("gui.practicalspacefireworks.bind_remote"),
+        Button bind = Button.builder(Component.translatable("gui.practicalspacefireworks.bind_remote_short"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1024))
-                .bounds(leftPos + 104, topPos + 192, 58, 18).build();
+                .bounds(leftPos + 80, topPos + 192, 58, 18).build();
         addRenderableWidget(bind);
 
         recoverButton = Button.builder(Component.translatable("gui.practicalspacefireworks.recover_spacecraft"),
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1029))
-                .bounds(leftPos + 164, topPos + 192, 78, 18).build();
+                .bounds(leftPos + 140, topPos + 192, 78, 18).build();
         recoverButton.active = menu.selectedIndex() >= 0;
         addRenderableWidget(recoverButton);
 
@@ -119,7 +119,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 page--;
                 rebuildWidgets();
             }
-        }).bounds(leftPos + 8, topPos + 192, 88, 18).build();
+        }).bounds(leftPos + 8, topPos + 192, 70, 18).build();
         previous.active = page > 0;
         addRenderableWidget(previous);
 
@@ -128,7 +128,7 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 page++;
                 rebuildWidgets();
             }
-        }).bounds(leftPos + 204, topPos + 192, 88, 18).build();
+        }).bounds(leftPos + 220, topPos + 192, 72, 18).build();
         next.active = page + 1 < pageCount;
         addRenderableWidget(next);
     }
