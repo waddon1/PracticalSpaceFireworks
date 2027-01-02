@@ -11,6 +11,10 @@ public final class PSFSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, PracticalSpaceFireworks.MOD_ID);
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPACECRAFT_LAUNCH =
+            SOUNDS.register("entity.spacecraft.launch", () -> SoundEvent.createVariableRangeEvent(
+                    Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "entity.spacecraft.launch")));
+
     public static final DeferredHolder<SoundEvent, SoundEvent> LASER_FIRE =
             SOUNDS.register("laser.fire", () -> SoundEvent.createVariableRangeEvent(
                     Identifier.fromNamespaceAndPath(PracticalSpaceFireworks.MOD_ID, "laser.fire")));
