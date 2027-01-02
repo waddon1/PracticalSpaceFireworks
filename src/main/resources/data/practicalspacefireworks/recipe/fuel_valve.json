@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "BHB",
+    " B "
+  ],
+  "key": {
+    "B": "minecraft:iron_bars",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "practicalspacefireworks:fuel_valve"
+  }
+}
