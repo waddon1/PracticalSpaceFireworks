@@ -27,7 +27,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Converts eligible solid fuels into kerosene. A batch is only consumed when
- * the entire output will fit; each produced millibucket costs 40 energy.
+ * the entire output will fit. The legacy extractor consumes up to 40 energy
+ * per produced millibucket but does not pause production when its buffer is low.
  */
 public final class KeroseneExtractorBlockEntity extends BlockEntity {
     public static final int TANK_CAPACITY = 1_000;
@@ -84,10 +85,10 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
         }
 
         try (Transaction transaction = Transaction.openRoot()) {
-            if (extractor.energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) {
-                extractor.setActive(false);
-                return;
-            }
+            // Match the original extractor: energy extraction is best-effort, not a
+            // production gate. The legacy code attempted to consume 40 FE per
+            // tick but continued producing even when less energy was stored.
+            extractor.energy.extract(ENERGY_PER_TICK, transaction);
             if (extractor.kerosene.insert(0, FluidResource.of(PSFFluids.KEROSENE.get()), 1, transaction) != 1) {
                 extractor.setActive(false);
                 return;
@@ -101,14 +102,6 @@ public final class KeroseneExtractorBlockEntity extends BlockEntity {
     }
 
     private boolean beginBatch() {
-        try (Transaction transaction = Transaction.openRoot()) {
-            if (energy.extract(ENERGY_PER_TICK, transaction) != ENERGY_PER_TICK) {
-                totalOutput = -1;
-                return false;
-            }
-            // Deliberately do not commit: starting a batch checks available
-            // energy without consuming it, matching the original machine.
-        }
         ItemResource resource = items.getResource(0);
         if (resource.isEmpty()) {
             totalOutput = -1;
