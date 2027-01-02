@@ -86,10 +86,6 @@ public final class SpacecraftComputerScreen extends AbstractContainerScreen<Spac
                 widget -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1030))
                  .bounds(leftPos + 12, topPos + 174, 140, 18).build();
         deorbitButton.active = menu.selectedIndex() >= 0;
-        if (!renameField.isFocused() && menu.selectedIndex() >= 0
-                && menu.selectedIndex() < menu.crafts().size()) {
-            renameField.setValue(menu.crafts().get(menu.selectedIndex()).name());
-        }
         addRenderableWidget(deorbitButton);
 
         renameField = new EditBox(font, leftPos + 12, topPos + 194, 96, 18,
