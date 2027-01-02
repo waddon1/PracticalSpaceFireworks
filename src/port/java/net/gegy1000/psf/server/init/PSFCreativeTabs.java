@@ -21,6 +21,8 @@ public final class PSFCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(PSFItems.CONTROLLER_SIMPLE.get());
                         output.accept(PSFItems.SPACECRAFT_REMOTE.get());
+                        output.accept(PSFItems.MIRROR.get());
+                        output.accept(PSFItems.LIGHT_FILAMENT.get());
                         output.accept(PSFItems.REMOTE_CONTROL_SYSTEM.get());
                         output.accept(PSFItems.STRUT_CUBE.get());
                         output.accept(PSFItems.THRUSTER_SIMPLE.get());
